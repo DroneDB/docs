@@ -25,8 +25,8 @@ any other OGC client.
 
 1. Right-click a file or a folder and click **Share/Embed**. For a folder, the window is **Share Folder**.
 
-2. Open the **Share** list. The services are under **OGC services**. A service that the file cannot offer
-   shows **(n/a)**.
+2. Open the **Share** list. The services are under **OGC services**. A service that the file or folder cannot
+   offer is greyed out, with the reason under it, and you cannot select it.
 
 3. Select a service. The window shows its URLs. Click the copy button of the URL you need, usually the
    **GetCapabilities URL**.
@@ -65,7 +65,8 @@ For a multispectral raster, WMS also offers index styles such as NDVI, when the 
 
 ## Limits & requirements
 
-- Only georasters and vectors can be shared through OGC services. Other files show **Not supported**.
+- Only georasters and vectors can be shared through OGC services. For other files, all the OGC services are
+  greyed out.
 - Share a folder to get one service for all the georasters and vectors in it. The Share dialog shares one
   file or one folder; it has no services for a whole dataset.
 - For a private dataset, the window shows **Make the dataset Unlisted...**. Hub asks first: the whole
