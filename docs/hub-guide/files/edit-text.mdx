@@ -23,13 +23,27 @@ without a download and a new upload.
 <Steps>
 
 1. Double-click the Markdown file (for example `README.md`). It opens in the Markdown viewer.
-2. Click the pencil button (**Edit**) at the top right. The viewer shows the Markdown source.
-3. Change the text and click the save button (**Save**).
+2. Click the pencil button (**Edit**) at the top right. The editor shows the Markdown source on the left and the
+   formatted page on the right. The page changes as you type.
+3. Change the text. Click **Save**, or press Ctrl+S (Cmd+S on a Mac). **Cancel** (or Esc) leaves the editor; with
+   unsaved changes, Hub asks first.
 
 </Steps>
 
+The buttons at the top left of the editor select what it shows:
+
+| Button | What it shows |
+|---|---|
+| **Markdown** | The source only |
+| **Split** | The source and the formatted page side by side. When you scroll one side, the other side scrolls to the same part of the text. Drag the bar between them to change their widths |
+| **Preview** | The formatted page only |
+
+Hub keeps your choice and the widths on this device. On a phone there is no **Split**: the editor shows the source or
+the page. In a very long file, the page follows your typing when you pause.
+
 To add a README to a dataset, click **Settings** (the wrench button), then **Add Readme**. Hub
-creates `README.md` in the root of the dataset and opens it in the text editor, in the same page, so the new file
+creates `README.md` in the root of the dataset and opens it in the text editor (with **Markdown**, **Split** and
+**Preview**, as above), in the same page, so the new file
 shows in the list at once, also when you were in a subfolder. After you save it, the README shows under the files of the
 root folder. In **Settings**, **Open** and **Edit** reach the README later.
 
