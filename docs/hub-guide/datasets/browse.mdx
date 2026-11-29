@@ -88,9 +88,27 @@ defaults in [Preferences](/hub-guide/account/preferences.mdx) on the **Lists** t
 - On the datasets page, a tag shows your role in the organization: **Viewer**, **Editor**, **Editor+**
   or **Admin**. See [Organization members & roles](/hub-guide/datasets/members.mdx).
 
+## The address of a folder
+
+The dataset page has an address for each folder: `/r/<organization>/<dataset>/files/<folder>/<sub-folder>`,
+for example `hub.dronedb.app/r/odm/brighton-beach/files/images`. The address of the root folder is the
+address of the dataset.
+
+- The address follows the folder that you open. A reload shows the same folder.
+- **Back** and **Forward** of the browser move between the folders that you opened, one step for each folder.
+- A search in the tree does not change the address. Clear the search to return to the folder.
+- The back arrow of a viewer returns to the folder of the file, with the file selected.
+- A report or a saved view that you open from the dataset page goes back to that folder. One that you open from
+  a copied link goes back to the root of the dataset.
+- A folder that is not in the dataset shows the nearest folder that exists, with the notice **Folder not found**.
+
+To send a folder to another person, use **Share/Embed** on the folder. See
+[Share links & embeds](/hub-guide/sharing/links-embeds.mdx).
+
 ## Limits & requirements
 
 - The **Organizations** page needs a signed-in account.
+- The folder address needs access to the dataset. A visitor who is not signed in sees the folder after signing in.
 - On narrow screens, Hub hides some columns of the datasets list.
 
 ## Related
@@ -98,6 +116,7 @@ defaults in [Preferences](/hub-guide/account/preferences.mdx) on the **Lists** t
 - [Create & configure a dataset](/hub-guide/datasets/create.mdx)
 - [Organization members & roles](/hub-guide/datasets/members.mdx)
 - [File browser](/hub-guide/files/browser.mdx)
+- [Share links & embeds](/hub-guide/sharing/links-embeds.mdx)
 - [Visibility: public, unlisted, private](/hub-guide/sharing/visibility.mdx)
 
 <ForDevelopers api="/docs/developers/api/workflows" apiLabel="List organizations and datasets with the REST API" />

@@ -1,6 +1,6 @@
 ---
 title: Share links & embeds
-description: Copy a link to a file in its viewer, or the code that puts the viewer in your own web page.
+description: Copy a link to a file in its viewer or to a folder, or the code that puts the viewer in your own web page.
 hub_feature: [menu:share-embed]
 datasets: [odm/brighton-beach]
 requires: { access: read }
@@ -41,6 +41,15 @@ The embed above is a live Hub viewer.
 4. Paste the code into the HTML of your page.
 
 </Steps>
+
+## Link to a folder
+
+Right-click a folder and click **Share/Embed**. The
+window is titled **Share Folder** and shows **Share: Link** only. **Embed**, **TMS** and **QGIS** are not for
+folders. The link is the address of the folder, for example
+`https://hub.dronedb.app/r/odm/brighton-beach/files/images`. It opens the dataset page at that folder, so the
+person who opens it needs access to the dataset. The [OGC services](/hub-guide/sharing/ogc.mdx) of the folder
+stay in the window. For a **Private** dataset, the window asks to make it **Unlisted**, as it does for a file.
 
 ## Share modes
 
@@ -110,8 +119,8 @@ click **Save** in the panel.
   Unlisted...**. Hub asks first: the whole dataset becomes **Unlisted** (see
   [Visibility](/hub-guide/sharing/visibility.mdx)). On the map, the **Copy link** panel says that only
   people with access to the dataset can open the link.
-- You share one file or one folder at a time; there is no share of a whole dataset. Link and Embed are
-  for one file. A folder offers the [OGC services](/hub-guide/sharing/ogc.mdx) only.
+- You share one file or one folder at a time; there is no share of a whole dataset. Embed, TMS and QGIS are
+  for one file. A folder offers **Link** and the [OGC services](/hub-guide/sharing/ogc.mdx).
 - A viewer loads the data of the file. A large point cloud or model in an embed can be slow on a phone.
 
 ## Related

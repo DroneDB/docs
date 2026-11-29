@@ -48,6 +48,11 @@ that index, read and convert drone data. See [Developers](/docs/developers).
 others). It decides which viewer opens the file. See
 [Supported formats & entry types](/reference/formats.mdx).
 
+**Folder address** — The web address of a folder of a dataset:
+`/r/<organization>/<dataset>/files/<folder>/<sub-folder>`. `files` is a fixed word, and special
+characters in the folder names are encoded (a space is `%20`). The address of the root folder is the
+dataset address. See [Browse organizations & datasets](/hub-guide/datasets/browse.mdx#the-address-of-a-folder).
+
 **Gaussian splat** — A photorealistic 3D scene made of millions of small coloured blobs. Hub
 opens it in the [splat viewer](/hub-guide/viewing/splats.mdx).
 

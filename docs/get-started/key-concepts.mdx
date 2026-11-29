@@ -26,6 +26,11 @@ computer. A dataset has a name, a short **tagline**, an optional cover image and
 [hub.dronedb.app/r/odm/brighton-beach](https://hub.dronedb.app/r/odm/brighton-beach). The last
 part of the address is the **slug**: Hub makes it from the dataset name.
 
+A folder of a dataset has its own address: `/r/<organization>/<dataset>/files/<folder>/<sub-folder>`.
+`files` is a fixed word, not a folder name, and Hub encodes special characters in the folder
+names, for example a space as `%20`:
+`/r/odm/brighton-beach/files/images/2024%20flight`. The dataset page opens that folder.
+
 ## Entry
 
 Each file and folder in a dataset is an **entry**. When a file arrives, Hub reads it: its

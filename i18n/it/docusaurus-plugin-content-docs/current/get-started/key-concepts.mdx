@@ -31,6 +31,11 @@ copertina facoltativa e un file `README.md` facoltativo che lo descrive. Il suo 
 [hub.dronedb.app/r/odm/brighton-beach](https://hub.dronedb.app/r/odm/brighton-beach). L'ultima
 parte dell'indirizzo è lo **slug**: Hub lo ricava dal nome del dataset.
 
+Anche ogni cartella di un dataset ha un indirizzo: `/r/<organizzazione>/<dataset>/files/<cartella>/<sottocartella>`.
+`files` è una parola fissa, non il nome di una cartella, e Hub codifica i caratteri speciali nei
+nomi delle cartelle, per esempio uno spazio diventa `%20`:
+`/r/odm/brighton-beach/files/images/2024%20flight`. La pagina del dataset apre quella cartella.
+
 ## Elemento
 
 Ogni file e cartella di un dataset è un **elemento** (in Hub: *entry*). Quando arriva un file,

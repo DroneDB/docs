@@ -177,6 +177,8 @@ function checkHubUrl(text, where) {
     }
     return;
   }
+  // A folder address: the folder is an entry of the dataset, checked like the path of a viewer link
+  if (kind === 'files') return addTarget(org, ds, seg.slice(4).join('/') || undefined, where);
   if (kind !== 'view' || !encoded || !view) return errors.push(`${where}: not a Hub dataset URL: ${text}`);
   if (!HUB_VIEWS.includes(view)) return errors.push(`${where}: view "${view}" is not one of ${HUB_VIEWS.join(', ')}: ${text}`);
   const path = decodeBase64(encoded);

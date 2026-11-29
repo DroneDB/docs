@@ -48,6 +48,19 @@ no terminal to read the password: run `ddb login -u <user> -p <password>` first 
 
 Before DroneDB 2.0 the log also went to stdout, and some failures exited with `0`.
 
+## Tags and Hub addresses
+
+A tag names a dataset: `[server/]organization/dataset`. A tag can also be a Hub address copied from the
+browser:
+
+```bash
+ddb clone https://hub.dronedb.app/r/odm/brighton-beach/files/images
+```
+
+The CLI reads the organization and the dataset after the first `/r/` and ignores the folder part, the
+query and the hash. The command above clones the dataset `odm/brighton-beach`, not the folder. Versions
+before this change misread folder addresses: with them, use the dataset address.
+
 ## Environment variables
 
 DroneDB reads these variables when it runs. Integer variables accept digits only: a value such
