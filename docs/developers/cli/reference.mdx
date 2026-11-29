@@ -58,8 +58,9 @@ ddb clone https://hub.dronedb.app/r/odm/brighton-beach/files/images
 ```
 
 The CLI reads the organization and the dataset after the first `/r/` and ignores the folder part, the
-query and the hash. The command above clones the dataset `odm/brighton-beach`, not the folder. Versions
-before this change misread folder addresses: with them, use the dataset address.
+query and the hash. The command above clones the dataset `odm/brighton-beach`, not the folder. DroneDB
+2.13.2 and later read a Hub address this way. Earlier versions misread a folder address: with them, use the
+dataset address (`https://hub.dronedb.app/r/odm/brighton-beach`).
 
 ## Environment variables
 
