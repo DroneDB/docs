@@ -756,6 +756,7 @@ loads. E-mails use the same branding (see [E-mail → Branding](/self-hosting/em
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `AppLogo` | `string` | `/images/logo-banner.svg` | URL of the banner image in the header. An empty string shows `AppIcon` and `AppName` instead. |
+| `AppLogoDark` | `string` | `null` | URL of the banner image in the header on the dark theme. `null`: the DroneDB banner uses its own dark version, and any other `AppLogo` is shown on both themes. |
 | `AppName` | `string` | `null` | Name next to `AppIcon`, and the title of the page. `null`: no text next to the banner. |
 | `AppIcon` | `string` | `null` | Icon class shown when there is no logo: `dronedb` for the DroneDB mark, or a [Semantic UI icon](https://semantic-ui.com/elements/icon.html) name. |
 | `ShowRegistrationLink` | `bool` | `true` | Shows the **Sign up** link on the sign-in page |
@@ -769,6 +770,7 @@ loads. E-mails use the same branding (see [E-mail → Branding](/self-hosting/em
 ```json
 "HubOptions": {
   "AppLogo": "/branding/acme-banner.svg",
+  "AppLogoDark": "/branding/acme-banner-dark.svg",
   "AppName": "Acme Maps",
   "ShowRegistrationLink": false,
   "DisableAccountManagement": true,
