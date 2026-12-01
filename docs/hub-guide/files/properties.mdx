@@ -50,6 +50,7 @@ with the file.
 | **Coordinate system** | For a CAD drawing: where its coordinate system comes from. See [Set a coordinate system (CAD)](/hub-guide/files/coordinate-system.mdx) |
 | **Resolution** | For a georeferenced raster: the ground size of one pixel |
 | **Dimensions** | Width × height in pixels, and the megapixels |
+| **Band Name**, **Central Wavelength** | For a photo of one band of a multispectral camera: the name of the band and its wavelength in nanometres |
 | Other rows | What DroneDB read from the file: camera make and model, capture time, bands, the GPS accuracy and the flight speed |
 
 Click the dataset itself (the root of the tree) to read its own properties as words: its name, tagline,
@@ -59,6 +60,12 @@ seconds and the visibility as a number); **Hide raw metadata** goes back.
 
 A file that DroneDB could read only in part shows a **Warning** row. A DWG drawing on a server that has no
 `dwg2dxf` converter says **DWG drawings cannot be read on this server; export the drawing as DXF and upload that.**
+
+DroneDB reads the capture time of a photo from the first of these that the file has: the video time,
+the GPS date and time, the exposure time in UTC that DJI writes, the camera time with its time zone
+offset, the time zone of the creation date, the camera time as UTC for the cameras that write it
+(MicaSense), and last the camera time in the time zone of the position. A date of 1970 or earlier is
+ignored.
 
 Altitudes, GPS accuracies and speeds show in the units of
 [Preferences](/hub-guide/account/preferences.mdx) (**Units** tab).
@@ -73,7 +80,7 @@ formats it covers are in [Supported formats & entry types](/docs/reference/forma
 
 - DroneDB decides the entry type when it indexes the file. You cannot change it in Hub. A file that
   DroneDB cannot read is **File**.
-- After an upgrade that reads more from some files, a [rescan](/hub-guide/files/rescan.mdx) updates the properties.
+- After an upgrade that reads more from some files, a [rescan](/hub-guide/files/rescan.mdx) updates the properties. Photos that are already indexed need a rescan to get the new footprint, capture time, camera angles, **Band Name** and **Central Wavelength** (DroneDB 2.14.0).
 
 ## Related
 

@@ -13,7 +13,7 @@ is generated from the `ddb` program itself.
 
 | Task | Commands |
 |---|---|
-| Index files | `init`, `add`, `remove` (`rm`), `list` (`ls`), `search`, `info`, `status`, `sync`, `rescan`, `cleanup` |
+| Index files | `init`, `add`, `remove` (`rm`), `move` (`mv`), `list` (`ls`), `search`, `info`, `status`, `sync`, `rescan`, `cleanup` |
 | Work with a Registry | `login`, `logout`, `share`, `clone`, `push`, `pull`, `tag`, `stamp`, `delta` (`diff`) |
 | Build streaming files | `build`, `cog`, `copc`, `bm3d`, `3dtiles`, `tile`, `thumbs`, `gsplat` |
 | Process rasters | `contour`, `mask`, `align`, `merge-multispectral`, `geoproj` |
@@ -38,6 +38,7 @@ fail at once with `could not connect to <url>: <reason>` (for `ddb clone`, after
 
 A pull that stops on conflicts exits with `1`:
 `Pull stopped: N conflicts. Use --keep-theirs or --keep-ours.`
+See [Pull and conflicts](#pull-and-conflicts).
 
 Without a terminal (a script, a CI job), a command that needs a password does not wait for one.
 It fails with:
@@ -47,6 +48,55 @@ no terminal to read the password: run `ddb login -u <user> -p <password>` first 
 ```
 
 Before DroneDB 2.0 the log also went to stdout, and some failures exited with `0`.
+
+## Pull and conflicts
+
+From DroneDB 2.13.4 a pull never overwrites or deletes a file that exists only on your disk. A file
+that you changed and did not add to the index (`ddb status` shows `M`) counts as your version of its
+path, by the content that is on the disk. When the pull cannot apply the server change, it prints
+one line for each path, `C`, a tab, the path and the reason, and changes nothing at that path:
+
+| Reason | What happened |
+|---|---|
+| `changed on the remote, and edited here and not added` | The server changed a file that you edited. |
+| `deleted on the remote, and edited here and not added` | The server deleted a file that you edited. |
+| `both modified` | The server and you changed an indexed file. |
+| `deleted on remote but modified locally` | The server deleted an indexed file that you changed. |
+| `on the remote, and what is here is not in the index` | The server adds a file at a path where you have another file or a folder that is not in the index. |
+| `a folder on the remote, and a file here` | The server made a folder at the path of your file. The files below the folder are skipped. |
+| `changed here while the remote's changes were being applied` | The file changed during the pull. |
+
+There is no conflict when the file on the disk has the content that the server has, or when you
+changed a file after the pull applied it.
+
+Make a copy of the files that you want to keep, then run the pull again with one strategy:
+
+| Option | Result |
+|---|---|
+| `--keep-theirs` | Takes the server version: your file is replaced or deleted. A file at the path of a server folder is replaced by the folder. |
+| `--keep-ours` | Keeps your file and adds it to the index with its content on the disk, so the next push sends it. If the server made a folder at the path, the next push deletes that folder on the server. |
+
+If the dataset at the address was deleted and created again since your last sync, the pull
+prints a note. It then starts from the files that your index and the dataset have in common, so it
+takes nothing as deleted: the files that the dataset does not have stay, and a file that you deleted
+may be downloaded again. This needs a Registry that sends an id for the dataset (Registry 3.0) and one
+sync with it; with an older Registry, the pull takes the files that the new dataset does not have as
+deleted.
+
+## Move and rename
+
+`ddb move <source> <dest>` (`ddb mv`) moves or renames a file or a folder on the disk and in the
+index, from DroneDB 2.13.4. The metadata of each entry goes with it. An existing folder as the
+destination takes the source in. The command stops without a change when the destination exists,
+when the source is not in the index, or when the destination is outside the dataset. It prints one
+line for each moved entry, such as `R	a.txt	photos/a.txt`. If the index cannot be updated, the files
+go back to where they were.
+
+## List a nested dataset
+
+A dataset inside another dataset is a folder of its parent. From DroneDB 2.13.4 `ddb list` shows what
+is in it. For a path that the parent does not have, it lists the entries of the nearest nested dataset
+on the disk, with the paths of that dataset: `ddb list sub/c.txt` prints `c.txt`.
 
 ## Tags and Hub addresses
 

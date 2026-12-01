@@ -99,8 +99,27 @@ cd brighton-beach
 ddb pull                                # get the changes made on the server
 ```
 
-When the server and your copy both changed, `ddb push` stops and asks you to pull first. Choose
-which side wins with `ddb pull --keep-theirs` (the server) or `ddb pull --keep-ours` (your copy).
+When the server and your copy both changed, `ddb push` stops and asks you to pull first.
+
+A pull does not overwrite or delete a file that you changed and did not add to the index
+(`ddb status` shows it as `M`). If the server changed or deleted that file too, the pull stops
+and lists it as a conflict, and it leaves the file as it is:
+
+```text
+C	images/IMG_0001.JPG (changed on the remote, and edited here and not added)
+```
+
+Make a copy of the files that you want to keep, then choose which side wins:
+
+- `ddb pull --keep-theirs` takes the server version: it replaces or deletes your file.
+- `ddb pull --keep-ours` keeps your file and adds it to the index, so the next `ddb push` sends it.
+
+If you edited a file at a path where the server made a folder, `--keep-ours` keeps your file, and
+the next push deletes that folder on the server. Use `--keep-theirs` to take the folder.
+
+If the dataset at the address was deleted and created again since your last sync, the pull
+prints a note and keeps your files that the new dataset does not have (with Registry 3.0). See
+[Pull and conflicts](/developers/cli/reference.mdx#pull-and-conflicts).
 
 ## Next steps
 

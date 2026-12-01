@@ -27,6 +27,10 @@ without `*` exactly, letter case included: `ddb rm IMG_0001.JPG` does not remove
 `img_0001.jpg`. A path with `*` is a pattern and ignores letter case: `ddb search '*.jpg'` also
 lists `.JPG` files.
 
+`ddb list` also lists what is in a dataset that is inside the current one (DroneDB 2.13.4). A path
+that the current index does not have is listed from the nearest nested dataset, with that
+dataset's paths.
+
 ## Share, sync and automate
 
 ### Share files
@@ -72,6 +76,21 @@ ddb push
 `ddb push` sends only the files that the server does not have. The server checks the hash of
 each uploaded file before it changes the dataset. When the dataset changed on the server since
 your last sync, the push stops: run `ddb pull` first.
+
+### Move and rename files
+
+Use `ddb mv` to move or rename a file or a folder that is in the index:
+
+```bash
+ddb mv IMG_0001.JPG photos/IMG_0001.JPG      # a file
+ddb mv photos survey-2026                    # a folder, and everything in it
+ddb mv IMG_0002.JPG photos/                  # an existing folder takes the file in
+```
+
+Do not rename the file with your file manager or `mv` and then run `ddb sync`. The index sees that as
+a deleted file and a new one, so the metadata of the file (a comment on it, for example) stays at
+the old path and is lost. `ddb mv` moves the metadata with the file, and it moves the file back if the
+index cannot be updated. Run `ddb push` afterwards to send the move.
 
 ### Log in and out
 
@@ -127,6 +146,11 @@ ddb info *.JPG -f geojson --geometry polygon -o footprints.geojson
 # Hashes too
 ddb info odm_orthophoto.tif -f json --with-hash
 ```
+
+The footprint of a photo is the ground that its four corners see, from the position, the height and
+the camera angles that DroneDB read. A photo has no footprint when a corner looks less than 10 degrees
+below the horizon, or when its height above the ground is not positive. Photos indexed by an older
+version keep their old footprint until you run `ddb rescan` (DroneDB 2.14.0).
 
 ## Keep an index healthy
 
