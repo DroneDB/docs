@@ -1,6 +1,6 @@
 ---
 title: "3D model viewer"
-description: "View textured OBJ, PLY and STL models and set their lighting."
+description: "View textured OBJ, PLY and STL models, and set their lighting and detail."
 hub_feature: [route:Model, menu:open-3d-model]
 datasets: [odm/wietrznia]
 requires: { access: read, data: "A 3D model (OBJ with its .mtl and textures, a mesh PLY, STL, glTF or GLB)" }
@@ -52,9 +52,23 @@ Use the 3D model viewer to look at a textured mesh, for example the 3D model of 
 
 The lighting is a preference: it applies to every model you open. You can also set it on the **Viewers** tab of the [Preferences](/hub-guide/account/preferences.mdx).
 
+## Detail
+
+The **3D model detail** preference sets how sharp the model is when you look at it closely. The sharper the model, the more Hub downloads, and the longer the first complete view takes. The first view of the coarse shape comes as fast with every value.
+
+| Value | What it does |
+|---|---|
+| **High** | The sharpest view. It downloads the most, from 1.4 to 2.6 times as many bytes as **Data saver**, and the first complete view takes longer: in a test at 20 Mbit/s the median was 9.5 s against 3.6 s. This is the default |
+| **Balanced** | A step between the two: a little less sharp than **High**, and less to download |
+| **Data saver** | The view with the least to download, for a slow connection. It is the detail that earlier versions of Hub showed |
+
+To change it, open the **Viewers** tab of the [Preferences](/hub-guide/account/preferences.mdx) and choose a value under **3D model detail**, next to the lighting of the 3D models. A change applies at once to a model that is open, with no need to reload it. When you are signed in, Hub saves the preference to your account. When you are not, the browser keeps it.
+
+The preference does not apply to a model that was built before Registry 3.0 (see below), which opens in the previous viewer, nor to the [3D viewer](/hub-guide/viewing/3d-viewer.mdx), which shows the 3D Tiles of the model.
+
 ## Models built before Registry 3.0
 
-Registry 3.0 builds 3D models in a new format. A model that an earlier version built opens in the previous viewer until Hub rebuilds it in the new format. The rebuild runs in the background and needs nothing from you. The lighting settings are the same in both viewers.
+Registry 3.0 builds 3D models in a new format. A model that an earlier version built opens in the previous viewer until Hub rebuilds it in the new format. The rebuild runs in the background and needs nothing from you. The lighting settings are the same in both viewers. The **3D model detail** preference only applies to the new format.
 
 ## Limits & requirements
 
