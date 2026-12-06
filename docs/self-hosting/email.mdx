@@ -224,8 +224,8 @@ preference of the user, not a configuration key. The [requirements](#requirement
 
 ## Edit the build notification template
 
-In the Hub, open the user menu, then **Configuration**. The **E-mail templates** card is there when
-e-mail is on. Choose the **Template**: **Build notifications** or **Task notifications**. It shows the **Subject**
+In the Hub, open the user menu, then **Configuration**. The **E-mail templates** card is there also
+when e-mail is off, so you can write and preview the text before you set up SMTP. Choose the **Template**: **Build notifications** or **Task notifications**. It shows the **Subject**
 and the **Body**, with a **Default** or **Custom** tag. Below, `build-notification` is the template of the builds;
 [the template of the tasks](#the-task-notification-template) is `task-notification`.
 
@@ -237,7 +237,7 @@ and the **Body**, with a **Default** or **Custom** tag. Below, `build-notificati
   a failed photogrammetry run for the task template), with the real layout and branding: the subject, the HTML and
   the plain text.
 - **Send me a test** sends the same sample to the address of your account at once. Your account
-  needs an address.
+  needs an address. While e-mail is off the button is disabled and the card says so.
 - **Reset to default** removes the saved text, after you confirm.
 - **Save** saves the text. A text with an error is refused with a message that names the problem,
   for example `Unknown placeholder {{foo}} in the body`.
