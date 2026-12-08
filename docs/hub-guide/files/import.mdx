@@ -89,6 +89,8 @@ import deletes the dataset it created), or **Import cancelled**.
   users add meanwhile, stay. The confirmation of **Cancel** says what is deleted.
 - A dataset that the import created is deleted if it is still empty: at once when you cancel the import,
   a few minutes later when the import fails, so that its error can still be read.
+- A file name that cannot be stored as written, for example one that starts or ends with a dot, is
+  refused with the reason: Hub never renames the file.
 - A failed import shows its reason as the error of the task in the **Tasks** tab.
 - If the server restarts during an import, Hub rolls it back in the same way.
 

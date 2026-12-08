@@ -436,10 +436,18 @@ The download refuses private addresses and keeps to the storage budget.
 ```
 
 `url` and `fileName` are required. `folder` is refused with `400` when it is absolute, as `destPath` of
-`archive-extract`. A `fileName` that names more than one file is refused with `400` and is not renamed:
-with a `/` or `\` (`Invalid file name: it cannot contain a path separator ('/' or '\'), it names one file.`),
+`archive-extract`. A `fileName` is the name the file is stored under, as written: the task is refused
+with `400` and nothing is queued when the name cannot be stored as it is, and the file is never
+renamed. A name that names more than one file is refused: with a `/` or `\` (`Invalid file name: it cannot contain a path separator ('/' or '\'), it names one file.`),
 with a `..` segment (`Invalid file name '../q2.html': path traversal is not allowed.`) or the reserved name `.ddb` (`'.ddb' is a
-reserved path.`). The same refusals apply to `POST …/import/url`. `password` must be an encrypted credential.
+reserved path.`). So is a name the importer would have to change: one that is blank, starts or ends
+with a dot or a space (a hidden-file name such as `.gitignore`), contains `#`, `?`, a control character
+or any of `< > : " | *`, is a device name such as `CON` or `NUL`, or is longer than 255 characters. The
+answer gives the reason: `Invalid file name 'x.pdf.': it cannot be stored as written, it would be stored as 'x.pdf'. A file name cannot start or end with a dot or a space, contain '#', '?', control characters or any of < > : " | *, be a device name such as CON or NUL, or be longer than 255 characters.`
+A blank name is refused with `The file name is empty.` Two dots inside a name (`a..b.pdf`) are part of
+the name and are accepted. The same refusals apply to `fileName` of `POST …/import/url`, where a blank
+name is not refused: the server derives the name from the URL and cleans it up, so such a name may
+differ from the last segment of the URL. `password` must be an encrypted credential.
 `POST …/import/verify-url` checks a URL first; `POST …/import/url` starts the import.
 
 ### import-dataset
