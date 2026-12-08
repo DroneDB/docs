@@ -36,7 +36,8 @@ Created → Indexing → Enqueued → Scheduled → Processing → Succeeded
 
 `Waiting` is a task that the server accepted above the limit of running tasks of the user
 (`MaxConcurrentTasksPerUser`): it starts, oldest first, when another task of the user ends. It counts
-toward the queued limit (`MaxQueuedTasksPerUser`) and it can be cancelled. A client should treat a state
+toward the queued limit (`MaxQueuedTasksPerUser`), the limits of the organization and of the server
+(`MaxConcurrentTasksPerOrg`, `MaxConcurrentTasksGlobal`) and the limits of one tool, and it can be cancelled. A client should treat a state
 that it does not know as active.
 
 ## Endpoints
@@ -52,7 +53,7 @@ All task endpoints are below `/orgs/{orgSlug}/ds/{dsSlug}/tasks`.
 | `GET …/tasks/{id}` | State, progress, log tail and artifact of a task |
 | `GET …/tasks/{id}/log?since={cursor}` | The log lines after a cursor |
 | `GET …/tasks/{id}/result` | Download the artifact (range requests work) |
-| `DELETE …/tasks/{id}` | Cancel a task. Only its owner or an administrator can, and a signed-in user can cancel their own task of a tool that needs only read access (for example `raster-contours` and `raster-export`) without write access to the dataset. |
+| `DELETE …/tasks/{id}` | Cancel a task. Only its owner or an administrator can, and a signed-in user can cancel their own task of a tool that needs only read access (for example `raster-contours` and `raster-export`) without write access to the dataset. `400` for a task that has already ended. `409` (`noRetry: true`, `This task can no longer be cancelled: it has already published its result`) for a task that has published its result, a rescan that has finished its scan included: it is not stopped and ends by itself. |
 | `POST …/tasks/{id}/retry` | Run a failed task again from the beginning. `409` for a succeeded, cancelled or committed task, and for one that already runs. The request is checked as a new submit (`400`, `409`, `507`) |
 | `POST …/tasks/{id}/delete` | Remove one terminal task and its artifact from the history. `400` for a task that is still active. |
 | `POST …/tasks/clear?toolId=` | Remove every terminal task (of one tool, with `toolId`) and its artifacts |
@@ -87,7 +88,7 @@ Content-Type: application/json
 | `400` | Unknown tool, invalid parameters or an invalid path. The answer gives the reason. An output path that is also one of the inputs is a `400` too (`The output '<path>' is also one of the input files: choose another output path.`). |
 | `403` | The tool is disabled or hidden for you (see [Feature gating](#feature-gating)), or you do not have the access it needs |
 | `409` | The output cannot be written: a file or folder of that name exists and the tool did not get `overwrite: true` (see [Existing outputs](#existing-outputs)), or a task of the dataset that has not finished writes the same output path |
-| `413`, `429` | A limit: the output would be too large, or you have too many tasks running or queued |
+| `413`, `429` | A limit: the output would be too large (`413`), or you, your organization or the server have too many unfinished tasks, the waiting ones included, or you have too many of this tool (`429`). See [Processing platform settings](/self-hosting/configuration.mdx#processingplatform) |
 | `503` | Another start of a task in this dataset is being checked: try again after the seconds of `Retry-After` (2) |
 
 ```json
@@ -437,7 +438,7 @@ The download refuses private addresses and keeps to the storage budget.
 `url` and `fileName` are required. `folder` is refused with `400` when it is absolute, as `destPath` of
 `archive-extract`. A `fileName` that names more than one file is refused with `400` and is not renamed:
 with a `/` or `\` (`Invalid file name: it cannot contain a path separator ('/' or '\'), it names one file.`),
-with `..` (`Invalid file name '../q2.html': path traversal is not allowed.`) or `.ddb` (`'.ddb' is a
+with a `..` segment (`Invalid file name '../q2.html': path traversal is not allowed.`) or the reserved name `.ddb` (`'.ddb' is a
 reserved path.`). The same refusals apply to `POST …/import/url`. `password` must be an encrypted credential.
 `POST …/import/verify-url` checks a URL first; `POST …/import/url` starts the import.
 
