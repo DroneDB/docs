@@ -70,9 +70,27 @@ added and the dataset that it made, or **Keep uploading**. If the upload had alr
 had finished; nothing was cancelled**. On the page of a dataset the same question says that the files already sent stay, and **Stop upload** lets the files being sent finish and then says how many were uploaded (**The upload was stopped: 45 files uploaded.**). While it waits, the upload shows **Stopping…**, and **Stop now** (in place of **Cancel**) aborts the files being sent at once. An upload that nobody finishes is removed by the server
 after 24 hours. **Upload Files** makes a dataset only when you click **Upload**.
 
+## When a name is taken
+
+Before Hub sends the files, it looks in the destination folder. If a file or a folder has the same name
+as a file that you upload, Hub asks about each one: **A file or folder named … already exists in this folder**.
+Letter case does not matter: `Photo.JPG` and `photo.jpg` are the same name. Choose one:
+
+- **Replace**: Hub sends the file and it takes the place of the existing file.
+- **Keep both**: Hub sends the file under a new name. It adds a number before the extension, for
+  example `report (2).pdf`. The existing file is not changed.
+- **Skip**: Hub does not send the file.
+
+When more than one name is taken, tick **Apply to all** to give the same answer to the rest. Click
+**Cancel** to stop before any file is sent.
+
+Another user can take a name while your files are sent. Then the server refuses that file, and its row
+says why. Hub asks the same question again, but only for a file that you had not decided for. A file that you
+sent with **Replace**, or under the new name of **Keep both**, is not asked again: its row keeps the reason.
+
 ## Big uploads
 
-- Hub sends a large file in parts. After a network error, it sends again only the part that
+- Hub sends a file larger than 256 MB in parts. After a network error, it sends again only the part that
   failed, not the whole file. It tries again by itself after short network problems.
 - Click **Pause** in the upload window to stop sending, and **Resume** to go on. The upload also goes on
   while you use other pages of the Hub: click **Continue in background**. The cloud button in the header
@@ -81,7 +99,8 @@ after 24 hours. **Upload Files** makes a dataset only when you click **Upload**.
 - If you reload the page, close the tab or lose the connection, the parts that the server has are kept for 7
   days. Open the dataset, click **Upload**, and the window lists **Interrupted uploads**. Select the same file
   again (the same name, size and date) and **Resume**, and Hub sends only the missing parts. **Discard**
-  deletes the stored parts.
+  deletes the stored parts. This is only for files larger than 256 MB: Hub sends a smaller file without parts,
+  so an interrupted upload of a smaller file starts again from the beginning.
 - Uploads stop when you sign out or your session ends. Sign in and resume them the same way.
 - **Cancel Upload** in the upload window of a dataset stops the files that are not sent, and the server
   deletes the parts of those files. The files that the server already has are still added to the dataset.

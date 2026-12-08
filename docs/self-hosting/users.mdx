@@ -70,7 +70,8 @@ In the **Actions** column:
   rules and says under the field which one the new password breaks. The dialog asks the browser not to
   fill in a saved password.
 - **Disable User** / **Enable User**: Disable asks first, then blocks sign-in at once; the open
-  sessions of the user lose access too. The data of the user is kept. A disabled user has a
+  sessions of the user lose access too: the pages that the user has open go to the sign-in page, which
+  says **The session has ended. Please sign in again.** The data of the user is kept. A disabled user has a
   **Disabled** tag next to the user name. Enable gives the access back. You cannot disable your
   own account or the last active administrator.
 
@@ -165,7 +166,8 @@ Owners and members manage their own organizations on the Organizations page of t
 
 A **Public** organization can be read by anyone, signed in or not, and every signed-in user sees
 it in the Organizations list. Those who are not members can only read it, and its private
-datasets stay hidden.
+datasets stay hidden. The exception is the shared `public` organization of a new server: it has no owner,
+so only server administrators can open it, and other users do not see it in their lists.
 
 ## Storage quotas
 

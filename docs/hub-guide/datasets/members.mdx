@@ -99,6 +99,10 @@ managing its members included. A member with **Read/Write** or **Read/Write/Dele
 - The owner and the members with the **Admin** permission manage the members, when the server
   administrator turns member management on (`EnableOrganizationMemberManagement`, off by default). When it is off,
   nobody can manage the members, server administrators included, and the **Members** and **Manage members** buttons do not show.
+- Only the **Admin** members of an organization (and its owner and the server administrators) can see the list of its
+  members. Other members do not see it.
+- The shared `public` organization of a new server has no owner. Only server administrators can open it. Other users do
+  not see it in their lists.
 - Hub does not list the users of the server. Ask the person for their exact user name.
 - The slug is suggested from the organization name, and you can edit it when you create the organization. It cannot change after creation, so editing the name later does not change the address.
 - **Public** applies to the organization only. Each dataset keeps its own

@@ -70,12 +70,14 @@ The coordinates are WGS84, in degrees, minutes and seconds and in decimal degree
 
 ### References
 
-Hub gives each new annotation the next number as its **Reference**: `1`, `2`, `3`. The map draws it
+Hub gives each new annotation the highest number in the file plus 1 as its **Reference**: `1`, `2`, `3`. The map draws it
 next to the annotation. Click **Show References** in the second row of the measure toolbar to hide
 it or to show it again. It is on at the start.
 
-A reference does not change when you add, delete or reorder other annotations. A number is not used
-again, also after you delete its annotation. You can type another reference: 1 to 8 letters, digits
+A reference does not change when you add, delete or reorder other annotations. A number in the middle
+is not used again after you delete its annotation: with `1`, `2` and `3`, delete `2`, and the next
+annotation is `4`. But if you delete the annotation with the highest number, the next annotation gets that
+number again: delete `3`, and the next annotation is `3`. You can type another reference: 1 to 8 letters, digits
 or dashes. Hub refuses one that another annotation of the file has: **Reference 12 is already
 used**. If another person took your number before you saved, Hub gives you the next one and tells
 you: **Reference 12 was taken; the item is now 13**.

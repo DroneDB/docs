@@ -44,6 +44,12 @@ GeoTIFF (COG), a COPC point cloud, a GeoPackage or 3D Tiles.
 | Nothing selected | A ZIP archive of the whole dataset |
 | A large selection, or the whole dataset, when you are signed in | A ZIP archive that the server prepares in the background. The download starts when it is ready. It is also in the [Tasks](/hub-guide/processing/tasks.mdx) tab |
 
+A folder ZIP is prepared by a short task. A small folder is ready in a few seconds.
+
+The ZIP of a whole dataset also contains `.ddb/dbase.sqlite`. It is a consistent copy of the index
+at the time of the download. It has no `-wal` or `-shm` file and no build folder. So `ddb` works in
+the unzipped folder at once.
+
 | Tools item | File type | Download |
 |---|---|---|
 | **Download COG** | Orthophoto, elevation model, other georeferenced rasters | Cloud Optimized GeoTIFF |
@@ -61,6 +67,8 @@ build of the file is complete. Gaussian splats have their own downloads: see
 - The server can limit the number of downloads that run at the same time for each user. When you
   reach the limit, Hub says **Download limit reached** and you must wait for a download to finish.
 - Hub prepares one background archive at a time for each dataset.
+- A download made while the index of the dataset is being written can fail with a message that asks you to
+  retry. Download again.
 - The server administrator can allow only signed-in users to download several files or a whole
   dataset. Then the button says **Login required to download multiple files or the entire dataset**.
 - The server sets the size above which an archive is prepared in the background.
