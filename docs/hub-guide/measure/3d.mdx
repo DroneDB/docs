@@ -1,6 +1,6 @@
 ---
 title: "Measurements in 3D"
-description: "Measure points, distances, heights, angles, areas and volumes on a point cloud, and points, distances and areas in the 3D viewer."
+description: "Measure points, distances, heights, angles, areas and volumes on a point cloud, and points, distances and areas in the 3D viewer, and save them for 3D models and 3D Tiles."
 hub_feature: [pointcloud:measure, unified:measure, pointcloud:capture-for-report]
 datasets: [odm/brighton-beach]
 requires: { access: read, data: "A point cloud, or a file the 3D viewer opens" }
@@ -18,7 +18,7 @@ requires: { access: read, data: "A point cloud, or a file the 3D viewer opens" }
 Measure in 3D when the height matters: the height of a building, the slope of a roof, the
 distance between two points at different heights. The point cloud viewer has the most tools and
 saves its measurements in the dataset. The 3D viewer measures points, distances and areas on
-any data it shows, for the session only.
+any data it shows, and saves them for a 3D model or a 3D Tiles file.
 
 ## Steps
 
@@ -76,6 +76,10 @@ any data it shows, for the session only.
 
 3. Click **Clear measurements** to remove them.
 
+4. For a 3D model or a 3D Tiles file, click **Save** at the top left to save the measurements in the
+   dataset. They show again the next time you open the file in the 3D viewer. A point cloud, a georaster or
+   a vector file opened in the 3D viewer has no **Save**: its measurements go when you close the page.
+
 </Steps>
 
 ## Options
@@ -102,6 +106,8 @@ any data it shows, for the session only.
 | **Measure distance** | A line through two or more points, with the length of each segment. |
 | **Measure area** | A polygon and its area. |
 | **Clear measurements** | Removes all measurements. |
+| **Save** | For a 3D model or a 3D Tiles file. Makes the saved file the same as the viewer; after **Clear measurements**, it removes the saved ones. |
+| **Delete saved measurements** | In the menu beside **Save** (the three dots). Deletes the saved measurements of this viewer from the dataset. |
 
 The 3D viewer writes lengths and areas in the units of your
 [preferences](/hub-guide/account/preferences.mdx), on the same scale as the
@@ -133,7 +139,19 @@ change at once.
   longitude and latitude, with the height in the units of the point cloud. A GIS program and the
   map read the right place. A point cloud without a coordinate system saves its local coordinates,
   with no `crs`.
-- The 3D viewer does not save its measurements.
+- In the 3D viewer, **Save** shows only for users with write access to the dataset, and
+  **Delete saved measurements** only for users who can delete in the dataset. A user who can only read
+  sees the saved measurements and cannot change the file. Leaving the page with unsaved measurements
+  asks **Save**, **Discard** or **Cancel** first, for a user who can save.
+- A 3D model or a 3D Tiles file saves next to itself, in the same `_measurements.geojson` file as the other views
+  of that file (`house.obj` saves `house_measurements.geojson`). The map, the point cloud viewer and the 3D viewer
+  each save and delete only their own measurements and keep those of the others in the file.
+- A model with a position (georeferenced) saves its measurements on the Earth, in longitude and latitude. A model
+  without a position saves them in its own coordinates, with no coordinate system, so a map or a GIS program
+  does not place them on the Earth. If a saved measurement cannot be placed on the model (for example, measurements on the Earth for a
+  model without a position), Hub does not show it, tells you so, and turns **Save** off so that the file keeps it.
+- A user without delete access who clears every measurement and saves leaves an empty
+  `_measurements.geojson` file: removing the file needs delete access.
 - The 3D viewer is experimental.
 
 ## Related

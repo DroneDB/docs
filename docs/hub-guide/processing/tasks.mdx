@@ -34,7 +34,8 @@ see what runs, why a file is not ready, or to get the result of a task.
      **Succeeded**, **Failed**, or **Cancelled** for a task that a user stopped: point at it to see who.
      A task that waits in the queue of a processing node says **Queued on node**. A task that you
      started while you were at the limit of running tasks says **Waiting**: it waits for another task of
-     yours to end, then starts by itself, and you can **Cancel** it.
+     yours to end, then starts by itself, and you can **Cancel** it. The row says so under the state:
+     **waits for another task of the user to end**.
    - **Tool**: the task type, its version and the files it works on. A tool names its files, for example
      the folder of a photogrammetry run, so two runs can be told apart.
    - **Progress**: a bar and the current step. A build of a georaster shows its percent and its phase under
@@ -99,10 +100,10 @@ see what runs, why a file is not ready, or to get the result of a task.
 - Anyone who can read the dataset sees its tasks.
 - The log and the result of a task are for the user who started it, the owner of the organization and the
   administrators. Tasks that the server starts by itself are open to every reader.
-- **Cancel**, **Retry**, **Delete from history** and **Clear Concluded** need write access. A row shows only
-  the buttons that you can use: a member who can only read sees **Cancel** only on the tasks that they started
-  and that need only read access (an export, contour lines, a ZIP download), and **View log** shows only for
-  the tasks whose log you may read.
+- **Retry**, **Delete from history** and **Clear Concluded** need write access, and so does **Cancel** except
+  for the tasks that need only read access. A row shows only the buttons that you can use: a member who can
+  only read sees **Cancel** only on the tasks that they started and that need only read access (an export,
+  contour lines, a ZIP download), and **View log** shows only for the tasks whose log you may read.
 - A result file is kept for a limited time. After that, **Result** is not shown.
 - The server limits how many tasks run at the same time for you. A task above the limit is accepted and
   shows **Waiting**. If you have too many unfinished tasks, or your organization or the server is at its

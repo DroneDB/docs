@@ -103,7 +103,7 @@ references are unique in one file only.
 | **Groups** | Measurements in the groups you tick |
 | **Categories**, **Severities**, **Statuses** | Annotations with those values |
 | **Kinds** | **Points**, **Lengths**, **Areas**, **Volumes**, **Profiles**, **3D measurements** |
-| **Made in** | **2D map** or **3D point cloud viewer** |
+| **Made in** | **2D map**, **3D point cloud viewer** or **3D model viewer** |
 
 An item must pass every list that has a tick. A list with no tick lets everything through. An item
 that has no value in a list that you ticked does not pass. An annotation with **Include in reports**
@@ -126,6 +126,10 @@ style and the others lighter. A profile has an elevation chart, sampled from the
 layer of the cover view. A 3D item has the picture from
 [**Capture for report**](/hub-guide/measure/3d.mdx), or **No 3D snapshot**. A stockpile has the
 cut, fill and net volume that were measured when it was saved.
+
+The totals and the tables tell the items by the view they were made in: **2D** for the map, **3D** for
+the point cloud viewer and **3D model** for the [3D viewer](/hub-guide/viewing/3d-viewer.mdx) of a
+model or a 3D Tiles file (for example, a length total of "12 m 2D, 3 m 3D, 4 m 3D model").
 
 ### Units
 
@@ -153,7 +157,7 @@ page and **Download PDF**. They do not see **Edit**, **Delete** or **Publish PDF
 
 Each item has a link icon next to its name: its address in the report, for example
 `#item-<id>`. **Open in viewer** opens the map or the point cloud viewer in a new tab, framed on
-the item. If an item is no longer in the report, the page says **This item is no longer in this
+the item; an item made in the 3D model viewer has no link. If an item is no longer in the report, the page says **This item is no longer in this
 report**. An item that has no reference yet shows a dash and has no link.
 
 ## Download or publish a PDF
@@ -204,7 +208,8 @@ An item takes one page:
   basemap and says **Basemap not shown: provider does not allow export**. The layers of the dataset
   stay. Every map of a report shows the attribution of its basemap.
 - A measurement of a point cloud with no coordinate system is not drawn on the maps. Its row
-  says **Not georeferenced**.
+  says **Not georeferenced**. The same holds for a measurement saved from the 3D viewer for a model without a
+  position.
 - When no item is on the maps and the cover view has no layer, the report has no map: the
   cover has none, and **Overview map** says that no item has a position on the earth. The
   **Notes** give the coordinate system as **None: the items are not georeferenced**.

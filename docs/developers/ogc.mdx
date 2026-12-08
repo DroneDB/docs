@@ -220,7 +220,10 @@ curl -G "$RASTER/wcs" -o ortho-part.tif \
 
 `format` is `image/tiff` (GeoTIFF), `image/png` or `image/jpeg`. Read the coverage id from
 `GetCapabilities` (the path with `_` for `/`) and the axis names from `DescribeCoverage`
-(`Long` and `Lat`, in CRS84).
+(`Long` and `Lat`, in CRS84). `DescribeCoverage` lists the bands that `GetCoverage` returns in a GeoTIFF: the data
+bands of the raster, and an `alpha` band at the end when the raster has none. A raster that cannot be read
+fails `DescribeCoverage` instead of being described with a default. A WCS 1.1 request with `GridOffsets` reads its
+bounding box as the box of grid points (pixel centres).
 
 ### Size of a coverage
 

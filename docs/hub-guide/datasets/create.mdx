@@ -88,7 +88,10 @@ leaves the dataset as it was.
 - A new thumbnail replaces the current one. An uploaded image keeps its type (`thumbnail.webp`, `.jpg` or
   `.png`); an image or a raster of the dataset gives `thumbnail.webp`. Hub then deletes the other thumbnail
   files of the root, so the new one is the one that shows. **Set as Dataset Thumbnail** asks first, and the
-  toast names the file.
+  toast names the file. A member without delete access can replace the thumbnail only with an image of the same
+  type as the current one, and cannot remove it: Hub says so before it changes anything.
+- A dataset that has a task that runs, is queued or waits cannot get a new slug (nor move to another
+  organization): Hub refuses the change until the task ends or you cancel it.
 - The header of the dataset page and the README panel follow the settings: a new name shows in the header and
   on the root of the tree at once, and the README is read again when you save it.
 
