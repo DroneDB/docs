@@ -146,6 +146,8 @@ curl -H "$AUTH" "$DS/list?path=odm_orthophoto"      # a folder
 curl -H "$AUTH" -X POST $DS/search -F query='*.tif' -F recursive=true
 ```
 
+A path that does not exist answers `200` with `[]`, like an empty folder.
+
 An entry has `path`, `hash`, `type` (a number: see
 [entry types](/docs/reference/formats#entry-types)), `properties`, `mtime`, `size` and, for a
 file with a location, `point_geom` and `polygon_geom`. A buildable entry also has its build
@@ -157,6 +159,11 @@ curl -H "$AUTH" -o part.zip "$DS/download?path=README.md&path=LICENSE"   # sever
 curl -H "$AUTH" -OJ "$DS/download/odm_report/report.pdf"        # the path in the URL
 curl -H "$AUTH" -o index.zip "$DS/ddb"                          # the DroneDB index
 ```
+
+A download with no `path` is the ZIP of the whole dataset. It contains `.ddb/dbase.sqlite`, a consistent copy
+of the index at the time of the download (no `-wal` or `-shm` file, no build folder), so `ddb` works in the
+unzipped folder at once. If the index is being written, the request can answer `503` with `Retry-After`:
+send it again.
 
 Repeat `path` for each file. `inline=1` shows a file in the browser instead of a download.
 `GET …/thumb?path=…` returns a WebP thumbnail.

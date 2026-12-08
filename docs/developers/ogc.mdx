@@ -229,7 +229,7 @@ bounding box as the box of grid points (pixel centres).
 
 `GetCoverage` returns the **native grid** of the raster: with no `SUBSET` the whole raster at its own
 resolution, with a `SUBSET` the native pixels of that area. `DescribeCoverage` gives the same grid, so GDAL's
-WCS driver and QGIS read it. Ask for another size with the parameters of the version:
+WCS driver and QGIS read it. GDAL reads WCS 1.0, 1.1 and 2.0.1. QGIS reads WCS 1.0 and 1.1. Ask for another size with the parameters of the version:
 
 | Version | Size |
 |---|---|
@@ -244,10 +244,11 @@ curl -G "$RASTER/wcs" -o ortho-small.tif \
      --data-urlencode 'scalesize=Long(2000),Lat(1500)'
 ```
 
-The longest side of the output is limited by `AppSettings:MaxWcsCoverageSizePixels` (**8192** pixels by default;
-`maxWcsCoverageSizePixels` in `GET /sys/features`). A request for more is refused with an OGC exception that states the
+The longest side of the output is limited by `AppSettings:MaxWcsCoverageSizePixels` (**8192** pixels by default,
+and at most 8192; `maxWcsCoverageSizePixels` in `GET /sys/features`). A request for more is refused with an OGC exception that states the
 limit (`InvalidParameterValue`, HTTP 400), never answered with a smaller image: ask for a `SUBSET`
-or a smaller size. The WMS keeps its own limit of 4096 pixels. A wrong scale factor answers `InvalidScaleFactor`
+or a smaller size. A request is also limited to 2 GB of raster data (width × height × bands × bytes of one
+sample). A larger request is refused with a message that says the limit: ask for fewer bands or a smaller area. The WMS keeps its own limit of 4096 pixels. A wrong scale factor answers `InvalidScaleFactor`
 and an axis that the coverage does not have `ScaleAxisUndefined`.
 
 ## OGC API – Features and Tiles

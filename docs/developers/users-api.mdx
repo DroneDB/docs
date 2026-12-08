@@ -190,7 +190,9 @@ unlisted datasets from those callers.
 
 A signed-in user who is not a member reads a Public organization like a visitor: read-only, and
 without its private datasets. Writing needs membership. While the owner of a Public organization is
-disabled, those who are not members can neither read it nor see it in the list.
+disabled, those who are not members can neither read it nor see it in the list. The shared `public`
+organization of a new server has no owner. So only server administrators can open it, and other users do not
+see it in their lists.
 
 ## Organization members
 
@@ -201,7 +203,7 @@ everyone, system administrators included.
 
 | Request | What it does |
 |---|---|
-| `GET /orgs/{orgSlug}/members` | The members and their permissions, sorted by user name (letter case does not matter) |
+| `GET /orgs/{orgSlug}/members` | The members and their permissions, sorted by user name (letter case does not matter). Only the owner, a member with `Admin` and server administrators can read the list |
 | `POST /orgs/{orgSlug}/members` | Add a member: JSON `{ "userName": "jdoe", "permissions": 1 }` |
 | `PUT /orgs/{orgSlug}/members/{userName}` | Change the permission: JSON `{ "permissions": 2 }` |
 | `DELETE /orgs/{orgSlug}/members/{userName}` | Remove a member |

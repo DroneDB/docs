@@ -89,6 +89,9 @@ ddb tag my-org/survey-2026      # or: ddb tag http://localhost:5000/my-org/surve
 ddb push
 ```
 
+A server without HTTPS needs `http://` in the address (`ddb login --server http://localhost:7000`).
+Without a scheme, `ddb` uses `https`.
+
 The first push creates the dataset. The next pushes send only what changed.
 
 ## 5. Pull and clone

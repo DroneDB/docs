@@ -36,6 +36,14 @@ URLs. When the Registry cannot be reached, `ddb push`, `ddb pull`, `ddb share` a
 fail at once with `could not connect to <url>: <reason>` (for `ddb clone`, after
 `Registry request failed: `), without a password prompt.
 
+For a server on your own computer or network, write the URL with `http://`. Without a scheme, `ddb`
+uses `https`. For example:
+
+```bash
+ddb login --server http://localhost:7000
+ddb clone http://localhost:7000/my-org/my-dataset
+```
+
 A pull that stops on conflicts exits with `1`:
 `Pull stopped: N conflicts. Use --keep-theirs or --keep-ours.`
 See [Pull and conflicts](#pull-and-conflicts).
