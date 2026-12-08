@@ -27,7 +27,7 @@ The page of a dataset: its folders and files, every viewer and every file action
 - **README** (under the files of the root folder): the `README.md` of the dataset, drawn as a page, with a
   button on its title to fold it and **Open** to read it in the viewer. A README you folded stays folded, in every
   dataset, until you open it again: the choice is kept in this browser. A README over 1 MB says so and waits for **Open**. A long one
-  shows its first part.
+  shows its first part. On a short window only the title bar of the README shows, and the text returns when the tab is taller.
 - **Detail panel** (right): a preview of the selected file, its
   [properties](/hub-guide/files/properties.mdx), **Open**, **Share/Embed** and **Build**. It starts at the top
   for each file, and when its file is deleted, moved or extracted away it shows the next selected item, or closes. On a large
@@ -58,7 +58,8 @@ the **Details** button brings it back. Long values, such as a path, wrap instead
    <Screenshot id="files/browser--search" />
 
 4. A folder with no files says **This folder is empty**. If you can write, it has **Upload** and **Import from
-   URL** buttons.
+   URL** buttons. If your access was removed while you browse, the pane says **This folder cannot be read**
+   and offers neither.
 5. Double-click a file, or select it and press Enter, to open it.
 6. Right-click a file or a folder for its actions, in groups, with **Delete** last in red.
    Right-click an empty area for the folder's actions: **New folder**, **Upload**, **Paste**,

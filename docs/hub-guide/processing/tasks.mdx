@@ -32,7 +32,9 @@ see what runs, why a file is not ready, or to get the result of a task.
 3. Read the row:
    - **State**: an icon. Point at it to read the state, for example **Enqueued**, **Processing**,
      **Succeeded**, **Failed**, or **Cancelled** for a task that a user stopped: point at it to see who.
-     A task that waits in the queue of a processing node says **Queued on node**.
+     A task that waits in the queue of a processing node says **Queued on node**. A task that you
+     started while you were at the limit of running tasks says **Waiting**: it waits for another task of
+     yours to end, then starts by itself, and you can **Cancel** it.
    - **Tool**: the task type, its version and the files it works on. A tool names its files, for example
      the folder of a photogrammetry run, so two runs can be told apart.
    - **Progress**: a bar and the current step. A build of a georaster shows its percent and its phase under
@@ -99,8 +101,9 @@ see what runs, why a file is not ready, or to get the result of a task.
   the buttons that you can use: a member who can only read sees no **Cancel**, and **View log** shows only for
   the tasks whose log you may read.
 - A result file is kept for a limited time. After that, **Result** is not shown.
-- The server limits how many tasks run at the same time, for you and for your organization. When you are at
-  the limit, a new task is refused with a message. Wait for a task to end and try again.
+- The server limits how many tasks run at the same time for you. A task above the limit is accepted and
+  shows **Waiting**. If you have too many unfinished tasks, a new one is refused with a message: wait
+  for a task to end and try again.
 
 
 ## Related

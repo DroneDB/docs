@@ -157,9 +157,13 @@ These act on the signed-in user.
 | `GET /orgs/public` | Anyone | The public organizations |
 | `GET /orgs/{orgSlug}` | Read access | One organization |
 | `POST /orgs` | Signed in | Create an organization (form fields) |
-| `PUT /orgs/{orgSlug}` | Write access | Change it (form fields). Only an administrator may change the owner. |
-| `DELETE /orgs/{orgSlug}` | Delete access | Delete it **and all its datasets** |
+| `PUT /orgs/{orgSlug}` | Admin member, owner or administrator | Change it (form fields). Only an administrator may change the owner. |
+| `DELETE /orgs/{orgSlug}` | Admin member, owner or administrator | Delete it **and all its datasets**. A member with Read/Write/Delete gets `403`. |
 | `GET /orgs/{orgSlug}/locations` | Read access | `[{ "slug", "name", "bbox" }]`, one per dataset: `bbox` is `[minLon, minLat, maxLon, maxLat]` in WGS84, or `null` |
+
+The `permissions` of an organization in these answers say what the caller can do there:
+`canRead`, `canWrite`, `canDelete`, `canAdmin` (Admin, the owner or an administrator: edit or delete
+the organization) and `canManageMembers` (the same level as `canAdmin`).
 
 ```bash
 curl -X POST -H "$AUTH" $REG/orgs \
@@ -213,8 +217,8 @@ administrators only, so an owner does not need it. It answers:
 |---|---|---|
 | `0` | ReadOnly | Read the datasets and the organization |
 | `1` | ReadWrite (default) | Also upload, change and build |
-| `2` | ReadWriteDelete | Also delete datasets |
-| `3` | Admin | Also manage the members |
+| `2` | ReadWriteDelete | Also delete files and datasets |
+| `3` | Admin | Also edit or delete the organization and manage the members |
 
 ### The organizations of a user
 

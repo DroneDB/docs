@@ -2,7 +2,7 @@
 title: "Delete a dataset or organization"
 description: "Delete a dataset or an organization, and what happens to its files."
 hub_feature: [delete-dataset, delete-organization]
-requires: { data: Delete permission in the organization (owner, or a member with Read/Write/Delete or Admin) }
+requires: { data: "Delete permission in the organization to delete a dataset; Admin to delete the organization" }
 ---
 
 <Screenshot id="datasets/delete--dataset-confirm" />
@@ -43,8 +43,9 @@ To delete only some files of a dataset, see [Folders, rename & delete](/hub-guid
 
 ## Limits & requirements
 
-- You need the delete permission: you own the organization, you are a server administrator, or you
-  are a member with **Read/Write/Delete** or **Admin**. See [Organization members & roles](/hub-guide/datasets/members.mdx).
+- To delete a dataset you need the delete permission: you own the organization, you are a server
+  administrator, or you are a member with **Read/Write/Delete** or **Admin**. To delete the
+  organization you need **Admin** (or own it, or be a server administrator): **Read/Write/Delete** is not enough. See [Organization members & roles](/hub-guide/datasets/members.mdx).
 - The shared organization `public` has no delete button. In the administrator pages a **Delete** that is off
   says why when you point at it or focus it: **The Public organization cannot be deleted** and **The built-in
   admin account cannot be deleted**.

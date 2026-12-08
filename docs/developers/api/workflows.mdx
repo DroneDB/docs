@@ -124,7 +124,8 @@ times per minute.
 Registry never replaces an entry silently, and compares names without regard to letter case. An upload (a
 file part, or the first chunk of a chunked upload) whose name exists in its folder, a move or a rename onto a
 name that exists, and a new folder with a name that exists are refused with `409` ProblemDetails: the message
-is `A file or folder named '<name>' already exists in this folder`, and `conflictPath` is the path of the
+is `A file or folder named '<name>' already exists in this folder` (for a single file it ends with
+`To replace a file, send overwrite=true before its file part`), and `conflictPath` is the path of the
 entry that exists, in its own letter case. The check runs before the first byte is stored or a file is
 touched. Every upload is checked the same way, a single file, a file of a bundle and a chunked upload alike: the
 only way to replace a file is to send `overwrite=true` before its file part (a folder is never replaced).
@@ -345,4 +346,6 @@ create is only closed: no file is deleted.
 `push/init` compares the stamp of the client with the dataset once and returns the files to
 upload. When the dataset changed since the last sync it answers `pullRequired: true`.
 `push/commit` applies the change only if the dataset did not change meanwhile, and only if each
-uploaded file matches the hash in the stamp.
+uploaded file matches the hash in the stamp. A push that removes entries
+needs delete access to the dataset (**Read/Write/Delete**), as `DELETE …/obj` does; a push that only adds
+or changes files needs write access.

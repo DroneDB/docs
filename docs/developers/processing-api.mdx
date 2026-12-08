@@ -31,8 +31,13 @@ Created → Indexing → Enqueued → Scheduled → Processing → Succeeded
                                                        → Deleted
 ```
 
-`Created`, `Indexing`, `Enqueued`, `Scheduled` and `Processing` are active. `Succeeded`, `Failed` and
-`Deleted` are terminal. `GET /sys/features` lists the states with `terminal` in `taskStates`.
+`Created`, `Indexing`, `Enqueued`, `Scheduled`, `Processing` and `Waiting` are active. `Succeeded`,
+`Failed` and `Deleted` are terminal. `GET /sys/features` lists the states with `terminal` in `taskStates`.
+
+`Waiting` is a task that the server accepted above the limit of running tasks of the user
+(`MaxConcurrentTasksPerUser`): it starts, oldest first, when another task of the user ends. It counts
+toward the queued limit (`MaxQueuedTasksPerUser`) and it can be cancelled. A client should treat a state
+that it does not know as active.
 
 ## Endpoints
 
@@ -184,9 +189,9 @@ parameters. These are the tools of Registry 3.0.
 | `raster-contours` | Contour lines | Read | `.geojson` |
 | `bulk-download` | Download archive (ZIP) | Read | `.zip` |
 | `align-raster` | Align GeoTIFF to reference | Write | No |
-| `merge-multispectral` | Merge multispectral bands | Write | No |
+| `merge-multispectral` | Merge multispectral bands | Write (Delete with `deleteSources`) | No |
 | `mask-borders` | Mask Borders | Write | No |
-| `archive-extract` | Extract archive | Write | No |
+| `archive-extract` | Extract archive | Write (Delete with `deleteArchive`) | No |
 | `rescan-index` | Rescan index | Write | No |
 | `rescan-entries` | Rescan entries | Write | No |
 | `import-file` | Import file from URL | Write | No |
@@ -318,7 +323,8 @@ Merges single-band GeoTIFFs into one multi-band GeoTIFF in the dataset (a captur
 ```
 
 `paths` (at least two, in band order) and `outputPath` are required. `overwrite` (default
-`false`) replaces an output that exists.
+`false`) replaces an output that exists. `deleteSources: true` deletes the single-band files after the
+merge: it needs delete access to the dataset (`403` for a Read/Write member, with nothing queued).
 `POST …/merge-multispectral/validate` and `…/preview` check the inputs first.
 
 ### mask-borders
@@ -346,8 +352,11 @@ that can be built are built.
 { "sourcePath": "uploads/batch.zip", "destPath": "extracted/", "deleteArchive": false, "overwrite": false }
 ```
 
-`sourcePath` is required. `destPath` is the root by default. The archive formats are in
-`archiveExtensions` of `GET /sys/features`.
+`sourcePath` is required. `destPath` is the root by default; an absolute path (a leading `/`, a drive or a
+UNC path) is refused with `400` and `Invalid path '/srv/abs': absolute paths are not allowed.`, and
+`..` with `Invalid path '../escape': path traversal is not allowed.`. `deleteArchive: true` deletes the
+archive after the extraction and needs delete access to the dataset (`403` for a Read/Write member). The
+archive formats are in `archiveExtensions` of `GET /sys/features`.
 
 ### rescan-index
 
@@ -425,7 +434,11 @@ The download refuses private addresses and keeps to the storage budget.
 }
 ```
 
-`url` and `fileName` are required. `password` must be an encrypted credential.
+`url` and `fileName` are required. `folder` is refused with `400` when it is absolute, as `destPath` of
+`archive-extract`. A `fileName` that names more than one file is refused with `400` and is not renamed:
+with a `/` or `\` (`Invalid file name: it cannot contain a path separator ('/' or '\'), it names one file.`),
+with `..` (`Invalid file name '../q2.html': path traversal is not allowed.`) or `.ddb` (`'.ddb' is a
+reserved path.`). The same refusals apply to `POST …/import/url`. `password` must be an encrypted credential.
 `POST …/import/verify-url` checks a URL first; `POST …/import/url` starts the import.
 
 ### import-dataset
