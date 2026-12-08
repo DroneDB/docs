@@ -35,8 +35,9 @@ thumbnail, a visibility and a license. You can change all of them later.
 5. To configure the dataset, open it and click **Settings** (the wrench button at the top right).
    Change the fields and click **Save**: Hub saves them and closes the window. **Cancel** closes it without
    saving, and asks first if you changed something. The buttons under **Files** (thumbnail and README) change
-   the files of the dataset at once, without **Save**. The dataset page shows the result: its **name**, its
-   visibility and its **tagline** in a header above the tabs, and the README under the files of the root.
+   the files of the dataset at once, without **Save**. The dataset page shows the result: its **name** and its
+   visibility in a header above the tabs, and the README under the files of the root. The **tagline** shows
+   as the tooltip of the dataset crumb (point at it) and in the properties of the root, not under the name.
 
    <Screenshot id="datasets/create--settings" />
 
@@ -59,7 +60,7 @@ leaves the dataset as it was.
 | **Dataset Name** | Create, Edit | The name in the lists, up to 256 characters. It needs a Latin letter or a digit, unless you type a slug that has one (a name such as `Москва` works with a slug that you enter) | — |
 | **Dataset Slug** | Create | The name in the address, from the name until you edit it: 2 to 128 lower case letters, numbers, `-` and `_` (see below). An edit shows it read-only: tick **Change URL (slug)** to give it a **New slug** | From the name |
 | **Visibility** | Create, Edit, Settings | **Private**, **Unlisted** or **Public**. See [Visibility](/hub-guide/sharing/visibility.mdx) | Private |
-| **Tagline** | Create, Edit, Settings | A short description under the name, up to 256 characters. The dataset search finds it | Empty |
+| **Tagline** | Create, Edit, Settings | A short description, up to 256 characters. It shows as the tooltip of the dataset crumb and in the properties of the root. The dataset search finds it | Empty |
 | **Name** | Settings | The name of the dataset, in the header, the tree and the lists. The address does not change | The name you gave it |
 | **URL slug** | Settings | The name in the address (`/r/<organization>/<slug>`). Type a new slug and click **Save**. Hub asks first: it names the old and the new address, says that links to the old address will stop working and, when files of the dataset are still uploading, that the change stops the upload | The slug |
 | **Thumbnail** | Edit, Settings | **Upload** a WebP, JPEG or PNG image, **Choose from dataset** an image or a raster of the dataset (search by part of the name, then **Use**: its thumbnail becomes the dataset thumbnail), or **Remove** it. **Undo** drops a choice that is not saved. In **Edit dataset**, **Save** writes it; in **Settings**, it changes the file at once, without **Save** | None |

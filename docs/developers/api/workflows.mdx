@@ -62,6 +62,8 @@ curl -X POST -H "$AUTH" $DS/obj -F path=images
   `404`, `507`). A `507` is a `ProblemDetails` with `title` "Insufficient Storage".
 - In a bundle a file that fails does not fail the others. Each result is
   `{ "path", "entry", "error", "status" }`.
+- A name that exists in the folder is refused with `409`, for one file as for a bundle: send
+  `overwrite=true` to replace it (see [Names that exist](#names-that-exist)).
 - After the upload, Registry builds the files that can be built, in the background.
 
 ### A response that gets lost
@@ -124,10 +126,13 @@ file part, or the first chunk of a chunked upload) whose name exists in its fold
 name that exists, and a new folder with a name that exists are refused with `409` ProblemDetails: the message
 is `A file or folder named '<name>' already exists in this folder`, and `conflictPath` is the path of the
 entry that exists, in its own letter case. The check runs before the first byte is stored or a file is
-touched. Send `overwrite=true` before the file part to replace a file with an upload (a folder is never
-replaced). A move never replaces anything, so it has no `overwrite`.
+touched. Every upload is checked the same way, a single file, a file of a bundle and a chunked upload alike: the
+only way to replace a file is to send `overwrite=true` before its file part (a folder is never replaced).
+A move never replaces anything, so it has no `overwrite`.
 
 ```bash
+curl -X POST -H "$AUTH" $DS/obj -F path=report.txt -F file=@c.txt                # report.txt exists: 409
+curl -X POST -H "$AUTH" $DS/obj -F overwrite=true -F path=report.txt -F file=@c.txt   # replaces it: 201
 curl -X PUT -H "$AUTH" $DS/obj -F source=images/a.jpg -F dest=archive/a.jpg      # move or rename: 200, or 409
 curl -X POST -H "$AUTH" $DS/obj -F path=archive                                  # a folder: 201, or 409
 ```

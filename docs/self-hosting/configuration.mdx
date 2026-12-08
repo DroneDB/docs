@@ -676,8 +676,8 @@ The asynchronous tasks (exports, imports, archive extraction, photogrammetry and
 
 | Field | Default | Description |
 |-------|---------|-------------|
-| `MaxConcurrentTasksPerUser` | `3` | Tasks of one user that run at the same time |
-| `MaxQueuedTasksPerUser` | `20` | Tasks of one user that are not finished |
+| `MaxConcurrentTasksPerUser` | `3` | Tasks of one user that run at the same time. A task above the limit is accepted and waits (see below) |
+| `MaxQueuedTasksPerUser` | `20` | Tasks of one user that are not finished, the waiting ones included. At this number a new task is refused |
 | `MaxConcurrentTasksPerOrg` | `10` | Tasks of one organization that run at the same time |
 | `MaxConcurrentTasksGlobal` | `32` | Tasks that run at the same time on the whole Registry |
 | `MaxEstimatedOutputBytesPerSubmit` | `21474836480` (20 GiB) | Largest estimated output of one task |
@@ -690,6 +690,14 @@ The asynchronous tasks (exports, imports, archive extraction, photogrammetry and
 The concurrency limits count only the tasks of users. Dataset builds have their own queues and do
 not count, and neither do tasks of the automatic build service or tasks that the system starts.
 Builds that wait and their retries never block a download or an import.
+
+`MaxConcurrentTasksPerUser` never refuses a task. A task that a user submits while three of their tasks
+run is accepted and waits: Hub and the API show it as waiting (it **waits for another task of the user
+to end**). When one of the user's tasks ends (it succeeds, fails or is cancelled), Registry starts the
+oldest waiting task of that user. A waiting task can be cancelled, and it is kept when Registry restarts.
+Builds do not count toward the limit and are not held by it: a build starts at once, also when the
+user has three tasks running. Only `MaxQueuedTasksPerUser` refuses a task: at 20 unfinished tasks of
+the user, a new one is refused.
 
 **Downloads:**
 

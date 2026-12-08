@@ -38,7 +38,8 @@ The embed above is a live Hub viewer.
 
    <Screenshot id="sharing/links-embeds--embed-code" />
 
-4. Paste the code into the HTML of your page.
+4. Paste the code into the HTML of your page. Serve that page over http or https: a page that you open from
+   your disk (an address that starts with `file://`) does not show the embed.
 
 </Steps>
 
@@ -70,6 +71,7 @@ The code looks like this. Change `width` and `height` to fit your page:
         allow="fullscreen" src="https://hub.dronedb.app/r/…/map?embed=1"></iframe>
 ```
 
+- The page that holds the code must be served over http or https, from a web server or a web host. A file opened from disk does not show the embed.
 - Keep `?embed=1` at the end of the address. Without it, the browser does not show the Hub inside another
   site.
 - In an embed, the Hub hides its header, the back arrow and the buttons that add or remove layers, as

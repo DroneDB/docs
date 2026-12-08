@@ -27,11 +27,11 @@ organization.
    description). Select **Public** for a public organization, and click **Create**. The window checks the
    fields on **Create** and shows a refusal at its field (a taken slug, a name without a Latin letter or a
    digit when the slug has none); it stays open with what you typed. Anyone, signed in or not, can see a public organization and its public
-   datasets. Only members can change it.
+   datasets. Only its owner and its **Admin** members can change it.
 
    <Screenshot id="datasets/members--create-organization" />
 
-2. To change the name, description or **Public** later, click the pencil button (**Edit organization**)
+2. To change the name, description or **Public** later (**Admin** members and the owner), click the pencil button (**Edit organization**)
    on the card of the organization, or next to its name on its datasets page.
 3. To give the organization a logo, open **Edit organization** and click **Upload logo** under **Logo**.
    Choose a PNG, JPEG, WebP, GIF, BMP, AVIF or SVG image of up to 20 MB. Hub prepares it in your browser before it
@@ -64,17 +64,33 @@ organization.
 
 ## Permission levels
 
+Each level has the rights of the levels above it in this table.
+
 | Permissions | Role tag | What the member can do |
 |---|---|---|
-| **Read Only** | Viewer | Open and download the datasets of the organization |
-| **Read/Write** | Editor | Also create datasets, upload, edit, move and build files (the default for a new member) |
-| **Read/Write/Delete** | Editor+ | Also delete files and datasets |
-| **Admin** | Admin | Also manage the members and edit the organization (name, description, **Public**, logo) |
+| **Read Only** | Viewer | Open and download the datasets of the organization, and copy their files to another dataset |
+| **Read/Write** | Editor | Also create datasets, upload, create folders, edit, move, rename and build files, and change the settings of a dataset (the default for a new member) |
+| **Read/Write/Delete** | Editor+ | Also delete files, delete a dataset, and check **Delete source** when copying files to another dataset |
+| **Admin** | Admin | Also edit the organization (name, description, **Public**, logo), manage the members and delete the organization |
+
+The lowest permission for each action:
+
+| Action | Lowest permission |
+|---|---|
+| Open, view and download files | **Read Only** |
+| **Copy to another dataset...** | **Read Only** on the source, **Read/Write** on the destination |
+| Create a dataset, import, upload, **New folder**, edit, save measurements, move, rename, build, dataset **Settings** | **Read/Write** |
+| Delete files or folders | **Read/Write/Delete** |
+| **Delete source** (remove the files from the source after the copy) | **Read/Write/Delete** |
+| Delete a dataset | **Read/Write/Delete** |
+| Edit the organization | **Admin** |
+| Manage the members | **Admin** |
+| Delete the organization | **Admin** |
 
 The role tag shows on the datasets page of the organization, next to the number of datasets.
 
-The owner of the organization and the administrators of the server always have all the rights on
-its datasets.
+The owner of the organization and the administrators of the server have all the rights on its datasets
+and organization. A member with **Read/Write** or **Read/Write/Delete** cannot edit the organization.
 
 ## Limits & requirements
 
