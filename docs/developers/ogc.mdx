@@ -315,7 +315,8 @@ const layer = new VectorTileLayer({
 
 For rasters, use the WMTS RESTful template or the map tiles of the dataset
 (`{dataset}/tiles/{z}/{x}/{y}.png?path=…`; also `.webp` and `.jpg`, and `{y}@2x` for high-DPI
-tiles).
+tiles). A tile outside the data of the file answers `404`, and so does a tile of a point cloud
+that has no coordinate system, with a `detail` that says so (`noRetry: true`).
 
 ## Endpoint summary
 

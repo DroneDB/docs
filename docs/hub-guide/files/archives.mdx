@@ -49,7 +49,7 @@ ZIP (`.zip`), 7-Zip (`.7z`), RAR (`.rar`), TAR (`.tar`), compressed TAR (`.tar.g
 ## What happens
 
 - The extraction is all or nothing. If it fails, or if you cancel it, Hub removes every file it wrote and
-  puts back every file it replaced. The files that were in the dataset before, and the files that other
+  puts back every file it replaced. A cancelled extraction does not report **Extraction complete**. The files that were in the dataset before, and the files that other
   users add meanwhile, stay. The confirmation of **Cancel** says what is deleted. The same happens if
   the server restarts during the extraction.
 - With **Delete archive after extraction**, **Cancel** is not offered once Hub has started to delete the

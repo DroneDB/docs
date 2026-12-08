@@ -95,7 +95,7 @@ any data it shows, and saves them for a 3D model or a 3D Tiles file.
 | **Undo** / **Redo** | Undo or redo adding or deleting a measurement (`Ctrl+Z`, `Ctrl+Y`). |
 | **Delete measurement tool** | Click a measurement to delete it. |
 | **Units** | In the bar at the bottom left. **Metric (m)** or **Imperial (ft)**. The same setting as the **Measurement Units** of the map and the **Units** tab of the [preferences](/docs/hub-guide/account/preferences). |
-| **Save** | Makes the saved file the same as the viewer. |
+| **Save** | Makes the saved file the same as the viewer. It is off, and its tooltip says why, while the saved measurements are read, when they could not be read (a notice offers **Reload**) and when some cannot be placed on the point cloud. |
 | **Delete saved measurements** | In the menu beside **Save** (the three dots). Deletes the saved 3D measurements from the dataset. |
 
 ### 3D viewer
@@ -106,7 +106,7 @@ any data it shows, and saves them for a 3D model or a 3D Tiles file.
 | **Measure distance** | A line through two or more points, with the length of each segment. |
 | **Measure area** | A polygon and its area. |
 | **Clear measurements** | Removes all measurements. |
-| **Save** | For a 3D model or a 3D Tiles file. Makes the saved file the same as the viewer; after **Clear measurements**, it removes the saved ones. |
+| **Save** | For a 3D model or a 3D Tiles file. Makes the saved file the same as the viewer; after **Clear measurements**, it removes the saved ones. It is off, and its tooltip says why, while the saved measurements are read, when they could not be read (a notice offers **Reload**) and when some cannot be placed. |
 | **Delete saved measurements** | In the menu beside **Save** (the three dots). Deletes the saved measurements of this viewer from the dataset. |
 
 The 3D viewer writes lengths and areas in the units of your
@@ -149,7 +149,7 @@ change at once.
 - A model with a position (georeferenced) saves its measurements on the Earth, in longitude and latitude. A model
   without a position saves them in its own coordinates, with no coordinate system, so a map or a GIS program
   does not place them on the Earth. If a saved measurement cannot be placed on the model (for example, measurements on the Earth for a
-  model without a position), Hub does not show it, tells you so, and turns **Save** off so that the file keeps it.
+  model without a position), Hub does not show it, tells you so, and turns **Save** off so that the file keeps it (**Delete saved measurements** stays on).
 - A user without delete access who clears every measurement and saves leaves an empty
   `_measurements.geojson` file: removing the file needs delete access.
 - The 3D viewer is experimental.

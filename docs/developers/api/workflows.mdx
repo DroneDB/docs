@@ -129,7 +129,7 @@ is `A file or folder named '<name>' already exists in this folder` (for a single
 entry that exists, in its own letter case. The check runs before the first byte is stored or a file is
 touched. Every upload is checked the same way, a single file, a file of a bundle and a chunked upload alike: the
 only way to replace a file is to send `overwrite=true` before its file part (a folder is never replaced).
-A move never replaces anything, so it has no `overwrite`.
+A move never replaces anything, so it has no `overwrite`. A path below a file (a move, copy, transfer, new folder or upload to `b.txt/a.txt`, where `b.txt` is a file) is also a `409`: the detail says that `b.txt` is a file, not a folder, there is no `conflictPath` since no replace could make the path possible, and nothing is written.
 
 ```bash
 curl -X POST -H "$AUTH" $DS/obj -F path=report.txt -F file=@c.txt                # report.txt exists: 409

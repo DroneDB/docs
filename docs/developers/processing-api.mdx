@@ -109,7 +109,7 @@ Content-Type: application/json
 for a destination that is a file) refuse to replace a file that exists. Without `overwrite: true`
 the start answers `409` ProblemDetails: the message is `A file or folder named '<name>' already
 exists in this folder`, and `conflictPath` is the path of the existing entry, in its own letter
-case (names are compared without regard to case). A folder is never replaced.
+case (names are compared without regard to case). A folder is never replaced. An output path below a file is a `409` too, with the reason and no `conflictPath`.
 
 With `overwrite: true` the tool replaces the file only if it exists when the replace is decided,
 and the library puts the new file in its place in one step: a task that fails or is cancelled
