@@ -311,7 +311,15 @@ The statistics behind these values are exact raw statistics, keyed by the versio
 
 ## Vector queries
 
-`DDBQueryVector` and `DDBQueryVectorEx` read the features of a layer of a vector build (its GeoPackage) a page at a time: `maxFeatures` from 1 to 10,000 and `startIndex` from 0. `DDBCountVector` counts what the same bbox, feature ids and attribute filter select. Since 2.16.2 the features always come in the order of their feature id, with or without a bbox or an attribute filter. The pages of one query are therefore disjoint, and together they hold each feature the query selects once, as many as `DDBCountVector` counts. Before 2.16.2 the first page of a query with a bbox came in the order of the spatial index of the GeoPackage, and the next pages in id order: on a layer of 25,036 features, the 1,652 features of a box read in pages of 500 had 333 repeats and missed as many.
+`DDBQueryVector` and `DDBQueryVectorEx` read the features of a layer of a vector build (its GeoPackage) a page at a time: `maxFeatures` from 1 to 10,000 and `startIndex` from 0. A bbox selects the features whose geometry intersects it. A feature whose envelope meets the bbox but whose geometry does not, such as a diagonal road that passes beside a corner, is not selected. `DDBCountVector` counts what the same bbox, feature ids and attribute filter select, by the same rule.
+
+Since 2.16.2 the features always come in the order of their feature id, with or without a bbox or an attribute filter. `startIndex` and `maxFeatures` count the selected features, after the geometry test of the bbox. So every page but the last holds `maxFeatures` features, and the pages of one query are disjoint. Together they hold each feature the query selects once, as many as `DDBCountVector` counts, whatever the page size. With a bbox, a page at offset N reads the geometry of the candidates before it, so its time grows with N. On a layer of 25,036 features and a bbox that holds all of them, the page of 1 feature at offset 25,035 took about 18 ms on a development machine (6.5 ms before 2.16.2), and the page of 1,000 at offset 24,000 about 113 ms (105 ms).
+
+Before 2.16.2:
+
+- The first page of a query with a bbox came in the order of the spatial index of the GeoPackage, and the next pages in id order. On a layer of 25,036 features, the 1,652 features of a box read in pages of 500 had 333 repeats and missed as many.
+- A page was cut from the features whose envelope meets the bbox, before the geometry test. Pages came short, and a client that read as many features as the count never got the last ones: the same box read in pages of 1,652 or 826 missed one feature, and a box with 2 matching countries on a world layer, read in pages of 1 to 3, returned none of them.
+- With a bbox and an attribute filter, `DDBCountVector` counted the features whose envelope meets the bbox.
 
 ## Index files
 
