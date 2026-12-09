@@ -197,7 +197,8 @@ QGIS and GDAL read every feature of a layer by pages.
 
 - `count` is the size of the page, at most 10,000 (a larger value is served as 10,000). WFS 1.1.0 clients send
   `maxFeatures`, read when there is no `count`. A value that is not a positive integer answers `InvalidParameterValue`.
-- `startIndex` is the position of the first feature of the page, from 0.
+- `startIndex` is the position of the first feature of the page, from 0. The features come in the order of their
+  id, with or without a `bbox` or a filter, so each matching feature is on exactly one page.
 - `numberMatched` is the number of features that match before paging, `numberReturned` the number on the page.
 - In GML, a page that is not the last has a `next` attribute: the URL of the next page (your request, with
   `startIndex` and `count` set). A page after the first has `previous`. A client follows `next` until a page has

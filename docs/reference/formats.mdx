@@ -86,8 +86,16 @@ misses a required companion file waits. It starts when the missing file arrives.
 | `.shp` | `.shx` | Yes |
 | `.shp` | `.dbf` (the attributes), `.prj` (the coordinate system), `.cpg` | No |
 | `.dxf`, `.dwg` | `.prj` with the same name: the coordinate system of the drawing | No |
+| `.gml` | `.xsd` (the application schema) or `.gfs` (the GDAL feature schema) with the same name: the fields and geometries | No |
 | 3D model, Gaussian splat | `<name>.geo.json`, `georef.json`, `reference_lla.json` or ODM's `coords.txt`: the georeference | No |
 | Gaussian splat | `<name>_cameras.json`: saved camera views, pins and measurements | No |
+
+The companion files of a vector file can arrive after it, for example when a shapefile is uploaded one
+file at a time with the `.shp` first. Each companion file that arrives or is replaced makes DroneDB read
+the main file again and build it again: a `.shp` gets its layers when its `.shx` arrives, its attributes
+when its `.dbf` arrives and its position on the map when its `.prj` arrives. When you delete a companion
+file, DroneDB reads the main file again and deletes what was built with the companion file, so the next
+build of the main file is made without it.
 
 The georeference sidecars and the order in which DroneDB looks for them are in the
 [CLI cookbook](/developers/cli/cookbook.mdx#georeference-a-splat-or-a-model). A model or a splat
