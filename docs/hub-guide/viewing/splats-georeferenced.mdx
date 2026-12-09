@@ -42,7 +42,7 @@ Other ways to give a splat its place, for example with ODM's `coords.txt` or a l
 
 ## Limits & requirements
 
-- Hub reads the georeference when it indexes the splat. A splat uploaded before its georeference file is not georeferenced until the dataset is [rescanned](/hub-guide/files/rescan.mdx).
+- Hub reads the georeference when it indexes the splat, and again when the georeference file arrives later. After you change the georeference file outside Hub, [rescan](/hub-guide/files/rescan.mdx) that file, or the splat.
 - WGS84 coordinates are offered when Hub can convert the coordinate system of the splat: the UTM zones of WGS84, and a system given as a PROJ string or WKT. For other EPSG codes the coordinates stay in the coordinate system of the splat.
 
 ## Related

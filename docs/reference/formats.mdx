@@ -95,18 +95,23 @@ file at a time with the `.shp` first. Each companion file that arrives or is rep
 the main file again and build it again: a `.shp` gets its layers when its `.shx` arrives, its attributes
 when its `.dbf` arrives and its position on the map when its `.prj` arrives. When you delete a companion
 file, DroneDB reads the main file again and deletes what was built with the companion file, so the next
-build of the main file is made without it. A companion file that arrives, changes or is deleted while the
-main file is being built makes that build start again with the files as they are, so a build never keeps
-an output made without a file that is there.
+build of the main file is made without it. A companion file that you replace on disk, outside Hub or
+`ddb add`, counts as replaced once you [rescan](/hub-guide/files/rescan.mdx) it: a rescan of the companion
+file alone is enough to read and build the main file again. A companion file that arrives, changes or is
+deleted while the main file is being built makes that build start again with the files as they are, so a
+build never keeps an output made without a file that is there. A build of a companion file is the build of
+its main file: when the main file is already built with the companion files as they are, it builds nothing.
 
 The georeference sidecars and the order in which DroneDB looks for them are in the
 [CLI cookbook](/developers/cli/cookbook.mdx#georeference-a-splat-or-a-model). A model or a splat
 that arrives before its georeference sidecar, for example when a folder is uploaded several files at
 a time, takes the georeference when the sidecar arrives, and loses it when the sidecar is deleted or
 moved away. When the sidecar arrives, the model or the splat is built again in its place. When you
-delete or move the sidecar later, or rescan only the sidecar, the model or the splat changes its
-georeference but keeps its old build: [rescan](/hub-guide/files/rescan.mdx) the model or the splat
-itself to build it again.
+edit the sidecar on disk, [rescan](/hub-guide/files/rescan.mdx) the file you changed, or the model or
+the splat: the rescan of the sidecar alone gives the model or the splat the new georeference and builds
+it again in its new place (DroneDB 2.16.2; before, only a rescan of the model or the splat did). When you
+delete or move the sidecar later, the model or the splat changes its georeference but keeps its old
+build: rescan the model or the splat to build it again.
 
 ## Entry types
 

@@ -175,6 +175,12 @@ ddb rescan --continue-on-error
 
 The type names are in the [command reference](/developers/cli/reference.mdx#rescan).
 
+Rescan a file you changed in place with `ddb rescan <path>`. When it is a companion file (the
+`.dbf` or `.prj` of a shapefile...) or a georeference sidecar (`coords.txt`...) and its content
+changed, the rescan also reads its main file, or the models and splats it places, again, drops what
+was built of the main file with the old companion file, and lists them with `U`. A rescan in which no
+such file changed reads nothing more.
+
 ## Build streaming files
 
 ```bash
@@ -682,9 +688,11 @@ latitude and a longitude). The frame is the local East-North-Up plane at that po
 }
 ```
 
-DroneDB reads the sidecar when it indexes the splat. Add the sidecar together with the splat or
-before it. A splat indexed before its sidecar existed is georeferenced only after you index it
-again (`ddb rescan`).
+DroneDB reads the sidecar when it indexes the splat, and an add of the sidecar after the splat
+georeferences the splats it is for. After you edit the sidecar, rescan the file you changed
+(`ddb rescan path/to/coords.txt`) or the splat: the rescan of the sidecar re-reads the splats and
+models it places and lists them with `U` (DroneDB 2.16.2; before, only a rescan of the splat or the
+model did).
 
 A georeferenced splat:
 
