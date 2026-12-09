@@ -28,7 +28,7 @@ is not published. A service publishes the entry types that it can serve:
 | WFS | 2.0.0 (1.1.0 alias) | `/wfs` | GeoJSON and GML, BBOX and FES 2.0 filters, result paging (`count`, `startIndex`, 1,000 features a page by default) |
 | WMTS | 1.0.0 | `/wmts` | KVP and RESTful tiles: PNG or JPEG for rasters, MVT for vectors (RESTful only), tile matrix set `GoogleMapsCompatible` |
 | WCS | 1.0.0, 1.1.x, 2.0.1 | `/wcs` | `GetCoverage` as GeoTIFF, PNG or JPEG, at the native size up to a limit |
-| OGC API – Features | 1.0 | `/ogcapi` | Landing page, conformance, collections, items |
+| OGC API – Features | 1.0 | `/ogcapi` | Landing page, OpenAPI 3.0 definition, conformance, collections, items paged by `limit` and `offset` (1,000 features a page by default) |
 | OGC API – Tiles | 1.0 | `/ogcapi/collections/{collectionId}/tiles` | MVT tiles for vectors, PNG tiles for rasters |
 | Vector tiles | — | `/mvt/{hash}/{z}/{x}/{y}.pbf` | The tile pyramid that the Hub map uses |
 
@@ -278,6 +278,14 @@ For example, `$RASTER/wmts/1.0.0/odm_orthophoto%2Fodm_orthophoto.tif/default/Goo
 `{tileMatrixSet}` is `GoogleMapsCompatible`. `WebMercatorQuad` is accepted as an alias for it (the
 same tiles), and links with the old sanitised layer names keep working.
 
+A tile is one of the matrix set, in KVP and RESTful requests alike. A `TileMatrix` (`{z}`) outside 0 to 18 answers
+`400` with `InvalidParameterValue`, and a `TileRow` or `TileCol` outside its matrix (0 to 2<sup>z</sup> − 1)
+`TileOutOfRange`, each with the parameter as locator. A tile of the matrix where the layer has no data is a
+transparent tile with `200`. The set stops at zoom 18 because `GoogleMapsCompatible` is the WMTS well-known scale
+set of that name, which has the levels 0 to 18, and clients that know the name expect those. For more detail than
+zoom 18 (about 0.6 m a pixel), use the map tiles of the dataset (see [Vector tiles in web maps](#vector-tiles-in-web-maps)),
+the WMS or the WCS.
+
 | `{ext}` | Media type | Layers |
 |---|---|---|
 | `pbf` | `application/vnd.mapbox-vector-tile` | Vector |
@@ -345,9 +353,24 @@ WCS driver and QGIS read it. GDAL reads WCS 1.0, 1.1 and 2.0.1. QGIS reads WCS 1
 
 | Version | Size |
 |---|---|
-| WCS 1.0.0 | `WIDTH` and `HEIGHT`; one that is missing is the native size of the area |
+| WCS 1.0.0 | `WIDTH` and `HEIGHT` (1 pixel or more); one that is missing is the native size of the area. Or `RESX` and `RESY`, the size of a pixel in the units of the CRS of the reply (`RESPONSE_CRS`, else `CRS`): the size is the extent of the `BBOX` over the resolution, rounded, at least 1 pixel |
 | WCS 1.1 | `GridOffsets`, or no size for the native one |
 | WCS 2.0.1 | The Scaling extension (OGC 12-039): `SCALESIZE=Long(2000),Lat(1500)`, `SCALEFACTOR=0.5` or `SCALEAXES=Long(0.5),Lat(0.5)`. Send only one of the three. An axis that is not named keeps its size. `SCALEEXTENT` is not implemented |
+
+WCS 1.0 takes the size in one of its two ways, never both: `WIDTH` or `HEIGHT` with `RESX` or `RESY` answers
+`InvalidParameterValue`, and `RESX` without `RESY` (or the other way round) `MissingParameterValue`. A resolution is a
+positive number. `RESX` and `RESY` work with a reply CRS of `EPSG:4326`, `CRS:84` or `EPSG:3857`; with another
+`RESPONSE_CRS` (a UTM zone, for example) ask with `WIDTH` and `HEIGHT`. `INTERPOLATION` takes only `nearest neighbor`,
+the one method that `DescribeCoverage` lists; another value answers `InvalidParameterValue`. In WCS 1.0 a pixel of
+0.00001 degrees:
+
+```bash
+curl -G "$RASTER/wcs" -o ortho-1m.tif \
+     --data-urlencode service=WCS --data-urlencode request=GetCoverage --data-urlencode version=1.0.0 \
+     --data-urlencode coverage=odm_orthophoto_odm_orthophoto.tif --data-urlencode format=GeoTIFF \
+     --data-urlencode crs=EPSG:4326 --data-urlencode bbox=-91.9945,46.8422,-91.9935,46.8429 \
+     --data-urlencode resx=0.00001 --data-urlencode resy=0.00001
+```
 
 ```bash
 curl -G "$RASTER/wcs" -o ortho-small.tif \
@@ -371,11 +394,12 @@ and an axis that the coverage does not have `ScaleAxisUndefined`.
 
 | Request | Answer |
 |---|---|
-| `GET /ogcapi` | Landing page |
+| `GET /ogcapi` | Landing page: links to the definition of the API (`service-desc`), the conformance classes and the collections |
+| `GET /ogcapi/api` | The definition of the API, OpenAPI 3.0 (`application/vnd.oai.openapi+json;version=3.0`) |
 | `GET /ogcapi/conformance` | Conformance classes |
 | `GET /ogcapi/collections` | The collections: one per vector layer |
 | `GET /ogcapi/collections/{collectionId}` | One collection |
-| `GET /ogcapi/collections/{collectionId}/items` | Features as GeoJSON (`application/geo+json`): `bbox`, `limit` (at most 1000), `offset` |
+| `GET /ogcapi/collections/{collectionId}/items` | Features as GeoJSON (`application/geo+json`), a page at a time: `bbox`, `limit`, `offset` (see [Pages of features](#pages-of-features)) |
 | `GET /ogcapi/collections/{collectionId}/items/{featureId}` | One feature |
 | `GET /ogcapi/collections/{collectionId}/tiles` | The tile sets of the collection |
 | `GET /ogcapi/collections/{collectionId}/tiles/{tileMatrixSet}/{z}/{y}/{x}` | One tile: MVT for a vector, PNG for a raster |
@@ -386,6 +410,28 @@ A collection id is `<path>:<layer>`, URL-encoded. Read it from `/ogcapi/collecti
 curl "$VECTOR/ogcapi/collections"
 curl "$VECTOR/ogcapi/collections/world%2Fita.shp%3Aita/items?limit=10"
 ```
+
+QGIS (Layer > Add Layer > Add WFS / OGC API – Features Layer) and GDAL (`ogrinfo OAPIF:$VECTOR/ogcapi`) read the
+definition of the API from the landing page and every feature of a collection by its pages.
+
+### Pages of features
+
+`items` returns the features a page at a time, with the paging rules of [WFS](#paging):
+
+- `limit` is the size of the page: 1,000 features when it is not given, at most 10,000 (a larger value is served as
+  10,000). `offset` is the position of the first feature of the page, from 0. The features come in the order of
+  their id, with or without a `bbox`, so each feature is on exactly one page and every page but the last holds
+  `limit` features.
+- `bbox` is `minlon,minlat,maxlon,maxlat` in WGS 84 (CRS84). It matches the features whose geometry intersects it.
+- `numberMatched` is the number of features that match, `numberReturned` the number on the page.
+- `links` has `self` (this page), `next` while features are left and `prev` after the first page, each the URL of
+  your request with `offset` and `limit` set. A client follows `next` until a page has none. The `prev` of a page
+  past the last feature is the last page that has features.
+- A `limit` that is not a positive integer, an `offset` that is not an integer of 0 or more, and an empty value of
+  either answer `400` with `InvalidParameterValue` and the parameter as `locator`.
+
+A collection or a feature that does not exist answers `404` with `NotFound`. An id that is not the id of a feature
+of the collection is a feature that does not exist.
 
 ## Vector tiles in web maps
 
@@ -447,7 +493,7 @@ All routes are below `{dataset}` = `/orgs/{orgSlug}/ds/{dsSlug}`.
 | WFS | `GET {dataset}/wfs`, `GET {dataset}/wfs/p/{folder}` |
 | WMTS | `GET {dataset}/wmts`, `GET {dataset}/wmts/p/{folder}`, `GET {dataset}/wmts/1.0.0/{layer}/{style}/{tileMatrixSet}/{z}/{y}/{x}.{ext}` |
 | WCS | `GET {dataset}/wcs`, `GET {dataset}/wcs/p/{folder}` |
-| OGC API | `GET {dataset}/ogcapi`, `…/conformance`, `…/collections…` |
+| OGC API | `GET {dataset}/ogcapi`, `…/api`, `…/conformance`, `…/collections…` |
 | Vector tiles | `GET {dataset}/mvt/{hash}/{z}/{x}/{y}.pbf` |
 
 ## Errors
@@ -462,6 +508,15 @@ permission failures:
 | WCS 1.0.0 | `ServiceExceptionReport` 1.2.0 |
 | WCS 2.0 | `ows:ExceptionReport` (OWS 2.0) |
 | WFS 2.0, WMTS 1.0, WCS 1.1 | `ows:ExceptionReport` (OWS 1.1) |
+| Vector tiles (`…/mvt/…`) | `ows:ExceptionReport` (OWS 1.1) |
+| OGC API – Features and Tiles | JSON (`application/problem+json`): `type`, `title`, `status`, `detail`, the OGC exception `code` and, for a parameter, `locator` |
+
+The code of an OGC API error is the one of the other services: a page of items with `limit=0` answers
+
+```json
+{"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "limit '0' is not a positive integer",
+ "code": "InvalidParameterValue", "locator": "limit"}
+```
 
 | Case | Status | Code |
 |---|---|---|
@@ -473,12 +528,25 @@ permission failures:
 | The server cancels or cannot serve now | `503`, with `Retry-After` | `ServiceUnavailable` |
 
 A parameter sent with an empty value (`width=`, `format=`, `resultType=`) answers `400` with `InvalidParameterValue`
-and the parameter as locator; it is never read as missing. Leave a parameter out to get its default. The `STYLES` of
-WMS is the exception: empty, it asks for the default style of each layer. A number outside the range of its parameter
-is refused the same way, never served as the nearest value.
+and the parameter as locator; it is never read as missing. Leave a parameter out to get its default. A number outside
+the range of its parameter is refused the same way, never served as the nearest value. These parameters are the
+exceptions:
+
+| Parameter, sent empty | Answer |
+|---|---|
+| `SERVICE`, `REQUEST` | `MissingParameterValue`: there is no operation without them |
+| `VERSION`, `ACCEPTVERSIONS` | As if left out: the version is negotiated. WCS `DescribeCoverage` and `GetCoverage`, which need a version, answer `MissingParameterValue` |
+| WMS `STYLES` | The default style of each layer |
+| WMS `LAYERS` | `MissingParameterValue`: a map needs a layer |
+| WMS `QUERY_LAYERS` | As if left out: `GetFeatureInfo` queries the `LAYERS` |
+| WFS `FILTER`, `RESOURCEID` | As if left out: no filter |
+
+The locator is the `locator` attribute of the exception (the `locator` member in OGC API). WMS 1.1.1, whose exception
+DTD has no such attribute, names the parameter in the text of the exception only.
 
 Other codes: `MissingParameterValue`, `InvalidParameterValue`, `InvalidCRS`, `LayerNotDefined`,
-`StyleNotDefined`, `OperationNotSupported`, `InvalidFormat`, `VersionNegotiationFailed`. A
+`StyleNotDefined`, `OperationNotSupported`, `InvalidFormat`, `VersionNegotiationFailed`, `TileOutOfRange` (WMTS),
+`NotFound` (OGC API). A
 client that disconnects stops its render and gets no answer (`499` in the server log).
 
 ## Caching
