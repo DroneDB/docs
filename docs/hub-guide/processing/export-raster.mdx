@@ -59,6 +59,11 @@ the values". Otherwise it is **Export scaled bands (8-bit GeoTIFF, in the CRS of
 | A **Colormap** on a single band, no formula: a raster with one band, such as a DEM, or one band that you selected | The same kind of picture: 8-bit red, green, blue and transparency, painted with the **Colormap** over the **Rescale** range, or over the default stretch of the raster (its lowest to its highest value) when there is none. Pixels with no value are transparent. This is what **Raster Analysis** exports for an elevation model. |
 | **Bands (R,G,B)**, no formula | The bands you selected, as 8-bit values scaled to the **Rescale** range, with no colormap (several bands have no colormap). |
 
+What the raster does not show stays transparent in the file: the pixels with no value, and those that
+its transparency or its mask hides, such as the area around the footprint of an orthophoto. A styled image
+and an export of one or three bands have a transparency band for them; an export of two bands, or of more
+than three, has them in its mask.
+
 The file has the coordinate system, the pixel size and the position of the raster, not Web Mercator. **Visible extent**
 is the part of the raster under the map, at the full resolution of the raster, so it is not bigger than
 the raster: use it to take a large raster in parts.

@@ -90,7 +90,10 @@ misses a required companion file waits. It starts when the missing file arrives.
 | Gaussian splat | `<name>_cameras.json`: saved camera views, pins and measurements | No |
 
 The georeference sidecars and the order in which DroneDB looks for them are in the
-[CLI cookbook](/developers/cli/cookbook.mdx#georeference-a-splat-or-a-model).
+[CLI cookbook](/developers/cli/cookbook.mdx#georeference-a-splat-or-a-model). A model or a splat
+that arrives before its georeference sidecar, for example when a folder is uploaded several files at
+a time, takes the georeference when the sidecar arrives, and loses it when the sidecar is deleted or
+moved away.
 
 ## Entry types
 
