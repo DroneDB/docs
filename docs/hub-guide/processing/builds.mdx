@@ -39,6 +39,7 @@ A file without a badge is ready. The file browser, the table view and the detail
 |---|---|---|
 | Spinning circle | The build runs | Wait. The **Tasks** tab shows its percent and its phase |
 | Clock | **Queued**: the build waits for its turn. In the **Tasks** tab it says **Waiting behind** and the path of the build that runs | Wait |
+| Gear | **Not built**: the file has no build, and no build of it is queued, so nothing builds it by itself | Click **Build** in the details panel, or [rescan](/hub-guide/files/rescan.mdx) the file |
 | Triangle | **Waiting for files**: a file that the build needs is not in the dataset | Upload the missing file (see below) |
 | Triangle | **On Hold**: a temporary error | Nothing. Hub tries again by itself |
 | Red cross | **Failed** | Read why on the build task in the [Tasks tab](/hub-guide/processing/tasks.mdx), or in your [build notification e-mail](/hub-guide/account/build-notifications.mdx). Fix the file, then build it again |
@@ -47,7 +48,11 @@ A file that builds keeps its spinner until the build ends, with **Building…** 
 its tile is not a broken image meanwhile. Hub follows every build by itself, so you do not click **Refresh**: the
 badge, the thumbnail and the viewers update when the build ends. Point at a tile to read its path, its
 type, its size and, for a file that is built, the state of its build in one word: **Built**, **Building…**,
-**Queued**, **On hold** or **Failed**.
+**Queued**, **On hold**, **Failed** or **Not built**.
+
+A file is **Queued** only while a build task of it exists. The details panel of a file that is **Not built**
+says **Not built yet: click Build to build it.** Somebody who cannot build files reads that somebody who
+can write to the dataset can build it.
 
 Point at a badge to see the reason. When you open a file that is not ready, a window tells you why. It
 offers **Start Processing**, **Wait and Open** or **Retry Processing**, as the case needs.
@@ -105,6 +110,19 @@ replaces the earlier one.
 Each file waits for its own companions. A file of the same name in another folder does not release
 the build, and two identical models in different folders each wait for their own `.mtl`: the second
 one never shows **Succeeded** without it.
+
+## Builds after a companion file is deleted or moved
+
+When you delete a companion file, or move it to another folder or name, DroneDB deletes the build of the
+main file that used it: for example the `.dbf`, `.shx` or `.prj` of a shapefile, or the `.prj` of a drawing.
+Hub then checks the files of the folder that the companion file left, and of the folder it went to, and
+builds each main file there again by itself, once. The main file shows **Queued**, then **Building…**. A
+shapefile whose `.shx` is gone shows **Waiting for files** until you upload it. See the
+[formats reference](/docs/reference/formats#companion-files) for the companion files of each format.
+
+A georeference file in another folder than its model or splat (ODM keeps `coords.txt` in
+`odm_georeferencing/`) is not checked. When you delete or move it, the model shows **Not built**:
+[rescan](/hub-guide/files/rescan.mdx) the model or the splat to build it again.
 
 ## Download a built file
 

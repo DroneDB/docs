@@ -212,6 +212,22 @@ curl -X POST -H "$AUTH" $DS/build -F path=odm_orthophoto/odm_orthophoto.tif   # 
 curl -H "$AUTH" $DS/builds/pending                                            # builds that wait or retry
 ```
 
+A buildable entry that is not built has `buildStatus` in a listing. A built entry has none:
+
+| `buildStatus` | Meaning |
+|---|---|
+| `queued` | A build task of the entry waits for its turn. It runs by itself |
+| `building` | A worker runs a build task of the entry |
+| `pending` | The build waits for files or for a retry (see [Builds that wait](#builds-that-wait)) |
+| `failed` | No build task of the entry is left, and the last one failed |
+| `notBuilt` | The entry is not built and no build task of it exists. Nothing builds it by itself: start a build with `POST …/build`, or rescan it |
+
+`queued` and `building` always have a task in `GET …/tasks`. An entry is `notBuilt`, for example, when the
+georeference file of a model in another folder was deleted (rescan the model), or when its automatic build could
+not be queued. After a delete or a move, Registry checks the files of the folders that the operation touched and
+queues one build of each main file whose build DroneDB dropped (a shapefile whose `.dbf`, `.shx` or `.prj` was
+deleted or moved): such an entry is `queued`, not `notBuilt`.
+
 In a listing, each built entry has `artifacts: [{role, url, mediaType, downloadName?}]`. Read
 the URL of a build file from this list. Do not compose `/build/` paths yourself: the URL holds
 the version of the file (`…/build/{key}@{version}/{path}`), and a rebuild changes it. See

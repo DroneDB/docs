@@ -94,8 +94,10 @@ The companion files of a vector file can arrive after it, for example when a sha
 file at a time with the `.shp` first. Each companion file that arrives or is replaced makes DroneDB read
 the main file again and build it again: a `.shp` gets its layers when its `.shx` arrives, its attributes
 when its `.dbf` arrives and its position on the map when its `.prj` arrives. When you delete a companion
-file, DroneDB reads the main file again and deletes what was built with the companion file, so the next
-build of the main file is made without it. A companion file that you replace on disk, outside Hub or
+file, or move it to another folder or name, DroneDB reads the main file again and deletes what was built
+with the companion file. The main file in the same folder is then built again by itself, without the
+companion file: it shows **Queued**, then **Building…**. A main file whose `.shx` is gone waits for it
+(**Waiting for files**). A companion file that you replace on disk, outside Hub or
 `ddb add`, counts as replaced once you [rescan](/hub-guide/files/rescan.mdx) it: a rescan of the companion
 file alone is enough to read and build the main file again. A companion file that arrives, changes or is
 deleted while the main file is being built makes that build start again with the files as they are, so a
@@ -110,8 +112,10 @@ moved away. When the sidecar arrives, the model or the splat is built again in i
 edit the sidecar on disk, [rescan](/hub-guide/files/rescan.mdx) the file you changed, or the model or
 the splat: the rescan of the sidecar alone gives the model or the splat the new georeference and builds
 it again in its new place (DroneDB 2.16.2; before, only a rescan of the model or the splat did). When you
-delete or move the sidecar later, the model or the splat changes its georeference but keeps its old
-build: rescan the model or the splat to build it again.
+delete or move the sidecar later, the model or the splat changes its georeference. When the sidecar was
+in the folder of the model or the splat, the model or the splat is built again by itself. When the sidecar
+was in another folder (ODM's `coords.txt` in `odm_georeferencing/`), the model or the splat shows
+**Not built**: rescan the model or the splat to build it again.
 
 ## Entry types
 
