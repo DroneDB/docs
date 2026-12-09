@@ -46,6 +46,9 @@ TOKEN=$(curl -s -X POST https://hub.dronedb.app/users/authenticate \
 curl -H "Authorization: Bearer $TOKEN" https://hub.dronedb.app/orgs
 ```
 
+Send the header once. A request that sends `Authorization` more than once, even with one of them empty, answers
+`401` like a token that is no longer valid: none of its values is read. The sign-in and the sign-out ignore the header.
+
 The Hub web app keeps the token in a cookie (`jwtToken` by default, `AuthCookieName` in the
 configuration). A request with this cookie and no `Authorization` header is authenticated with
 the cookie.
@@ -95,7 +98,9 @@ Both answers are `ProblemDetails` (`application/problem+json`), also on `/users`
 `/sys/*`, `/health`, `/quickhealth` and `/hangfire`: see
 [Errors](/developers/api/reference.mdx#errors). A `401` has `detail` "Not signed in" and the
 header `WWW-Authenticate: Bearer`; the OGC services, the vector tiles and the build files answer
-with the `Basic` challenge shown above. `GET /orgs` without a token answers its own `401`
+with the `Basic` challenge shown above, also for a token that is no longer valid, and the OGC services and the
+vector tiles with the exception report of the service (see [OGC errors](/developers/ogc.mdx#errors)).
+`GET /orgs` without a token answers its own `401`
 ("Invalid user").
 
 ```bash
