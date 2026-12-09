@@ -66,6 +66,17 @@ curl -G "$RASTER/wms" -o ortho.png \
 lists the rasters, and a `GetMap` for a vector answers `LayerNotDefined`. Read vectors with WFS, OGC API – Features or
 the vector tiles.
 
+`GetMap` and `GetFeatureInfo` take the CRSs that `GetCapabilities` lists, in `CRS` (1.3.0) or `SRS` (1.1.1):
+
+| CRS | `BBOX` order |
+|---|---|
+| `EPSG:4326` | WMS 1.3.0: latitude first. WMS 1.1.1: longitude first |
+| `CRS:84` (also `OGC:CRS84` and its URN and URL) | Longitude first, in both versions |
+| `EPSG:3857` | Metres, easting first |
+
+`CRS:84` and `EPSG:4326` draw the same image for the same area. Any other CRS answers `400` with `InvalidCRS` and the
+list of the supported ones.
+
 ### Styles
 
 | Style | Formula | Use |
@@ -237,7 +248,14 @@ WCS 1.1 reads the `BoundingBox` and the `GridOffsets` in the axis order of the C
 | `EPSG:3857` | Metres, easting first |
 
 Any other CRS is refused with an OGC exception (`InvalidParameterValue`) that lists the supported ones. `DescribeCoverage`
-lists them as `SupportedCRS`.
+lists them as `SupportedCRS`. A `BoundingBox` that is completely outside the coverage answers `InvalidParameterValue`
+with the extent of the coverage, in the CRS and axis order of the request (often the axes are swapped). A box that is
+partly outside is served.
+
+The output of `GetCoverage` is in the CRS of the area you ask for. Ask for another CRS with `RESPONSE_CRS` (WCS 1.0)
+or `OUTPUTCRS` (WCS 2.0): `EPSG:4326`, `CRS:84` (the same output as `EPSG:4326`), `EPSG:3857` or another EPSG code,
+in any spelling (`EPSG:32615`, `urn:ogc:def:crs:EPSG::32615`, `http://www.opengis.net/def/crs/EPSG/0/32615`). Another
+value answers `400` with `InvalidParameterValue` and the list.
 
 ### Size of a coverage
 
@@ -334,8 +352,10 @@ const layer = new VectorTileLayer({
 
 For rasters, use the WMTS RESTful template or the map tiles of the dataset
 (`{dataset}/tiles/{z}/{x}/{y}.png?path=…`; also `.webp` and `.jpg`, and `{y}@2x` for high-DPI
-tiles). A tile outside the data of the file answers `404`, and so does a tile of a point cloud
-that has no coordinate system, with a `detail` that says so (`noRetry: true`).
+tiles). A raster tile outside the data of the file is a transparent tile with `200` (white in
+JPEG, here and in WMTS), so a map that asks for every tile of its view gets no errors. A tile outside a
+point cloud answers `404`, and so does a tile of a point cloud that has no coordinate system, with
+a `detail` that says so (`noRetry: true`).
 
 ## Endpoint summary
 
@@ -371,7 +391,7 @@ permission failures:
 | Invalid organization or dataset slug | `400` | `InvalidParameterValue` |
 | The server cancels or cannot serve now | `503`, with `Retry-After` | `ServiceUnavailable` |
 
-Other codes: `MissingParameterValue`, `InvalidParameterValue`, `LayerNotDefined`,
+Other codes: `MissingParameterValue`, `InvalidParameterValue`, `InvalidCRS`, `LayerNotDefined`,
 `StyleNotDefined`, `OperationNotSupported`, `InvalidFormat`, `VersionNegotiationFailed`. A
 client that disconnects stops its render and gets no answer (`499` in the server log).
 
