@@ -93,7 +93,10 @@ The georeference sidecars and the order in which DroneDB looks for them are in t
 [CLI cookbook](/developers/cli/cookbook.mdx#georeference-a-splat-or-a-model). A model or a splat
 that arrives before its georeference sidecar, for example when a folder is uploaded several files at
 a time, takes the georeference when the sidecar arrives, and loses it when the sidecar is deleted or
-moved away.
+moved away. When the sidecar arrives, the model or the splat is built again in its place. When you
+delete or move the sidecar later, or rescan only the sidecar, the model or the splat changes its
+georeference but keeps its old build: [rescan](/hub-guide/files/rescan.mdx) the model or the splat
+itself to build it again.
 
 ## Entry types
 
