@@ -222,7 +222,13 @@ A buildable entry that is not built has `buildStatus` in a listing. A built entr
 | `failed` | No build task of the entry is left, and the last one failed |
 | `notBuilt` | The entry is not built and no build task of it exists. Nothing builds it by itself: start a build with `POST …/build`, or rescan it |
 
-`queued` and `building` always have a task in `GET …/tasks`. An entry is `notBuilt`, for example, when the
+A build task of an entry is a task queued for its path, or for another file whose build is the entry's build.
+The upload of a companion file queues a build of the companion file, and that task builds its main file: after a
+new `.dbf`, the task is `build site.dbf`, and `site.shp` is `queued`, then `building`. A companion file has no
+`buildStatus`: its build, its artifacts and `POST …/build` are those of its main file.
+
+`queued` and `building` always have a task in `GET …/tasks`, under the path of the entry or of one of its
+companion files. An entry is `notBuilt`, for example, when the
 georeference file of a model in another folder was deleted (rescan the model), or when its automatic build could
 not be queued. After a delete or a move, Registry checks the files of the folders that the operation touched and
 queues one build of each main file whose build DroneDB dropped (a shapefile whose `.dbf`, `.shx` or `.prj` was

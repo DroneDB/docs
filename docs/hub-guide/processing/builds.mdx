@@ -50,7 +50,9 @@ badge, the thumbnail and the viewers update when the build ends. Point at a tile
 type, its size and, for a file that is built, the state of its build in one word: **Built**, **Building…**,
 **Queued**, **On hold**, **Failed** or **Not built**.
 
-A file is **Queued** only while a build task of it exists. The details panel of a file that is **Not built**
+A file is **Queued** only while a build task of it exists. The build task of a companion file builds its main
+file: when you upload a `.dbf` again, the **Tasks** tab shows the build of the `.dbf`, and the `.shp` shows
+**Queued**, then **Building…**. The details panel of a file that is **Not built**
 says **Not built yet: click Build to build it.** Somebody who cannot build files reads that somebody who
 can write to the dataset can build it.
 
@@ -117,7 +119,9 @@ When you delete a companion file, or move it to another folder or name, DroneDB 
 main file that used it: for example the `.dbf`, `.shx` or `.prj` of a shapefile, or the `.prj` of a drawing.
 Hub then checks the files of the folder that the companion file left, and of the folder it went to, and
 builds each main file there again by itself, once. The main file shows **Queued**, then **Building…**. A
-shapefile whose `.shx` is gone shows **Waiting for files** until you upload it. See the
+shapefile whose `.prj` is gone is read without a coordinate system: unless its coordinates are degrees, it has
+no place on the map and no extent in its layers. A shapefile whose `.shx` is gone has no layers and shows
+**Waiting for files** until you upload it. See the
 [formats reference](/docs/reference/formats#companion-files) for the companion files of each format.
 
 A georeference file in another folder than its model or splat (ODM keeps `coords.txt` in
