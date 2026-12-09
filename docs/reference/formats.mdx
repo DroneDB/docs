@@ -95,7 +95,9 @@ file at a time with the `.shp` first. Each companion file that arrives or is rep
 the main file again and build it again: a `.shp` gets its layers when its `.shx` arrives, its attributes
 when its `.dbf` arrives and its position on the map when its `.prj` arrives. When you delete a companion
 file, DroneDB reads the main file again and deletes what was built with the companion file, so the next
-build of the main file is made without it.
+build of the main file is made without it. A companion file that arrives, changes or is deleted while the
+main file is being built makes that build start again with the files as they are, so a build never keeps
+an output made without a file that is there.
 
 The georeference sidecars and the order in which DroneDB looks for them are in the
 [CLI cookbook](/developers/cli/cookbook.mdx#georeference-a-splat-or-a-model). A model or a splat
