@@ -216,7 +216,8 @@ timeouts longer than the longest upload.
 #### Check the result: upload diagnostics
 
 In the Hub, open **My Account**, then **Upload diagnostics**, and click **Run test**. The Upload
-window links to it too (**Uploads slower than expected? Test the connection**). The Hub sends 8 MB
+window links to it too at the end of an upload (**Uploads slower than expected? Test the connection**), except when every
+file of the upload was refused. The Hub sends 8 MB
 of random data to Registry (`POST /sys/upload-probe`, dropped on arrival) on one connection and then
 on six in parallel, and shows the protocol (`h2` or `http/1.1`), the round-trip time and the
 throughput. When one HTTP/2 stream runs at about 64 KB (or 1 MB) ÷ round-trip time, the card shows

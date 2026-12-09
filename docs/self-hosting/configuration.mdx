@@ -350,12 +350,16 @@ refused. `null`: no limit. Default: `1073741824` (1 GiB).
 
 ### MaxWcsCoverageSizePixels
 
-The largest output of a WCS `GetCoverage` (WCS 1.0, 1.1 and 2.0), in pixels on its longest side.
-`GetCoverage` returns the native size of the raster or of the requested area, so a request above
-the limit is an OGC exception that states it (never a smaller image); the client asks for a subset
-or a smaller size. From 1 to `8192`: a larger value is used as `8192` (the startup log says so), because libddb renders at most 8192 pixels a side. Default: `8192`. The WMS keeps its own limit of 4096 pixels. The
-value is in `GET /sys/features` as `maxWcsCoverageSizePixels`, and Hub uses it for the sample
-`GetCoverage` of the Share window. The Admin page shows it as **Max WCS Coverage Size**, in the **Export & Zip** section.
+The pixel budget of one WCS `GetCoverage` (WCS 1.0, 1.1 and 2.0), given as the side of a square: width × height
+may be at most this value squared (`8192`, the default, is 67.1 megapixels), and no side may exceed `32768`.
+A larger value is used as `32768` (the startup log says so). From 1 to `32768`. A request is also limited
+to 2 GB of raster data (width × height × bands × bytes of one sample).
+`GetCoverage` returns the native size of the raster or of the requested area, so a request above the limit is an OGC
+exception that states it (never a smaller image); the client asks for a subset or a smaller size.
+GDAL reads a coverage of any size in strips, so a raster wider than the side of the square still reads.
+The WMS keeps its own limit of 4096 pixels. The value is in `GET /sys/features` as
+`maxWcsCoverageSizePixels`, and Hub uses it for the sample `GetCoverage` of the Share window. The Admin page
+shows it as **Max WCS Coverage Size**, in the **Export & Zip** section.
 
 ### Uploads
 

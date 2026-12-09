@@ -164,6 +164,9 @@ These act on the signed-in user.
 The `permissions` of an organization in these answers say what the caller can do there:
 `canRead`, `canWrite`, `canDelete`, `canAdmin` (Admin, the owner or an administrator: edit or delete
 the organization) and `canManageMembers` (the same level as `canAdmin`).
+`isMember` is `true` for a member of any level, the owner and a server administrator. It is `false` for a signed-in
+user who is not a member of a public organization: their `canRead` is `true` (the public read), and what only members
+can do, such as reading the tasks of its datasets, is not theirs.
 
 The owner of the shared `public` organization, when not an administrator, is the exception:
 `DELETE /orgs/public` answers them `403`. The owner keeps every other right there, editing the

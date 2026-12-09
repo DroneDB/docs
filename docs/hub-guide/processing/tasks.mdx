@@ -3,7 +3,7 @@ title: Tasks panel & logs
 description: Follow the builds and the processing tasks of a dataset, read their logs, download their results, cancel or retry them.
 hub_feature: [tab:tasks]
 datasets: [odm/brighton-beach]
-requires: { access: read }
+requires: { data: Membership of the organization at any level, or a server administrator }
 ---
 
 <Screenshot id="processing/tasks--table" />
@@ -88,7 +88,7 @@ see what runs, why a file is not ready, or to get the result of a task.
   task.
 - A dataset that the task created is deleted a few minutes later if it is still empty.
 - **Cancel** is not offered for a task that can no longer be cancelled: a task that has already saved its
-  result, for example a merge with **Delete source files after merge** or an extraction that deletes its
+  result, for example a build that has published its output (the task ends **Succeeded** with the built file), a merge with **Delete source files after merge** or an extraction that deletes its
   archive once it has started to delete its sources, or a rescan that has finished its scan (its rebuilds
   stay queued). A cancel that comes too late says **Cancel failed**, or **Not cancelled** for a rescan, and
   the task ends by itself. If a task that deletes its sources is lost because the server restarts, it ends
@@ -97,7 +97,10 @@ see what runs, why a file is not ready, or to get the result of a task.
 
 ## Limits & requirements
 
-- Anyone who can read the dataset sees its tasks.
+- Only the members of the organization (at any level), its owner and the server administrators see the tasks of its
+  datasets. Visitors and users who are not members do not see the **Tasks** tab, even when the dataset is public. The
+  server refuses them: `401` for a visitor, `403` for a signed-in user who is not a member. Whoever started a task
+  can still read it and its result, such as their own export or download.
 - The log and the result of a task are for the user who started it, the owner of the organization and the
   administrators. Tasks that the server starts by itself are open to every reader.
 - **Retry**, **Delete from history** and **Clear Concluded** need write access, and so does **Cancel** except

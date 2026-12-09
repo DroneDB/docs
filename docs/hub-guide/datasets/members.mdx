@@ -99,6 +99,11 @@ managing its members included. A member with **Read/Write** or **Read/Write/Dele
 - The owner and the members with the **Admin** permission manage the members, when the server
   administrator turns member management on (`EnableOrganizationMemberManagement`, off by default). When it is off,
   nobody can manage the members, server administrators included, and the **Members** and **Manage members** buttons do not show.
+- Users who cannot write to a dataset (**Read Only** members and visitors) see no **Settings** button on it, and the
+  **Measurement List** is read-only for them. They can still hide items on their own map. On a point annotation card
+  they have only **Copy coordinates**.
+- The tasks of the datasets of an organization (the **Tasks** tab) are for its members at any level, its owner and the
+  server administrators. Visitors and users who are not members do not see the tab, even for a public dataset.
 - Only the **Admin** members of an organization (and its owner and the server administrators) can see the list of its
   members. Other members do not see it.
 - The shared `public` organization of a new server has no owner. Only server administrators can open it. Other users do

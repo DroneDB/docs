@@ -197,7 +197,9 @@ a button that copies the coordinates as `latitude, longitude`.
 
 ## Limits & requirements
 
-- **Save Measurements** shows only for users with write access to the dataset.
+- **Save Measurements** shows only for users with write access to the dataset. For a user without it the
+  **Measurement List** is read-only: it has no **New group**, edit, delete or move, and the user can still hide
+  items on their own map.
   **Delete Saved Measurements** shows only for users who can delete in the dataset.
 - The measurements belong to the files on show. With **one file** on the map, Hub saves them next to
   it, with `_measurements.geojson` in place of the extension: `odm_orthophoto.tif` saves

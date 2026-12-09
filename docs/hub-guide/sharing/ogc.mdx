@@ -57,7 +57,7 @@ The window shows the URLs that the service has, for example **GetCapabilities UR
 GetMap, before you use it. The **RESTful tile template** uses the tile matrix set `GoogleMapsCompatible`
 and the real path of the file, as `GetCapabilities` of the service does. The **GetCoverage (sample)**
 asks for the whole raster at its full resolution (`SCALESIZE`, keeping the aspect ratio), as long as the
-longest side is within the WCS limit of the server (8192 pixels by default; for a larger raster the
+size is within the WCS limit of the server (a budget of 8192 × 8192 pixels by default; for a larger raster the
 sample asks for a size within it). The WCS gives the native size of the raster, so a client such as QGIS
 or GDAL reads the whole coverage.
 

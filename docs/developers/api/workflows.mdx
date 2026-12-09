@@ -166,7 +166,8 @@ unzipped folder at once. If the index is being written, the request can answer `
 send it again.
 
 Repeat `path` for each file. `inline=1` shows a file in the browser instead of a download.
-`GET …/thumb?path=…` returns a WebP thumbnail.
+`GET …/thumb?path=…` returns a WebP thumbnail. `GET …/thumb` without `path` is the cover of the dataset; a dataset
+without a cover answers `404` with `This dataset has no thumbnail`.
 `GET /orgs/{orgSlug}/ds/{dsSlug}` has `hasThumbnail`: `true` when one of the cover candidates of the
 dataset exists, so a client asks for the cover only then. Metadata that nobody wrote is an answer, not
 an error: `GET …/meta/get/{key}` of a list key (a key that ends with `s`, such as `views` or `tags`) that

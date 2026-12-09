@@ -44,6 +44,11 @@ that it does not know as active.
 
 All task endpoints are below `/orgs/{orgSlug}/ds/{dsSlug}/tasks`.
 
+Reading the tasks of a dataset (the list, the event stream, a task and its log) needs membership of the organization
+at any level, or to be its owner or a server administrator. A visitor gets `401` and a signed-in user who is not a
+member gets `403`, even when the dataset is public. Whoever started a task can still read it and its result: a
+signed-in user their own task, a visitor a task of no user of a read tool (an anonymous export).
+
 | Request | What it does |
 |---|---|
 | `GET …/tasks/tools` | The tools of this dataset: id, version, title, required access, artifact flag, JSON Schema, and `hidden`, `disabled`, `disabledMessage` |
@@ -53,7 +58,7 @@ All task endpoints are below `/orgs/{orgSlug}/ds/{dsSlug}/tasks`.
 | `GET …/tasks/{id}` | State, progress, log tail and artifact of a task |
 | `GET …/tasks/{id}/log?since={cursor}` | The log lines after a cursor |
 | `GET …/tasks/{id}/result` | Download the artifact (range requests work) |
-| `DELETE …/tasks/{id}` | Cancel a task. Only its owner or an administrator can, and a signed-in user can cancel their own task of a tool that needs only read access (for example `raster-contours` and `raster-export`) without write access to the dataset. `400` for a task that has already ended. `409` (`noRetry: true`, `This task can no longer be cancelled: it has already published its result`) for a task that has published its result, a rescan that has finished its scan included: it is not stopped and ends by itself. |
+| `DELETE …/tasks/{id}` | Cancel a task. Only its owner or an administrator can, and a signed-in user can cancel their own task of a tool that needs only read access (for example `raster-contours` and `raster-export`) without write access to the dataset. `400` for a task that has already ended. `409` (`noRetry: true`, `This task can no longer be cancelled: it has already published its result`) for a task that has published its result, a build that has published its output and a rescan that has finished its scan included: it is not stopped and ends by itself. |
 | `POST …/tasks/{id}/retry` | Run a failed task again from the beginning. `409` for a succeeded, cancelled or committed task, and for one that already runs. The request is checked as a new submit (`400`, `409`, `507`) |
 | `POST …/tasks/{id}/delete` | Remove one terminal task and its artifact from the history. `400` for a task that is still active. |
 | `POST …/tasks/clear?toolId=` | Remove every terminal task (of one tool, with `toolId`) and its artifacts |
