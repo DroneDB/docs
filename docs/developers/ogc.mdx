@@ -25,7 +25,7 @@ is not published. A service publishes the entry types that it can serve:
 | Standard | Versions | Endpoint | Notes |
 |---|---|---|---|
 | WMS | 1.1.1, 1.3.0 | `/wms` | Raster layers only: several layers in one image, transparent background, spectral index styles |
-| WFS | 2.0.0 (1.1.0 alias) | `/wfs` | GeoJSON and GML, BBOX and FES 2.0 filters, paging with `count` and `startIndex` |
+| WFS | 2.0.0 (1.1.0 alias) | `/wfs` | GeoJSON and GML, BBOX and FES 2.0 filters, result paging (`count`, `startIndex`, 1,000 features a page by default) |
 | WMTS | 1.0.0 | `/wmts` | KVP and RESTful tiles: PNG or JPEG for rasters, MVT for vectors (RESTful only), tile matrix set `GoogleMapsCompatible` |
 | WCS | 1.0.0, 1.1.x, 2.0.1 | `/wcs` | `GetCoverage` as GeoTIFF, PNG or JPEG, at the native size up to a limit |
 | OGC API – Features | 1.0 | `/ogcapi` | Landing page, conformance, collections, items |
@@ -77,6 +77,42 @@ the vector tiles.
 `CRS:84` and `EPSG:4326` draw the same image for the same area. Any other CRS answers `400` with `InvalidCRS` and the
 list of the supported ones.
 
+`WIDTH` and `HEIGHT` are from 1 to 4096 pixels, the `MaxWidth` and `MaxHeight` of `GetCapabilities` (WMS 1.3.0). A size
+outside that answers `400` with `InvalidParameterValue`; the image is never drawn at another size. Ask for a larger
+area in several images, as QGIS and GDAL do.
+
+### GetFeatureInfo
+
+`GetFeatureInfo` returns the values of the bands of a raster at the pixel `I`, `J` (`X`, `Y` in 1.1.1), in one of the
+`INFO_FORMAT`s that `GetCapabilities` lists:
+
+| `INFO_FORMAT` | Answer |
+|---|---|
+| `application/json` (the default), `text/plain`, `text/html` | `{"lon", "lat", "pixel": [x, y], "bands": [{"value"}]}`: `value` is `null` where the band has no data, and a band with a nodata value has `nodata` too |
+| `text/xml`, `application/xml` | One GML feature of the point, which QGIS shows in its Identify panel |
+
+The XML answer:
+
+```xml
+<wfs:FeatureCollection xmlns:wfs="http://www.opengis.net/wfs" xmlns:gml="http://www.opengis.net/gml"
+                       xmlns:ddb="http://www.dronedb.app/wfs">
+  <gml:featureMember>
+    <ddb:pixel>
+      <ddb:layer>odm_orthophoto/odm_orthophoto.tif</ddb:layer>
+      <ddb:lon>-91.9939995</ddb:lon>
+      <ddb:lat>46.84254964285714</ddb:lat>
+      <ddb:pixelX>2360</ddb:pixelX>
+      <ddb:pixelY>2186</ddb:pixelY>
+      <ddb:band_1>115</ddb:band_1>
+      <ddb:band_2>133</ddb:band_2>
+      <ddb:band_3>57</ddb:band_3>
+    </ddb:pixel>
+  </gml:featureMember>
+</wfs:FeatureCollection>
+```
+
+A band with no data at the point has no `band_N` element. Numbers have a decimal point, without grouping.
+
 ### Styles
 
 | Style | Formula | Use |
@@ -127,8 +163,47 @@ curl -G "$VECTOR/wfs" -o italy.geojson \
      --data-urlencode outputFormat=application/json
 ```
 
-Add `bbox=minx,miny,maxx,maxy,EPSG:4326` to read an area. `/wfs/p/{folder}` publishes one
-folder.
+`/wfs/p/{folder}` publishes one folder.
+
+### Area
+
+Add `bbox` to read an area. WFS 2.0 reads its axes in the order of its CRS:
+
+| CRS of `bbox` (or of the `gml:Envelope` of a FES `BBOX`) | Order |
+|---|---|
+| `EPSG:4326` in any spelling (`EPSG:4326`, `urn:ogc:def:crs:EPSG::4326`, `http://www.opengis.net/def/crs/EPSG/0/4326`), and no CRS | Latitude first: `minlat,minlon,maxlat,maxlon` |
+| CRS84 in any spelling (`urn:ogc:def:crs:OGC:1.3:CRS84`, `CRS:84`, `OGC:CRS84`) | Longitude first: `minlon,minlat,maxlon,maxlat` |
+
+The WFS 1.1.0 alias reads `bbox` the same way. Another CRS answers `400` with `InvalidParameterValue`. The features
+are always in WGS 84. The same area of Italy in both orders:
+
+```bash
+curl -G "$VECTOR/wfs" --data-urlencode service=WFS --data-urlencode request=GetFeature \
+     --data-urlencode version=2.0.0 --data-urlencode typeNames=world/ita.shp \
+     --data-urlencode outputFormat=application/json \
+     --data-urlencode 'bbox=41.8,12.4,42.0,12.6,EPSG:4326'
+
+curl -G "$VECTOR/wfs" --data-urlencode service=WFS --data-urlencode request=GetFeature \
+     --data-urlencode version=2.0.0 --data-urlencode typeNames=world/ita.shp \
+     --data-urlencode outputFormat=application/json \
+     --data-urlencode 'bbox=12.4,41.8,12.6,42.0,urn:ogc:def:crs:OGC:1.3:CRS84'
+```
+
+### Paging
+
+`GetFeature` returns the features a page at a time. `GetCapabilities` says so (`ImplementsResultPaging` is `TRUE`)
+and gives the size of a page without `count` (`CountDefault`, 1,000 features, in the `GetFeature` operation), so
+QGIS and GDAL read every feature of a layer by pages.
+
+- `count` is the size of the page, at most 10,000 (a larger value is served as 10,000). WFS 1.1.0 clients send
+  `maxFeatures`, read when there is no `count`. A value that is not a positive integer answers `InvalidParameterValue`.
+- `startIndex` is the position of the first feature of the page, from 0.
+- `numberMatched` is the number of features that match before paging, `numberReturned` the number on the page.
+- In GML, a page that is not the last has a `next` attribute: the URL of the next page (your request, with
+  `startIndex` and `count` set). A page after the first has `previous`. A client follows `next` until a page has
+  none.
+- `resultType=hits` returns only the numbers, `numberMatched` and `numberReturned="0"`, without features. In GeoJSON
+  it is an empty `FeatureCollection` with the same two members.
 
 ### Feature ids
 
@@ -255,7 +330,7 @@ partly outside is served.
 The output of `GetCoverage` is in the CRS of the area you ask for. Ask for another CRS with `RESPONSE_CRS` (WCS 1.0)
 or `OUTPUTCRS` (WCS 2.0): `EPSG:4326`, `CRS:84` (the same output as `EPSG:4326`), `EPSG:3857` or another EPSG code,
 in any spelling (`EPSG:32615`, `urn:ogc:def:crs:EPSG::32615`, `http://www.opengis.net/def/crs/EPSG/0/32615`). Another
-value answers `400` with `InvalidParameterValue` and the list.
+value, and an EPSG code that does not exist, answers `400` with `InvalidParameterValue` and the list.
 
 ### Size of a coverage
 
@@ -284,7 +359,7 @@ used as 32768. A request for more is refused with an OGC exception that states t
 or a smaller size. A request is also limited to 2 GB of raster data (width × height × bands × bytes of one
 sample). A larger request is refused with a message that says the limit: ask for fewer bands or a smaller area.
 GDAL reads the whole coverage of any size, in strips of its full width, so a raster wider than 8192 pixels reads
-when its strips are within the budget. The WMS keeps its own limit of 4096 pixels. A wrong scale factor answers `InvalidScaleFactor`
+when its strips are within the budget. The WMS keeps its own limit of 4096 pixels a side (see [WMS](#wms)). A wrong scale factor answers `InvalidScaleFactor`
 and an axis that the coverage does not have `ScaleAxisUndefined`.
 
 ## OGC API – Features and Tiles
@@ -366,7 +441,7 @@ All routes are below `{dataset}` = `/orgs/{orgSlug}/ds/{dsSlug}`.
 | WMS | `GET {dataset}/wms`, `GET {dataset}/wms/p/{folder}` |
 | WFS | `GET {dataset}/wfs`, `GET {dataset}/wfs/p/{folder}` |
 | WMTS | `GET {dataset}/wmts`, `GET {dataset}/wmts/p/{folder}`, `GET {dataset}/wmts/1.0.0/{layer}/{style}/{tileMatrixSet}/{z}/{y}/{x}.{ext}` |
-| WCS | `GET {dataset}/wcs` |
+| WCS | `GET {dataset}/wcs`, `GET {dataset}/wcs/p/{folder}` |
 | OGC API | `GET {dataset}/ogcapi`, `…/conformance`, `…/collections…` |
 | Vector tiles | `GET {dataset}/mvt/{hash}/{z}/{x}/{y}.pbf` |
 
