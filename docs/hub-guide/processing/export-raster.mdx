@@ -62,7 +62,7 @@ the values". Otherwise it is **Export scaled bands (8-bit GeoTIFF, in the CRS of
 What the raster does not show stays transparent in the file: the pixels with no value, and those that
 its transparency or its mask hides, such as the area around the footprint of an orthophoto. A styled image
 and an export of one or three bands have a transparency band for them; an export of two bands, or of more
-than three, has them in its mask.
+than three, and an export of a raster that already has a mask, have them in a mask.
 
 The file has the coordinate system, the pixel size and the position of the raster, not Web Mercator. **Visible extent**
 is the part of the raster under the map, at the full resolution of the raster, so it is not bigger than
