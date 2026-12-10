@@ -28,8 +28,19 @@ A Gaussian splat is a photo-real 3D scene made from photos or video. Use the spl
    <Screenshot id="viewing/splats--overview" />
 
 2. Click **Fullscreen** (the last button of the view bar) or press `F` to fill the screen; press it again to leave. An embed has the button in a corner of the view. Choose a navigation mode with the buttons in the bottom-left row:
-   - **Fly navigation**: drag to look around. Move with `W` `A` `S` `D` or the arrow keys, `Q` down and `E` up. Hold `Shift` to go faster. Right-drag pans, the wheel zooms.
-   - **Earth navigation**: drag to pan the ground, right-drag to orbit around the point under the pointer, and use the wheel to zoom to the pointer.
+   - **Orbit navigation** (the default): move around the scene as in a point cloud. See the table below.
+   - **Fly navigation**: walk through the scene, for example through the rooms of a building. Drag to look around. Move with `W` `A` `S` `D` or the arrow keys, `Q` down and `E` up. Hold `Shift` to go faster. Right-drag pans, the wheel zooms.
+
+   | To | Mouse | Touch screen |
+   |---|---|---|
+   | Pan | Drag. The point that you grab stays under the pointer. | Drag with two fingers. |
+   | Pan without going up or down | `Shift` + drag | |
+   | Orbit around the point in the middle of the view | Right-drag, or `Ctrl` + drag | Drag with one finger. |
+   | Zoom to the point under the pointer | Wheel, one step for each notch | Pinch. |
+   | Zoom to the point that you pressed | Middle-drag up or down | |
+   | Go to a point | Double-click it. It comes to the middle of the view. | |
+
+   A marker shows the point that you grab or orbit around. Where no splat is under the pointer, Hub uses the depth of the point in the middle of the view.
 
 3. Use the camera rail at the left edge. Click a number, or press `1` to `9`, to fly to a saved camera view. Press `-` or `+` for the previous or next view. Click **Start orbit** to turn slowly around the scene. Click **Start cycling**, or press `P`, to tour the saved views. Any move of yours stops the orbit or the tour. When the splat has saved views, the tour starts paused: the scene opens without moving, and a hint says to press `P`. Press `P`, or click **Start cycling**, to play it.
 
