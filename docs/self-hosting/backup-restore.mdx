@@ -30,7 +30,7 @@ registry-data/                 # storage folder
 |------|-----|
 | `appsettings.json` | All settings, the `Secret` that signs sign-in tokens and the `ThumbnailGeneratorToken`. A new `Secret` signs out every user. |
 | Identity database | Users, passwords, roles |
-| Registry database | Organizations, datasets, members, the job index, build notifications, the processing nodes of organizations and the data protection keys. Without the keys, Registry cannot read the tokens that users stored for their processing nodes, the passwords that queued imports keep, or a password reset link sent before. |
+| Registry database | Organizations, datasets, members, the job index, build notifications, the processing nodes of organizations, the receipts of recent uploads and the data protection keys. Without the keys, Registry cannot read the tokens that users stored for their processing nodes, the passwords that queued imports keep, or a password reset link sent before. |
 | `datasets/` | The files of every dataset, their index (`.ddb/`) and their builds (`.ddb/build`). Builds can be made again, but that takes long on a large server. |
 | `data/.instance-id` | The [instance ID](/self-hosting/update-check.mdx#find-the-instance-id). Without it, Registry makes a new ID. |
 | `data/.email-templates.json`, `data/branding/` | Your template text and branding files |

@@ -82,7 +82,10 @@ curl -H "$AUTH" $DS/obj/uploads/0f6c2b9e-upload-17
 | `404` | Unknown id. Send the file again. |
 
 A `POST …/obj` that repeats the id of a finished upload returns its results without storing
-the files again. Receipts are kept for 24 hours.
+the files again. Receipts are kept for 24 hours
+([`ReceiptHours`](/self-hosting/configuration.mdx)) in the registry database, so a restart of the
+server does not lose them. A request that stops without an answer (the server restarted) lets its
+id go within 2 minutes: the id is then unknown (`404`), and the client sends the file again.
 
 ### Large files: resumable chunks
 

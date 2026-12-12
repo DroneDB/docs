@@ -242,7 +242,9 @@ An additional cache:
   ```
 
 - `Redis`: a Redis server, shared by all Registry processes. It is a cache only: Registry keeps nothing
-  in it that a restart of Redis may not lose.
+  in it that a restart of Redis may not lose. Give Redis a memory limit with eviction, so that it drops the
+  least used tiles instead of growing until it is stopped (in `redis.conf`: `maxmemory 6gb` and
+  `maxmemory-policy allkeys-lru`, below the memory limit of its container).
 
   ```json
   {
