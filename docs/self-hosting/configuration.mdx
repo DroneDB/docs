@@ -41,7 +41,7 @@ In the Hub, administrators can read the effective configuration in **Admin → C
 |-------|------|
 | [Authentication](#authentication) | `AuthCookieName`, `AuthProvider`, `Secret`, `TokenExpirationInDays`, `RevokedTokens`, `ExternalAuthUrl`, `LdapSettings`, `MonitorToken` |
 | [Database](#database) | `RegistryProvider`, `HangfireProvider`, `MySqlServerVersion`, `ConnectionStrings` |
-| [Storage](#storage) | `StoragePath`, `DatasetsPath`, `TempPath`, `CachePath`, `DataProtectionKeysPath` |
+| [Storage](#storage) | `StoragePath`, `DatasetsPath`, `TempPath`, `CachePath` |
 | [Cache](#cache) | `CacheProvider`, `ClearCacheInterval`, `ThumbnailsCacheExpiration`, `TilesCacheExpiration`, `DatasetVisibilityCacheExpiration`, `AuthorizationCacheExpiration`, `DatasetLookupCacheExpiration` |
 | [Uploads & sharing](#uploads--sharing) | `MaxRequestBodySize`, `BatchTokenLength`, `RandomDatasetNameLength`, `UploadBatchTimeout`, `MaxExportSizeBytes`, `MaxWcsCoverageSizePixels`, `Uploads`, `IndexQueue`, `Reconciliation` (`MaxZipMemoryThreshold` is removed) |
 | [Downloads](#downloads) | `MaxConcurrentDownloadsPerUser`, `DisableAnonymousBulkDownloads` |
@@ -228,22 +228,6 @@ the health check (**Ddb cache path space health check**). Registry does not writ
 there: they go to the [`CacheProvider`](#cacheprovider) and to the `ddb-cache` folder of the DroneDB library
 (`<TempPath>/ddb-cache`, see [`Ddb`](#ddb)). Default: `./cache`.
 
-### DataProtectionKeysPath
-
-The folder where the ASP.NET Core Data Protection keys are kept. Registry uses them, for example,
-to encrypt the password of a source Registry during an import, and the tokens that users store for
-their [processing nodes](/self-hosting/processing-nodes.mdx#nodes-that-users-add). When a web server and processing
-nodes run as separate processes without Redis, set it to a folder that all of them share, or a
-node cannot read what the web server encrypted. With Redis as `CacheProvider`, the keys are kept
-in Redis and this key is not needed. Without either, each process keeps its own keys. Default:
-`null`.
-
-```json
-"AppSettings": {
-  "DataProtectionKeysPath": "./data/protection-keys"
-}
-```
-
 ## Cache
 
 ### CacheProvider
@@ -257,8 +241,8 @@ An additional cache:
   { "type": "InMemory" }
   ```
 
-- `Redis`: a Redis server, shared by all Registry processes. Redis also keeps the
-  [data protection keys](#dataprotectionkeyspath).
+- `Redis`: a Redis server, shared by all Registry processes. It is a cache only: Registry keeps nothing
+  in it that a restart of Redis may not lose.
 
   ```json
   {

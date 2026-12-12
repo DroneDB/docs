@@ -15,7 +15,7 @@ already does some of them; the list says which.
 | 3 | [Set the public URL](#public-url) | From `EXTERNAL_URL` |
 | 4 | [Put a reverse proxy with TLS in front](#reverse-proxy) | You do it |
 | 5 | [Keep temporary files and Docker data on the large disk](#disks-and-temporary-files) | Partly done |
-| 6 | [Share the data protection keys between processes](#data-protection-keys) | You do it |
+| 6 | [Share the data protection keys between processes](#data-protection-keys) | Done (registry database) |
 | 7 | [Declare the processes of the host](#cpu-and-memory) | Done |
 | 8 | [Monitor health and read the logs](#health-checks-and-monitoring) | Health checks done |
 | 9 | [Turn on e-mail](#e-mail-and-update-check) | You do it |
@@ -177,18 +177,12 @@ In `/etc/docker/daemon.json`:
 
 ## Data protection keys
 
-Registry encrypts some values, for example the password of a source Registry in an import, with
-ASP.NET Core Data Protection keys. When a web server and processing nodes run as separate
-processes, they must share the keys, or a node cannot read what the web server encrypted. Do one
-of these:
-
-- use Redis as [`CacheProvider`](/self-hosting/configuration.mdx#cacheprovider): the keys are then kept in Redis;
-- set [`DataProtectionKeysPath`](/self-hosting/configuration.mdx#dataprotectionkeyspath) to a folder that all
-  processes share, for example `./data/protection-keys`.
-
-The Compose setup sets `AppSettings__DataProtectionKeysPath=/data/data-protection-keys` on the web
-server and on every processing node. All of them mount the same `./data` folder as `/data`, so they
-share the keys. Keep this setting on every service you add.
+Registry encrypts some values with ASP.NET Core Data Protection keys: the tokens that users store for their
+[processing nodes](/self-hosting/processing-nodes.mdx#nodes-that-users-add), the password of a source
+Registry in an import, and the password reset and e-mail confirmation links. The keys are kept in the
+registry database, so the web server and every processing node read the same keys, and they survive a
+restart of any process, of Redis or of a container. Nothing needs to be set: back up the registry database
+(see [Backup and restore](/self-hosting/backup-restore.mdx)). Redis, when used, holds only cached data.
 
 ## CPU and memory
 

@@ -19,8 +19,7 @@ Rules for a deployment with nodes:
 - All processes share the same **storage folder** and **`appsettings.json`**.
 - The job store must be **MySQL or MariaDB** (`HangfireProvider: Mysql`). A node refuses to start
   with `InMemory`.
-- Share the **data protection keys**: Redis, or a shared
-  [`DataProtectionKeysPath`](/self-hosting/configuration.mdx#dataprotectionkeyspath).
+- The **data protection keys** are shared through the registry database: nothing to set.
 - Give each node container a fixed **`hostname`**: its log file is `registry-node-<host name>*.txt`.
 - **Declare the processes** of each machine in [`HostBudget`](/self-hosting/configuration.mdx#hostbudget).
 - Give each node the same **e-mail** settings as the web server: nodes send the queued e-mails.
@@ -119,11 +118,10 @@ again when you turn it on.
 :::warning Keep the data protection keys
 Registry encrypts each token that a user stores (the token of a node of an organization and the
 personal tokens) with ASP.NET Core Data Protection, and it never stores a token in plain text. The web server
-encrypts it and the processing node that runs the task decrypts it. The keys must be the same in every
-process, and must survive a restart: use Redis, or a shared and persistent
-[`DataProtectionKeysPath`](/self-hosting/configuration.mdx#dataprotectionkeyspath), as for the
-[processing nodes of Registry](#registry-processing-nodes). If the keys are lost, the stored tokens cannot be
-read: the users add their tokens again. The tokens that you write in the `NodeOdx` list are plain
+encrypts it and the processing node that runs the task decrypts it. The keys are kept in the registry
+database, next to the tokens, so every process reads the same keys and a restart keeps them. Back up and
+restore the registry database as a whole (see [Backup and restore](/self-hosting/backup-restore.mdx)): if
+the keys are lost, the stored tokens cannot be read and the users add their tokens again. The tokens that you write in the `NodeOdx` list are plain
 configuration, and are not encrypted.
 :::
 
