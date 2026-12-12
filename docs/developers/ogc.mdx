@@ -81,6 +81,11 @@ list of the supported ones.
 outside that answers `400` with `InvalidParameterValue`; the image is never drawn at another size. Ask for a larger
 area in several images, as QGIS and GDAL do.
 
+`TRANSPARENT` is `TRUE` or `FALSE` in any case, and `BGCOLOR` is a colour written `0xRRGGBB` (six hexadecimal
+digits after `0x`). A value that is neither (`TRANSPARENT=maybe`, `BGCOLOR=zz`, `BGCOLOR=#FFFFFF`) answers `400` with
+`InvalidParameterValue` and the parameter as locator; it is never read as if the parameter had been left out. A
+parameter left out takes its default (`TRANSPARENT=FALSE`, a white background, a size of 256 pixels).
+
 ### GetFeatureInfo
 
 `GetFeatureInfo` returns the values of the bands of a raster at the pixel `I`, `J` (`X`, `Y` in 1.1.1), in one of the
@@ -164,6 +169,11 @@ curl -G "$VECTOR/wfs" -o italy.geojson \
 ```
 
 `/wfs/p/{folder}` publishes one folder.
+
+A layer whose extent is not in degrees has no `ows:WGS84BoundingBox` (the extent of an OGC API collection is left
+out the same way) and is served as the others. That is the case of a Shapefile whose `.prj` is missing: its
+coordinates cannot be placed, so the layer has no extent on the map either. A box is never written with projected
+numbers as if they were longitude and latitude.
 
 ### Area
 
@@ -423,6 +433,10 @@ definition of the API from the landing page and every feature of a collection by
   their id, with or without a `bbox`, so each feature is on exactly one page and every page but the last holds
   `limit` features.
 - `bbox` is `minlon,minlat,maxlon,maxlat` in WGS 84 (CRS84). It matches the features whose geometry intersects it.
+  A box with heights, `minlon,minlat,minheight,maxlon,maxlat,maxheight`, is accepted and its heights are ignored: the
+  features have none. A box over the antimeridian (a minimum longitude above the maximum) is valid in the standard
+  and answers `400` here, with the two boxes that ask for it (`170,-10,180,10` and `-180,-10,-170,10`): the features
+  of one request are those of one box. A `bbox` that is refused has `bbox` as `locator`.
 - `numberMatched` is the number of features that match, `numberReturned` the number on the page.
 - `links` has `self` (this page), `next` while features are left and `prev` after the first page, each the URL of
   your request with `offset` and `limit` set. A client follows `next` until a page has none. The `prev` of a page
@@ -432,6 +446,16 @@ definition of the API from the landing page and every feature of a collection by
 
 A collection or a feature that does not exist answers `404` with `NotFound`. An id that is not the id of a feature
 of the collection is a feature that does not exist.
+
+### Parameters
+
+Each operation takes the parameters the definition of the API (`/ogcapi/api`) declares for it, and no others: a
+request that names another one (`limt=5`, `filter=…`, or `bbox` on `/collections`) answers `400` with
+`InvalidParameterValue` and the parameter as `locator`, as OGC API – Features requires, instead of being served as
+if it had not been sent. `f` asks for the representation: `json` on every operation but the tiles, and `geojson`
+too on `items` and on one feature, which are served as `application/geo+json` in both cases. Any other value of `f`
+answers `400` with `f` as `locator`. Names are read in any case. Links and collections without a title or a
+description have no such member (they do not carry `null`); a collection without a title shows its name.
 
 ## Vector tiles in web maps
 
@@ -478,7 +502,11 @@ const layer = new VectorTileLayer({
 
 For rasters, use the WMTS RESTful template or the map tiles of the dataset
 (`{dataset}/tiles/{z}/{x}/{y}.png?path=…`; also `.webp` and `.jpg`, and `{y}@2x` for high-DPI
-tiles). A raster tile outside the data of the file is a transparent tile with `200` (white in
+tiles). The WMTS template stops at zoom 18 (see [WMTS](#wmts)): set the maximum zoom of the layer to 18
+(`maxZoom: 18` in OpenLayers `XYZ`, `maxzoom: 18` in a MapLibre raster source, **Max. Zoom Level** 18 in the
+QGIS XYZ Tiles connection), because a web map does not fall back to zoom 18 when a tile of a deeper zoom is
+refused: it asks for the deeper tiles and gets `400`, and the layer stays empty past zoom 18. The map tiles of the
+dataset go deeper. A raster tile outside the data of the file is a transparent tile with `200` (white in
 JPEG, here and in WMTS), so a map that asks for every tile of its view gets no errors. A tile outside a
 point cloud answers `404`, and so does a tile of a point cloud that has no coordinate system, with
 a `detail` that says so (`noRetry: true`).
@@ -542,7 +570,10 @@ exceptions:
 | WFS `FILTER`, `RESOURCEID` | As if left out: no filter |
 
 The locator is the `locator` attribute of the exception (the `locator` member in OGC API). WMS 1.1.1, whose exception
-DTD has no such attribute, names the parameter in the text of the exception only.
+DTD has no such attribute, names the parameter in the text of the exception only. It is the parameter as the version
+of the request spells it: `COVERAGE`, `FORMAT`, `CRS`, `BBOX`, `WIDTH`, `HEIGHT`, `RESX` for WCS 1.0 (a coverage above
+the size limit names the parameter that sets the size, or `BBOX` when it is the native size of the area), `Identifier`
+for WCS 1.1, `CoverageId` for WCS 2.0.
 
 Other codes: `MissingParameterValue`, `InvalidParameterValue`, `InvalidCRS`, `LayerNotDefined`,
 `StyleNotDefined`, `OperationNotSupported`, `InvalidFormat`, `VersionNegotiationFailed`, `TileOutOfRange` (WMTS),
