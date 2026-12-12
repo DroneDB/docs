@@ -571,8 +571,9 @@ exceptions:
 
 The locator is the `locator` attribute of the exception (the `locator` member in OGC API). WMS 1.1.1, whose exception
 DTD has no such attribute, names the parameter in the text of the exception only. It is the parameter as the version
-of the request spells it: `COVERAGE`, `FORMAT`, `CRS`, `BBOX`, `WIDTH`, `HEIGHT`, `RESX` for WCS 1.0 (a coverage above
-the size limit names the parameter that sets the size, or `BBOX` when it is the native size of the area), `Identifier`
+of the request spells it: `COVERAGE`, `FORMAT`, `CRS`, `BBOX`, `WIDTH`, `HEIGHT`, `RESX`, `RESY` for WCS 1.0 (a coverage above
+the size limit names the parameter that sets the side that is too large, the width first when both are, or `BBOX` when
+it is the native size of the area), `Identifier`
 for WCS 1.1, `CoverageId` for WCS 2.0.
 
 Other codes: `MissingParameterValue`, `InvalidParameterValue`, `InvalidCRS`, `LayerNotDefined`,
