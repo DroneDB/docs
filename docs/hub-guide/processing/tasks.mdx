@@ -37,7 +37,9 @@ see what runs, why a file is not ready, or to get the result of a task.
      yours to end, then starts by itself, and you can **Cancel** it. The row says so under the state:
      **waits for another task of the user to end**.
    - **Tool**: the task type, its version and the files it works on. A tool names its files, for example
-     the folder of a photogrammetry run, so two runs can be told apart.
+     the folder of a photogrammetry run, so two runs can be told apart. A photogrammetry run also names its
+     processing node on a **Node:** line, for example **Node: WebODM Lightning @ spark1.webodm.net**. The host shows only to members with
+     write access; other readers see the name alone. The name stays after the node is removed.
    - **Progress**: a bar and the current step. A build of a georaster shows its percent and its phase under
      the bar: **warping** (the raster is reprojected to the web map grid), **overviews**, **compressing**, **statistics** (the build computes the statistics of the raster, the last half of the bar) and **publishing**,
      so a build of a large orthophoto, which can take minutes, shows that it moves. A raster that is on the grid already has no
@@ -74,7 +76,7 @@ see what runs, why a file is not ready, or to get the result of a task.
 | **View log** | Opens the last lines of the log | Every task |
 | **Result** | Downloads the result file. Point at it to see until when it is available | A finished task that makes a file, for example a raster export or a ZIP download |
 | **Cancel** | Stops the task, after you confirm. For a task that adds files, the confirmation says what is deleted. A toast says **Task cancelled** | A running or waiting task, except one that can no longer be cancelled (see below) |
-| **Retry** (tooltip **Run again from the beginning**) | Runs the task again from the beginning. The row turns **Enqueued** at once and a toast says **Task queued again**. Hub checks it like a new task, so it can be refused with a message | A failed task. Not a succeeded or a cancelled task, and not a task that already saved its result |
+| **Retry** (tooltip **Run again from the beginning**) | Runs the task again from the beginning. The row turns **Enqueued** at once and a toast says **Task queued again**. Hub checks it like a new task, so it can be refused with a message | A failed task. Not a succeeded or a cancelled task, and not a task that already saved its result. A run on the personal token of a user can be retried only by that user |
 | **Delete from history** | Removes the task and its result file, after you confirm | A finished task |
 | **Clear Concluded** | Removes every finished task of the list, and their result files | The toolbar |
 | **Run Photogrammetry** | Starts [photogrammetry](/hub-guide/processing/photogrammetry.mdx) | The toolbar, when the server has a processing node |
@@ -117,6 +119,7 @@ see what runs, why a file is not ready, or to get the result of a task.
 
 - [Builds](/hub-guide/processing/builds.mdx)
 - [Photogrammetry](/hub-guide/processing/photogrammetry.mdx)
+- [Processing nodes of an organization](/hub-guide/processing/processing-nodes.mdx)
 - [Download files & ZIP export](/hub-guide/files/download.mdx)
 - [Build and task notification e-mails](/hub-guide/account/build-notifications.mdx)
 

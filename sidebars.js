@@ -71,6 +71,7 @@ const sidebars = {
     category('Processing', [
       'hub-guide/processing/builds',
       'hub-guide/processing/photogrammetry',
+      'hub-guide/processing/processing-nodes',
       'hub-guide/processing/merge-multispectral',
       'hub-guide/processing/mask-borders',
       'hub-guide/processing/align-raster',

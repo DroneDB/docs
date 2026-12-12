@@ -79,18 +79,144 @@ List the nodes in `AppSettings:ProcessingPlatform:NodeOdx`:
 }
 ```
 
-| Field | Default | Description |
-|-------|---------|-------------|
-| `Id` | `default` | Stable id that a task names to use this node |
-| `Url` | — | Base URL of the NodeODX node |
-| `Token` | — | Optional access token (sent as the `token` query parameter) |
-| `Title` | — | Optional name shown to users |
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `Id` | `string` | `default` | Stable id that a task names to use this node |
+| `Url` | `string` | none | Base URL of the NodeODX node |
+| `Token` | `string` | none | Optional access token (sent as the `token` query parameter). Everybody who runs a task on the node uses this token. Registry never sends it to a browser and never writes it to a log: the text of an error, a task log and a node answer are cleaned of it first. |
+| `Title` | `string` | none | Optional name shown to users |
+| `RequiresUserToken` | `bool` | `false` | `true`: each user stores their own token for this node (see [Nodes with a token for each user](#nodes-with-a-token-for-each-user)). `Token` is not used. |
+| `PresetId` | `string` | none | The id of a [built-in preset](#built-in-preset) that this node is the shared copy of, for example `webodm-lightning`. The Hub then links the page where a user gets a token. |
+| `MaxImages` | `int` | none | The most images of one task on this node. Greater than 0. A submit with more images is refused, and the task is not queued. When the node tells its own limit in its `/info` (`maxImages`), that limit is the one that counts when the task starts: Registry asks the node before it uploads any image, and a task over the limit fails with the sentence **This node takes at most … images in one task and this task has …. Choose fewer images, or use another node.** A node that does not answer `/info` is not a refusal: the upload then fails with the reason of the node. No limit is checked when neither is set. |
 
 Signed-in users read the list, the processing options and the status of each node through
 `GET /sys/processingNodes`, `GET /sys/processingNodes/{nodeId}/options` and
 `GET /sys/processingNodes/{nodeId}/status`. The polling of remote nodes is tuned with the
 `RemoteNode…` keys of [`ProcessingPlatform`](/self-hosting/configuration.mdx#processingplatform). Users start
 photogrammetry from the Hub: see [Photogrammetry](/docs/hub-guide/processing/photogrammetry).
+
+The nodes of this list are the **default nodes** of the server. They are the same for everybody, and
+only the file or the environment changes them. A node that has no `nodeId` in a request is the first of them
+that has no `RequiresUserToken`. If there is none, a task without a node is refused.
+
+## Nodes that users add
+
+Besides the default nodes, an administrator of an organization can store NodeODX nodes of their own
+for the organization, in the Hub. A node has a URL and one token. Every member with write access can run
+photogrammetry on it. How to add one is on
+[Processing nodes of an organization](/docs/hub-guide/processing/processing-nodes). This part is for the
+person who runs the server.
+
+The default nodes do not change. A user can use three kinds of node: the default nodes, the nodes of the
+organization of the dataset, and the default nodes that need a token of each user, once the user has stored
+one. The Hub shows them in this order. Registry is the only program that connects to a node: the browser never
+does.
+
+To turn the feature off, set `AllowUserNodes` to `false`. The Hub then shows no new control, the new
+routes answer `403`, and the default nodes work as before. The rows that exist stay stored and are used
+again when you turn it on.
+
+:::warning Keep the data protection keys
+Registry encrypts each token that a user stores (the token of a node of an organization and the
+personal tokens) with ASP.NET Core Data Protection, and it never stores a token in plain text. The web server
+encrypts it and the processing node that runs the task decrypts it. The keys must be the same in every
+process, and must survive a restart: use Redis, or a shared and persistent
+[`DataProtectionKeysPath`](/self-hosting/configuration.mdx#dataprotectionkeyspath), as for the
+[processing nodes of Registry](#registry-processing-nodes). If the keys are lost, the stored tokens cannot be
+read: the users add their tokens again. The tokens that you write in the `NodeOdx` list are plain
+configuration, and are not encrypted.
+:::
+
+### Keys
+
+All the keys are in `AppSettings:ProcessingPlatform`. Every key is optional.
+
+| Key | Type | Default | Effect |
+|-----|------|---------|--------|
+| `AllowUserNodes` | `bool` | `true` | The switch of the feature. `false`: no user can add or use a node of their own, and no personal token. The default nodes are not affected. |
+| `AllowedRoles` | `string[]` | `[]` (everyone) | The roles that can use the feature. `admin` is the administrator role; other values are [roles you created](/self-hosting/users.mdx#roles). |
+| `AllowedOrgs` | `string[]` | `[]` (all) | The slugs of the organizations where the feature is on. In another organization the nodes of its administrators are not used. |
+| `MaxNodesPerOrganization` | `int` | `5` | The most nodes that one organization can store. The default nodes do not count. A new node, or a copy, above the limit is refused. |
+| `AllowInsecureNodeUrls` | `bool` | `false` | `true`: a node can have an `http` URL. The token of such a node travels without encryption, and the Hub says so. By default only `https` is accepted, and the Hub answers under the URL field **Use an https URL: the token would travel unencrypted.** The form of the Hub does not refuse `http` itself: the server decides. |
+| `AllowPrivateNetworkNodes` | `bool` | `false` | `true`: a node can be at a private, local or loopback address (for example `10.0.0.7`). By default Registry refuses these addresses, and always refuses the address of a cloud metadata service. |
+| `SsrfAllowedHosts` | `string[]` | `[]` | Host names that are allowed for a node even when they are at a private address, without opening all private addresses. It is a key of `ProcessingPlatform`: the key of the same name in [`Import`](/self-hosting/configuration.mdx#import) is for imports only, and each opens its own feature. |
+| `NodeAllowedHosts` | `string[]` | `[]` | When it is not empty, the only hosts that a node of an organization can use (the match ignores the letter case). A node whose host is not in the list is refused when it is saved and every time it is used. The default nodes are not affected. |
+| `NodeProbeMinIntervalSeconds` | `int` | `10` | The shortest time between two checks of a node by the same user for the same host. A check is made when a node is saved with a new URL or token, and by **Test**. A faster request is refused with `429` and `Retry-After`. The limit is kept in memory by each web server. |
+| `RemoteNodeRequestTimeoutSeconds` | `int` | `30` | The time that a check, **Test**, the list of options and the status of a node can take. Registry does not repeat them. |
+| `DisableBuiltInPresets` | `bool` | `false` | `true`: the Hub offers no preset (see [Built-in preset](#built-in-preset)) and a new node cannot name one. Nodes that exist keep working. |
+| `MaxConcurrentTasksOnUserDefinedNodes` | `int` | not set | The most tasks of one user that are not finished on nodes that users added (and on nodes with a token for each user). A new task over the limit is refused when it is submitted, with **You already have the most tasks the Hub lets you run at once on processing nodes of your own. Wait for one to finish before starting another.** The task is not queued, and Registry does not hold it until another task ends. Not set: the limit of [`MaxConcurrentTasksPerUser`](/self-hosting/configuration.mdx#processingplatform) applies. A value below 1 counts as 1. Tasks on the default nodes do not count. |
+
+You can also set a key with an environment variable, for example
+`AppSettings__ProcessingPlatform__AllowUserNodes=false`. `GET /sys/config` shows these keys to an
+administrator. In it, the `NodeOdx` list shows the token of each node that has one as `<CHANGE-ME>`, never the token itself, and the answer never carries it.
+The nodes that users stored, and their tokens, are never shown.
+
+A node that a user saved stays stored when you change a key. The keys are checked each time the node is
+used, so a row that a new setting refuses is not deleted: it works again when the setting allows it. A
+task that waits in the queue when you change a key fails when it starts, with the sentence of the refusal.
+
+### Built-in preset
+
+Registry ships one preset, **WebODM Lightning** (`webodm-lightning`), the hosted NodeODX service of the
+WebODM project at `https://spark1.webodm.net`. A preset is only a form with the URL filled in and locked: it
+is not a node. An administrator of an organization adds it with the token of the account of the organization,
+and each user gets a token for their own account at [webodm.net/register](https://webodm.net/register). Set
+`DisableBuiltInPresets` to `true` to remove it, for example on a server that must not send images to a
+service outside your network. To allow this service and no other host for the nodes of organizations, set
+`NodeAllowedHosts` to `["spark1.webodm.net"]`.
+
+### Nodes with a token for each user
+
+One URL for everybody, and a token for each user. Each user then runs their tasks with their own account
+and their own credits at the service. Add `RequiresUserToken` to a node of the `NodeOdx` list, and do not
+put a token in the configuration:
+
+```json
+"ProcessingPlatform": {
+  "NodeOdx": [
+    {
+      "Id": "lightning",
+      "Title": "WebODM Lightning",
+      "Url": "https://spark1.webodm.net",
+      "RequiresUserToken": true,
+      "PresetId": "webodm-lightning"
+    }
+  ]
+}
+```
+
+The Hub shows the node to every user. Until a user adds a token, the node shows **Needs your token** and cannot be
+selected. A user adds the token in the Hub with **Add your token** in the photogrammetry window (see
+[Processing nodes of an organization](/docs/hub-guide/processing/processing-nodes#personal-token-for-a-shared-node)).
+Only the user can read, test or remove their token, and only they can run the task again if it fails. An
+administrator of the server has no way to read it. A node with `RequiresUserToken` is never the node of a task that names
+no node. If you remove the node from the list, the tokens stay stored and are not used.
+
+### Nodes on your own network
+
+A NodeODX on your own network, for example `http://10.0.0.7:3000`, is refused by default for two
+reasons: the address is private, and the URL is not `https`. A node with a token that you reach over `http`
+sends the token without encryption. Put the node behind `https` if you can. If you cannot, and you trust the
+network, allow both:
+
+```json
+"ProcessingPlatform": {
+  "AllowInsecureNodeUrls": true,
+  "AllowPrivateNetworkNodes": true
+}
+```
+
+:::warning These keys apply to every organization
+`AllowPrivateNetworkNodes` lets an administrator of any organization point Registry at any address of the
+server's own network, and Registry makes the request from the server. Turn it on only when you trust them. To
+open one host only, list it in `SsrfAllowedHosts` of `ProcessingPlatform` (`AllowInsecureNodeUrls` still decides about `http`). The `Import` keys of the same names do not open a node.
+Combine it with `NodeAllowedHosts` so that only the hosts you chose can be a node.
+:::
+
+A node that users add is never followed to another host: the token would go to the new host. A redirect from
+`http` to `https` on the same host is followed. One exception: the download of the results of a finished task
+follows a redirect to another `https` host, such as the file storage of WebODM Lightning. That request carries no
+token, and the private network check applies to the new host too.
 
 ## Tool gating
 

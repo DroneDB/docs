@@ -231,7 +231,8 @@ there: they go to the [`CacheProvider`](#cacheprovider) and to the `ddb-cache` f
 ### DataProtectionKeysPath
 
 The folder where the ASP.NET Core Data Protection keys are kept. Registry uses them, for example,
-to encrypt the password of a source Registry during an import. When a web server and processing
+to encrypt the password of a source Registry during an import, and the tokens that users store for
+their [processing nodes](/self-hosting/processing-nodes.mdx#nodes-that-users-add). When a web server and processing
 nodes run as separate processes without Redis, set it to a folder that all of them share, or a
 node cannot read what the web server encrypted. With Redis as `CacheProvider`, the keys are kept
 in Redis and this key is not needed. Without either, each process keeps its own keys. Default:
@@ -748,8 +749,28 @@ limits count the waiting tasks too, so tasks that wait for the limit of their us
 | `RemoteNodeRequestTimeoutSeconds` | `30` | Timeout of a request to a remote node |
 | `PhotogrammetryExcludedFolders` | not set | The folders of a photogrammetry result (relative to the bundle, any letter case) that Registry does not import. Not set: `entwine_pointcloud/`, `opensfm/` and `odm_meshing/`. `[]`: import every file. A list excludes only its folders. The skipped files are counted in the task log. |
 | `KeepFailedNodeTasks` | `false` | Keep a failed or cancelled NodeODX task on its node, for debugging. Off: Registry removes it from the node after it copied the output to the log of the task. |
-| `NodeOdx` | `[]` | NodeODX nodes for photogrammetry: `Id` (default `default`), `Url`, `Token` (optional), `Title` (optional). See [Processing nodes & features](/self-hosting/processing-nodes.mdx#nodeodx-nodes-for-photogrammetry). |
+| `NodeOdx` | `[]` | The default NodeODX nodes for photogrammetry: `Id` (default `default`), `Url`, `Token` (optional), `Title` (optional), `RequiresUserToken` (default `false`: each user adds their own token), `PresetId` (optional) and `MaxImages` (optional). The admin copy of the configuration shows a `Token` that is set as `<CHANGE-ME>`. See [Processing nodes & features](/self-hosting/processing-nodes.mdx#nodeodx-nodes-for-photogrammetry). |
 | `Tools` | `{}` | Tool gating by tool id. See [Processing nodes & features](/self-hosting/processing-nodes.mdx#tool-gating). |
+
+**Nodes that users add:** organization administrators can store their own NodeODX nodes, and users can store a
+token for a node with `RequiresUserToken`. The keys below are explained, with the rules of the network
+and of the tokens, on [Processing nodes & features](/self-hosting/processing-nodes.mdx#nodes-that-users-add).
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `AllowUserNodes` | `bool` | `true` | The switch of the feature. `false`: the default nodes work as before and the Hub shows no new control |
+| `AllowedRoles` | `string[]` | `[]` (everyone) | Roles that may use the feature. `admin` is the administrator role |
+| `AllowedOrgs` | `string[]` | `[]` (all) | Organization slugs where the feature is on |
+| `MaxNodesPerOrganization` | `int` | `5` | Most nodes of one organization. The default nodes do not count |
+| `AllowInsecureNodeUrls` | `bool` | `false` | Accept an `http` URL for a node (its token is not encrypted on the network) |
+| `AllowPrivateNetworkNodes` | `bool` | `false` | Accept a node at a private, local or loopback address |
+| `SsrfAllowedHosts` | `string[]` | `[]` | Hosts that are accepted for a node even at a private address. Not the same key as the one of `Import` |
+| `NodeAllowedHosts` | `string[]` | `[]` (any host) | When it is not empty, the only hosts that a node of an organization can use |
+| `NodeProbeMinIntervalSeconds` | `int` | `10` | Shortest time between two checks of a node by one user for one host |
+| `DisableBuiltInPresets` | `bool` | `false` | `true`: no preset (WebODM Lightning) is offered |
+| `MaxConcurrentTasksOnUserDefinedNodes` | `int` | not set | Most unfinished tasks of one user on the nodes that users added. A submit over the limit is refused. Not set: `MaxConcurrentTasksPerUser` |
+
+`RemoteNodeRequestTimeoutSeconds` (above) is also the time that a check of a node of a user can take.
 
 ```json
 "ProcessingPlatform": {

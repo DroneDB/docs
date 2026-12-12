@@ -495,7 +495,7 @@ cloud, model…) into the dataset, or into a new dataset.
 |---|---|---|
 | `folder` | string | The folder to take the images from (default: the whole dataset) |
 | `images` | string[] | The image paths, instead of a folder |
-| `nodeId` | string | The processing node (default: the first one) |
+| `nodeId` | string | The processing node: a default node, a node of the organization of the dataset (`o_` and 16 characters) or a node with a token of each user for which you stored a token. Default: the first default node that needs no token of each user. A node that you cannot use answers `404` `NodeODX node '…' is not configured.` |
 | `name` | string | The task name on the node |
 | `options` | `{name, value}[]` | NodeODX options, passed as they are, for example `[{"name": "dsm", "value": true}]` |
 | `destPath` | string | The folder for the results. Required unless `createNewDataset` is `true`. |
@@ -512,6 +512,60 @@ separate artifact. The nodes and their options:
 | `GET /sys/processingNodes` | The nodes you can use: id and title (never the URL or the token) |
 | `GET /sys/processingNodes/{nodeId}/options` | The options of a node, read live from it. Each has `name`, `type`, `domain`, `help` and `value`, the default of the node |
 | `GET /sys/processingNodes/{nodeId}/status` | Whether the node can be reached, its engine, `taskQueueCount`, the tasks it runs plus the tasks that wait, and `maxParallelTasks` |
+
+#### Nodes that users add
+
+An administrator of an organization can store NodeODX nodes of the organization, and a user can store a
+token for a default node that has `RequiresUserToken`. They are used with the `nodeId` above. The URL and the
+token never come back in an answer: a node has `hasToken`, and a row has `displayHost` and its state. The
+routes answer `403` when the feature is off for the caller or the organization
+(`userNodesEnabled` of `GET /sys/features` is the part that does not depend on the organization).
+
+| Request | Who | What it does |
+|---|---|---|
+| `GET /orgs/{org}/processingNodes` | Write member | The nodes of the organization: `nodeId`, `title`, `provider`, `displayHost`, `verified`, `lastVerifyError`, `updatedBy`, `updatedAtUtc`, `version`, `source`, `hasToken` and `insecure` (`true` for an `http` URL) |
+| `POST /orgs/{org}/processingNodes` | Administrator | Adds a node: `{ "title", "url", "token"?, "provider"? }`. Answers `201` |
+| `PUT /orgs/{org}/processingNodes/{nodeId}` | Administrator | Changes a node: `{ "version", "title"?, "url"?, "provider"?, "token"? }`. No `token`: it is kept. `"token": null`: it is removed. A `version` that is not the current one answers `409` |
+| `DELETE /orgs/{org}/processingNodes/{nodeId}` | Administrator | Removes a node (`204`) |
+| `POST /orgs/{org}/processingNodes/{nodeId}/test` | Write member | Checks the node again: `{ "verified", "lastVerifyError" }` |
+| `GET /orgs/{org}/processingNodes/{nodeId}/options`, `…/status` | Write member | As the two requests above, for a node of the organization or a node with a token of each user |
+| `GET /orgs/{org}/processingNodes/importable` | Administrator | The nodes of the other organizations where you are an administrator by membership |
+| `POST /orgs/{org}/processingNodes/import` | Administrator | Copies one: `{ "sourceOrgSlug", "sourceNodeId", "title" }`. The token is copied on the server |
+| `GET /sys/processingNodes/presets` | Signed in | The presets: `id`, `title`, `url`, `lockUrl`, `tokenHelpUrl`. Empty when the server disables them |
+| `GET /users/processingNodeCredentials` | Signed in | One row for each default node with `RequiresUserToken`: `configNodeId`, `title`, `hasToken`, `verified`, `lastVerifyError`, `tokenHelpUrl` |
+| `PUT /users/processingNodeCredentials/{nodeId}` | Self | Stores your token: `{ "token" }` |
+| `DELETE /users/processingNodeCredentials/{nodeId}` | Self | Removes it (`204`, also when there is none) |
+| `POST /users/processingNodeCredentials/{nodeId}/test` | Self | Checks the stored token |
+
+`url` has no user name, password, query or fragment, and is `https` unless the server allows `http`. A
+`provider` that names a preset with a locked URL sets the URL, and the `url` of the request is ignored. A save
+makes one request to `/info` of the node. A URL that is not a NodeODX, and a redirect to another host, answer
+`400` and store nothing; a token that the node rejects, and a node that cannot be reached, are stored with
+their state. An id that is unknown, of another organization or removed answers `404`, the same for all.
+A probe that comes before `NodeProbeMinIntervalSeconds` have passed answers `429` with `Retry-After`. A
+save answers `409` when the organization is at its limit, and when the title is already used in it.
+
+A photogrammetry submit on these nodes can be refused for four more reasons. A task with more images than the
+node takes answers `400` with **This node takes at most … images in one task and this task has …. Choose fewer
+images, or use another node.** The cap is `MaxImages` of the node in `NodeOdx`, which is the only one that a submit
+can know. The node's own `maxImages` of its `/info` is read when the task starts, before any image is uploaded, and
+a task over it fails with the same sentence. A node with a token of each user for which you stored no token answers
+`400` with **Add your token for … to use this node.** A user who has the most unfinished tasks that
+`MaxConcurrentTasksOnUserDefinedNodes` allows (not set: `MaxConcurrentTasksPerUser`) on these nodes gets `429` with
+**You already have the most tasks the Hub lets you run at once on processing nodes of your own. Wait for one to
+finish before starting another.** The task is refused and not queued: there is no wait for a free place. A token for a
+node that has a token of its own answers `400` with **This node does not take a personal token.**
+
+The refusal of a save and the `lastVerifyError` of a node are one of these sentences, never with a URL or a token:
+**This URL does not answer as a NodeODX node.**, **The node rejected the token.**, **The node redirected to another
+host, which this Hub does not follow.**, **This host is not allowed on this Hub.**, **This address is on a private or
+local network, which this Hub does not allow.**, **Use an https URL: the token would travel unencrypted.**, **Enter a
+URL with a host and no user name, password, query, or fragment.**, or **The node could not be reached:** with
+**timed out after … s**, **connection refused**, **host not found**, **TLS error**, **too many requests** or
+**server error …**.
+
+The summary of a task has `nodeLabel`: the title of the node and, for a caller with write access to the dataset,
+`@` and its host. The retry of a task that ran on the token of a user answers `403` to another user.
 
 The `help` of an option comes with its placeholders filled in (the choices, the default and `%%`).
 Common NodeODX options: `dsm`, `dtm`, `3d-tiles`, `fast-orthophoto`, `feature-quality` (`ultra`, `high`,

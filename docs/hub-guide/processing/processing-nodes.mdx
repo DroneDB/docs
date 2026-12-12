@@ -1,0 +1,186 @@
+---
+title: Processing nodes of an organization
+description: Add a NodeODX node or a WebODM Lightning account to an organization, test it, use your own token on a shared node, and copy a node to another organization.
+hub_feature: [org:processing-nodes]
+datasets: []
+requires: { access: owner, data: "Administrators add and change the nodes; members with write access use them" }
+---
+
+<Requires />
+
+## When to use it
+
+[Photogrammetry](/hub-guide/processing/photogrammetry.mdx) runs on a **processing node**, a NodeODX server.
+The server of your Hub can have nodes for everybody. You can also add a node of your own to an organization,
+for example a NodeODX in your office or your account of WebODM Lightning, a hosted service. The members of the
+organization then run photogrammetry on it.
+
+:::note
+The feature can be off on your Hub. Then the row of the organization has no **Processing nodes** button, and the
+list of nodes in the photogrammetry window shows only the nodes of the server that have no token for each user:
+no node of an organization, and no node that asks for your token. When the feature is off for one
+organization only, the window does the same for its datasets, and the dialog says **Processing nodes of their own are not available for this organization.**
+and the button goes away from its row.
+:::
+
+## Steps
+
+<Steps>
+
+1. Click **Organizations** in the header. In the row of the organization, click **Processing nodes** (the
+   button with a server icon). Only an administrator of the organization sees this button. The
+   **Processing nodes** dialog opens with the nodes of the organization, or **This organization has no
+   processing node of its own yet.**
+
+2. To use WebODM Lightning, click **Add** on its card. The **Add WebODM Lightning** dialog opens and says
+   **The address of WebODM Lightning is fixed.** Click **Where to get a token**, get a token for your account
+   and paste it in **Token**. For another NodeODX, click **Add node**. In **Add a processing node**, type a
+   **Title**, keep **Custom node** in **Provider**, type the **URL** of the node, and its **Token** if it needs
+   one. The title must be new in the organization.
+
+3. Read the line under the form: **Everyone in this organization can run jobs with this token, using its credits and
+   its concurrency limit.** The organization pays for the jobs, with the account of the token.
+
+4. Click **Add node**. Hub makes one request to the node with the token. A message says
+   **… added and verified**, or gives the reason why the node could not be verified, and the list shows the
+   state of the node (see **States** below). A URL that is not a NodeODX is not saved.
+
+5. Members with write access now see the node in **Processing node** when they
+   [run photogrammetry](/hub-guide/processing/photogrammetry.mdx). A badge says **Organization**, and the host shows
+   next to the title.
+
+</Steps>
+
+## States
+
+Each node shows one state next to its title. Under a node that is not verified, a line says why.
+
+| State | What it means | Can it run a task? |
+|---|---|---|
+| **Verified** | The node answered, and accepted the token | Yes |
+| **Not verified**, with the reason, for example **The node could not be reached: timed out after 30 s.** | The check ended with a network or server error. The node can be busy or off. A node that was never checked says **The node has not been verified yet.** | Yes. A failed run says why. |
+| **Token rejected**, with **The node rejected the token.** | The token is wrong, or it ended | No. Change the token, then click **Test**. |
+| **Needs your token**, with **Add your token for … to use this node.** | The node of the server needs a token of each user (see below) | No, until you add yours |
+
+After **The node could not be reached:** the reason is one of **timed out after … s**, **connection refused**,
+**host not found**, **TLS error**, **too many requests** or **server error …** with the status that the node
+answered. A test that has no reason to give says **The node could not be verified.**
+
+Other sentences that you can see when you save a node:
+
+| Sentence | What to do |
+|---|---|
+| **Enter a URL with a host and no user name, password, query, or fragment.** | Type the address of the node alone. **Add node** waits for a valid URL. |
+| **This URL does not answer as a NodeODX node.** | Check the address. Nothing is saved. |
+| **Use an https URL: the token would travel unencrypted.** | Shown under the **URL** field when you save an `http` address. Use `https`: the administrator of the server decides whether `http` is accepted. |
+| **This address is on a private or local network, which this Hub does not allow.** | Use a public address, or ask the administrator of the server |
+| **This host is not allowed on this Hub.** | The server allows only some hosts. Ask the administrator. |
+| **The node redirected to another host, which this Hub does not follow.** | Type the final address of the node |
+
+When the server accepts `http`, a node with an `http` URL shows **The token travels unencrypted.** under the
+**Token** field of its form, in the list of nodes and in the photogrammetry window. The form does not refuse the
+address itself: the server answers when you click **Add node** or **Save**.
+
+## Limits when you start a task
+
+Hub can refuse a photogrammetry task for a node. The sentence is the same where you read it: when you start the
+task, or as the error of the task.
+
+| Sentence | Why |
+|---|---|
+| **This node takes at most … images in one task and this task has …. Choose fewer images, or use another node.** | A node takes only so many images in one task. The limit is the one of the node itself, or the one that the administrator of the server set for it. Hub knows the second when you click **Start**, and refuses the task at once. It asks the node for its own limit when the task starts, before any image is uploaded, and the task fails with this sentence. |
+| **You already have the most tasks the Hub lets you run at once on processing nodes of your own. Wait for one to finish before starting another.** | The administrator of the server limits how many unfinished tasks one user can have on the nodes of organizations and on the nodes that need a token of each user. The tasks on the nodes of the server do not count. If no limit is set for these nodes, the limit of the tasks that a user can run at once applies. |
+| **NodeODX node '…' is not configured.** | The node is gone, or it is not one that you can use. A node of another organization gives the same answer. |
+| **No NodeODX processing node is configured.** | The server has no node that needs no token of each user, and the task names none. |
+| **Only the user who started this task can retry it: it runs on their own token.** | See **Personal token for a shared node** below. |
+
+## Test a node
+
+Click **Test** on a node. Hub checks the saved URL and token again and shows the result under the node, for example
+**The node answered and accepted the token.** Wait a few seconds between two tests: a test that comes too soon
+says **Too many attempts. Try again in …** When a run on the node ends well, the node becomes **Verified** by
+itself.
+
+Members with write access can test too. In the photogrammetry window, a node of the organization that is not
+verified is listed under **Processing node** with its own **Test** button, so you do not have to ask an
+administrator. A node that is verified has no button there.
+
+## Edit and remove
+
+- **Edit** opens **Edit …** with the title of the node: change the **Title**, the **Provider**, the **URL** or the
+  **Token**, then click **Save**. The URL and token fields are always empty: Hub never shows the address or the
+  token of a saved node, not to you and not to anybody. The URL field says **Now …** with the host of the node:
+  leave it empty to keep the address. Leave the token empty to keep the token, or tick **Remove the stored token**.
+  The node is checked again only when you change the URL or the token. If another administrator saved the same
+  node in the meantime, your **Save** is refused: click **Reload this node**, then make your change again. The
+  dialog and the list say **Last changed by …** with the name and the date.
+  A WebODM Lightning node keeps its address: another URL is refused with "The address of a WebODM Lightning node is
+  fixed: make it a custom node to give it another address." Choose **Custom node** in **Provider** to move it.
+- **Remove** asks **Remove the node** first: click **Remove node** to confirm. The node is gone. A task that runs
+  on it keeps running. A task that has not started on it fails, and says that the node is not configured. The
+  finished and failed tasks keep the name of the node on their **Node:** line in the **Tool** column of
+  [Tasks](/hub-guide/processing/tasks.mdx).
+- An organization can store a limited number of nodes. The server sets it, five by default.
+
+## Personal token for a shared node
+
+The administrator of the server can add a node that is the same for everybody and needs the token of
+each user, for example WebODM Lightning. In the photogrammetry window the node shows **Needs your token**, with
+**Add your token for … to use this node.**, under **Processing node**, and you cannot select it.
+
+Every such node has a button under the list, whatever its state: **Add your token** when you stored none,
+**Replace your token** when the node rejected yours, and **Your token** in any other case, also when the token is
+verified. The button opens the dialog of your token.
+
+<Steps>
+
+1. Open the photogrammetry window and click **Add your token** under the node.
+
+2. The **Your token for …** dialog says **Jobs you start on this node run with your own token and use your own
+   credits.** Click **Where to get a token** to open the page where you get one, when the node has it. Paste
+   your token in **Your token**.
+
+3. Click **Save token**. Hub checks the token and shows its state in the dialog, for example **The node accepted
+   your token.** Click **Close**: the node can now be selected.
+
+</Steps>
+
+Your token is for you only: nobody else can use it, and nobody can read it, administrators included. The
+field stays empty each time you open the dialog. When the node rejects your token, its state is
+**Token rejected** and the button under the node is **Replace your token**: paste a new token in
+**Replace your token**, and click **Save token**. With a stored token (the button **Your token** or **Replace
+your token**) the dialog also has **Test again**, which checks it, and **Remove token**, which deletes it. After
+**Remove token** the node needs your token again.
+Only you can retry a failed task that ran with your token. Other members do not get **Retry** on it, and the
+server answers **Only the user who started this task can retry it: it runs on their own token.** if they try.
+
+## Copy a node to another organization
+
+If you are an administrator of two organizations, you can copy a node without typing its token again. In the
+**Processing nodes** dialog of the organization that gets the node, click **Import from another
+organization**. The button shows only when one of your other organizations has a node that you can copy. In
+**Import a processing node**, select the **Organization to copy from** and the **Node**, and change the
+**Title in …** if you need to. The line under the form says: **Everyone in** the new organization **can run
+jobs with this token, using the credits and the concurrency limit of its account, the same as in** the first one.
+Click **Import node**. The token is copied by the server and you never see it.
+
+The copy is a new node, checked again. After that the two nodes are independent: a new token or a removal in
+one organization does not change the other. You must be a member and an administrator of both organizations: the
+rights of a server administrator are not enough for the organization that you copy from.
+
+## If it does not work (for support)
+
+1. Ask the administrator of the organization to click **Test** on the node. The answer is one of the sentences
+   above. The state of a personal token shows next to the node in the photogrammetry window.
+2. Read the **Node:** line and the error of the failed task in [Tasks](/hub-guide/processing/tasks.mdx). They
+   use the same sentences and never contain a token or an address.
+3. **Never ask for a token**, in a message, an e-mail or a screenshot. Nobody can read a stored token. When
+   a token is lost, the person adds a new one.
+
+<ForDevelopers api="/docs/developers/processing-api#nodes-that-users-add" apiLabel="Processing nodes API" />
+
+## Related
+
+- [Photogrammetry](/hub-guide/processing/photogrammetry.mdx)
+- [Tasks panel & logs](/hub-guide/processing/tasks.mdx)
+- [Processing nodes & features (self-hosting)](/self-hosting/processing-nodes.mdx#nodes-that-users-add)

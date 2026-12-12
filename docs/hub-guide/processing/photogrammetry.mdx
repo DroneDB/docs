@@ -32,9 +32,20 @@ back into a dataset.
 3. In **Image folder**, type the folder or click the folder button to find it. Leave it empty to use
    every image of the dataset. All images under the folder are processed.
 
-4. If the server has more than one node, select the **Processing node**. Click **Check Node** to see if
-   the node answers, how many tasks it has and how many it runs at once, for example **Node reachable - 1
-   running, 0 waiting, max 1 parallel**, with its engine and version.
+4. If there is more than one node, select the **Processing node**. When the organization or you have nodes of
+   your own, a badge shows where a node comes from: **Default** (the server) or **Organization** (added by an
+   administrator of the organization, see
+   [Processing nodes of an organization](/hub-guide/processing/processing-nodes.mdx)), and each node shows its
+   state, for example **Verified** or **Not verified**. A node of an organization shows its host next to the
+   title. A node whose state is **Token rejected** or **Needs your token** cannot be selected: it shows under the
+   list with the reason, for example **Add your token for … to use this node.** For a node of the server that
+   runs with the token of each user, the button under it opens your token: **Add your token** when you have
+   stored none, **Replace your token** when the node rejected it, **Your token** in any other state. A node of an
+   organization that is not verified has a **Test** button there. When the feature is off for the organization of
+   the dataset, the list has the nodes of the server alone, with no organization node and no node that asks for your token. When no node can be used, the list says
+   **No node can be used yet**. Click **Check Node** to see if the node answers, how many tasks it
+   has and how many it runs at once, for example **Node reachable - 1 running, 0 waiting, max 1 parallel**, with
+   its engine and version. A node of an organization uses the token of the organization, and its credits.
 
 5. Select a **Processing profile** (see the table below). The line under the list says what the profile
    makes.
@@ -105,7 +116,7 @@ options of its own.
 ## Limits & requirements
 
 - You need write access to the dataset.
-- The server needs a processing node. Without one, the **Run Photogrammetry** button is not shown. When
+- The server, or your organization, needs a processing node. Without one, the **Run Photogrammetry** button is not shown. When
   your account or organization cannot use processing, the button is grey and its tooltip says why.
 - On DroneDB Hub, every [plan](/hub-guide/account/plans.mdx) includes processing. The plan sets the priority.
 - The results count toward the storage of the owner of the organization, also when you are a member. **Start** is
@@ -123,11 +134,18 @@ options of its own.
 - If you cancel the task, or it fails, Hub deletes the result files that it added to the dataset. The
   images and the other files stay. A dataset that the task created is deleted a few minutes later if it is
   still empty. See [Tasks panel & logs](/hub-guide/processing/tasks.mdx).
+- A node takes only so many images in one task, and Hub refuses a task with more. A user can also have only
+  so many unfinished tasks on the nodes of organizations and on the nodes with a token for each user. The
+  sentences are in [Processing nodes of an organization](/hub-guide/processing/processing-nodes.mdx#limits-when-you-start-a-task).
+- A task on a node of an organization uses the account of its token: its credits and its limit of tasks
+  at once. The task list shows the name of the node and, to members with write access, its host. See
+  [Processing nodes of an organization](/hub-guide/processing/processing-nodes.mdx).
 - Processing time depends on the number of images, the profile and the node. A small flight takes minutes; a
   large one can take hours.
 
 ## Related
 
+- [Processing nodes of an organization](/hub-guide/processing/processing-nodes.mdx)
 - [Tasks panel & logs](/hub-guide/processing/tasks.mdx)
 - [Builds](/hub-guide/processing/builds.mdx)
 - [Merge multispectral bands](/hub-guide/processing/merge-multispectral.mdx)
