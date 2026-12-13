@@ -121,8 +121,9 @@ personal tokens) with ASP.NET Core Data Protection, and it never stores a token 
 encrypts it and the processing node that runs the task decrypts it. The keys are kept in the registry
 database, next to the tokens, so every process reads the same keys and a restart keeps them. Back up and
 restore the registry database as a whole (see [Backup and restore](/self-hosting/backup-restore.mdx)): if
-the keys are lost, the stored tokens cannot be read and the users add their tokens again. The tokens that you write in the `NodeOdx` list are plain
-configuration, and are not encrypted.
+the keys are lost, the stored tokens cannot be read: the nodes answer **The stored token can no longer be
+read. Enter it again.**, and the users enter their tokens again. The tokens that you write in the
+`NodeOdx` list are plain configuration, and are not encrypted.
 :::
 
 ### Keys

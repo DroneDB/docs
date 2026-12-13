@@ -60,6 +60,7 @@ Each node shows one state next to its title. Under a node that is not verified, 
 | **Verified** | The node answered, and accepted the token | Yes |
 | **Not verified**, with the reason, for example **The node could not be reached: timed out after 30 s.** | The check ended with a network or server error. The node can be busy or off. A node that was never checked says **The node has not been verified yet.** | Yes. A failed run says why. |
 | **Token rejected**, with **The node rejected the token.** | The token is wrong, or it ended | No. Change the token, then click **Test**. |
+| **The stored token can no longer be read. Enter it again.** after **Test** | The server lost the key that the token was encrypted with | No. Edit the node (or your token) and enter the token again. |
 | **Needs your token**, with **Add your token for … to use this node.** | The node of the server needs a token of each user (see below) | No, until you add yours |
 
 After **The node could not be reached:** the reason is one of **timed out after … s**, **connection refused**,
