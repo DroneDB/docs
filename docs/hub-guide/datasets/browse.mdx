@@ -21,10 +21,13 @@ the organizations you work in. Use the datasets page of an organization to find 
 <Steps>
 
 1. Sign in and click **Organizations** in the header (on a server with one organization the link is **Datasets**).
-   Hub lists the organizations that you own, that you are a member of, or that are public.
+   Hub lists the organizations that you own, that you are a member of, or that are public, in a table:
+   **Organization** (the logo, the name and the description), **Owner**, **Visibility**, **Datasets**,
+   **Modified**, **Created** and the **Actions** that you may use. Click a row to open the organization.
    **My Datasets** in the user menu (your user name, top right) opens the datasets of your personal organization.
-   The header also shows where you are, as a breadcrumb: **Organizations** / the organization / the dataset. Click a name to go back to
-   it. A visitor who may not open the organization sees its slug, not a link.
+   The header also shows where you are, as a breadcrumb after the **Organizations** link: the organization / the dataset.
+   Click a name to go back to it. A visitor who is not signed in sees **Organizations** as the first name of the breadcrumb.
+   A visitor who may not open the organization sees its slug, not a link.
 
    <Screenshot id="datasets/browse--organizations" />
 
@@ -34,8 +37,11 @@ the organizations you work in. Use the datasets page of an organization to find 
    (**Clear search**) or Esc empties the field. When nothing matches, the list says **No organizations found**
    and **No organizations match "your text"**, with a **Clear search** button.
 4. Use the sort control to sort by **Name**, **Creation date**, **Last modified** or
-   **Number of datasets**. The arrow button next to it changes the direction.
-5. Click an organization to open its datasets page.
+   **Number of datasets**. The arrow button next to it changes the direction. A click on the header of the
+   **Organization**, **Datasets**, **Modified** or **Created** column does the same.
+5. Click an organization to open its datasets page. Its header shows the logo and the name of the organization, its
+   owner, its visibility, the number of datasets and your role, and the buttons that you may use: **Members**,
+   **Report settings**, **Processing nodes**, **Import** and **Create Dataset**.
 6. On the datasets page, click a column header to sort by **Dataset**, **Creation Date**, **Modified**,
    **Files**, **Size** or **Visibility**. Type in **Search datasets** to filter by name, slug or tagline: the list and the **Map** both show what matches, and the
    number of datasets of the organization in the header does not change with the search (under the list, a search says for example **Showing 1 to 2 of 2 datasets, 5 in the organization**). An
@@ -62,13 +68,13 @@ sees a public organization in the list and opens it read-only: there is no **Cre
 |---|---|---|
 | **List** / **Map** | Shows the organizations or datasets as a list, or as pins on a map | List |
 | **Show all** | Lists every organization that you can open (every organization, for a server administrator) | Off |
-| Sort control | Sorts the organizations | Name, ascending |
+| Sort control | Sorts the organizations (in the list only) | Name, ascending |
 | **No location** | On the map: opens the list of the datasets that have no pin | — |
 | Rows per page | **N (fit)** (as many as fit the height of the window, 10 to 100), or 5, 10, 25, 50 or 100 rows | **N (fit)** |
 
-On a large screen, the lists keep a readable width: the organizations and datasets show in two columns of
-cards from 2560 px, and text pages (Markdown, the editor) have a line length that is easy to read. On a phone, the tables of Hub (datasets, tasks, members) show each row as a card, with the name of each value
-before it.
+The tables use the whole width of the window. The name column takes the free space, so a row reads in one look
+on a large screen, and text pages (Markdown, the editor) have a line length that is easy to read. On a phone, the
+tables of Hub (organizations, datasets, tasks, members) show each row as a card, with the name of each value before it.
 
 Hub remembers the view, the sort and the rows per page, and saves them to your account. Set the
 defaults in [Preferences](/hub-guide/account/preferences.mdx) on the **Lists** tab.
@@ -109,7 +115,7 @@ To send a folder to another person, use **Share/Embed** on the folder. See
 
 - The **Organizations** page needs a signed-in account.
 - The folder address needs access to the dataset. A visitor who is not signed in sees the folder after signing in.
-- On narrow screens, Hub hides some columns of the datasets list.
+- On narrow screens, Hub hides some columns of the organizations and datasets lists.
 
 ## Related
 

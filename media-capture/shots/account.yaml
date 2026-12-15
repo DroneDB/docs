@@ -66,7 +66,7 @@
   actions:
     - click: "role=button[name='Change Password']"
     - wait: "#changePwdDialog"
-    - fill: { selector: "#change-pwd-dialog-new-password", value: "Example1" }   # shows the rules; never confirm
+    - fill: { selector: "#change-pwd-dialog-new", value: "Example1" }   # shows the rules; never confirm
   highlight: null
   crop: "#changePwdDialog"
   blocked: null
@@ -186,6 +186,23 @@
   crop: "#preferencesDialog"
   blocked: null
 
+- id: account/preferences--theme-menu
+  type: screenshot
+  alt: The user menu with the Theme row and its System, Light and Dark buttons
+  page: hub-guide/account/preferences
+  url: /r
+  base: hub
+  auth: demo
+  waitFor:
+    selector: "[aria-controls='user_menu']"
+    networkIdle: true
+  actions:
+    - click: "[aria-controls='user_menu']"
+    - wait: "#user_menu [aria-label='Theme']"   # the switch of the Theme row; never press a button of it
+  highlight: "#user_menu [aria-label='Theme']"
+  crop: null
+  blocked: null
+
 # ---- Build notifications ------------------------------------------------------------------------------------
 
 - id: account/build-notifications--setting
@@ -254,11 +271,11 @@
   base: hub
   auth: demo
   waitFor:
-    selector: "[aria-label='Download']"
+    selector: "#header [aria-label='Download entire dataset']"   # nothing selected: the whole dataset
     networkIdle: true
   actions:
-    - click: "[aria-label='Download']"
+    - click: "#header [aria-label='Download entire dataset']"
     - wait: "role=dialog[name='Download']"   # never confirm
-  highlight: "[aria-label='Download']"   # the button of the header, which the step names
+  highlight: "#header [aria-label='Download entire dataset']"   # the button of the header, which the step names
   crop: null
   blocked: null
