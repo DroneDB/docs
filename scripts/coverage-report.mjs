@@ -72,11 +72,47 @@ function arrayAfter(text, marker, file) {
   throw new Error(`${file}: no end of the list after "${marker}"`);
 }
 
+/** The file (relative to webapp/js) that `name` is imported from in `src` (an `@/` import), or null. */
+function importedFrom(src, name) {
+  const m = new RegExp(`import\\s*\\{[^}]*\\b${name}\\b[^}]*\\}\\s*from\\s*'@/([^']+)'`).exec(src);
+  return m ? (m[1].endsWith('.js') ? m[1] : `${m[1]}.js`) : null;
+}
+
+/**
+ * The string an imported constant of `src` (`file`) holds: `NAME` is `export const NAME = '...'` of its
+ * module; `NAME.a.b` is the first `b: '...'` after `a:` in the module's `export const NAME`.
+ */
+function importedString(src, file, ref) {
+  const [name, ...members] = ref.split('.');
+  const rel = importedFrom(src, name);
+  if (!rel) throw new Error(`${file}: where ${name} comes from is not found: the coverage report needs an update`);
+  const mod = read(rel);
+  let at = mod.indexOf(`export const ${name} =`);
+  if (at < 0) throw new Error(`${rel}: no export const ${name}: the coverage report needs an update`);
+  if (!members.length) {
+    const v = /=\s*'([^']+)'/.exec(mod.slice(at));
+    if (!v) throw new Error(`${rel}: ${name} is not a string: the coverage report needs an update`);
+    return v[1];
+  }
+  const last = members.pop();
+  for (const member of members) {
+    const next = mod.slice(at).search(new RegExp(`\\b${member}\\s*:`));
+    if (next < 0) throw new Error(`${rel}: no ${member} in ${name}: the coverage report needs an update`);
+    at += next;
+  }
+  const v = new RegExp(`\\b${last}:\\s*'([^']+)'`).exec(mod.slice(at));
+  if (!v) throw new Error(`${rel}: no ${ref}: the coverage report needs an update`);
+  return v[1];
+}
+
 function routes() {
-  const src = arrayAfter(read('router.js'), 'const routes', 'router.js');
-  return [...src.matchAll(/path:\s*'([^']+)',\s*name:\s*'(\w+)'/g)]
-    .filter(m => !IGNORED_ROUTES.has(m[2]))
-    .map(m => ({id: `route:${m[2]}`, what: `route ${m[1]}`}));
+  const router = read('router.js');
+  const src = arrayAfter(router, 'const routes', 'router.js');
+  // A route's name is a string or an imported constant (DATASET_ROOT_ROUTE of libs/dataset/datasetLinks.js)
+  return [...src.matchAll(/path:\s*'([^']+)',\s*name:\s*(?:'(\w+)'|([A-Z_][A-Z0-9_]*))/g)]
+    .map(m => ({path: m[1], name: m[2] || importedString(router, 'router.js', m[3])}))
+    .filter(r => !IGNORED_ROUTES.has(r.name))
+    .map(r => ({id: `route:${r.name}`, what: `route ${r.path}`}));
 }
 
 function menuItems() {
@@ -93,14 +129,19 @@ function menuItems() {
       items.push({key: m[1], label: m[2], what: `menu ${m[1]}`});
       continue;
     }
+    // A label that is a constant of another module: label: TRANSFER_MODES.copy.menuLabel
+    const c = /^function (\w+)\(ctx\)\s*\{[\s\S]*?\n {4}return\s*\{\s*label:\s*([A-Z_][A-Z0-9_]*(?:\.\w+)*)\s*,/.exec(part);
+    if (c) {
+      items.push({key: c[1], label: importedString(src, file, c[2]), what: `menu ${c[1]} (${importedFrom(src, c[2].split('.')[0])})`});
+      continue;
+    }
     // A label that depends on the user (Transfer for a writer, Copy to another dataset... for a
     // reader): get label() { return modeFor(ctx.canWrite).menuLabel; } — each menuLabel of the
     // module that exports modeFor is an action
     const g = /^function (\w+)\(ctx\)\s*\{[\s\S]*?\n {4}return\s*\{\s*get label\(\)\s*\{\s*return\s+(\w+)\([^)]*\)\.menuLabel/.exec(part);
     if (!g) continue;
-    const from = new RegExp(`import\\s*\\{[^}]*\\b${g[2]}\\b[^}]*\\}\\s*from\\s*'@/([^']+)'`).exec(src);
-    if (!from) throw new Error(`${file}: where ${g[2]} (the label of ${g[1]}) comes from is not found`);
-    const rel = from[1].endsWith('.js') ? from[1] : `${from[1]}.js`;
+    const rel = importedFrom(src, g[2]);
+    if (!rel) throw new Error(`${file}: where ${g[2]} (the label of ${g[1]}) comes from is not found`);
     const labels = [...read(rel).matchAll(/menuLabel:\s*'([^']+)'/g)].map(r => r[1]);
     if (!labels.length) throw new Error(`${rel}: no menuLabel for ${g[1]}`);
     for (const label of labels) items.push({key: `${g[1]}:${label}`, label, what: `menu ${g[1]} (${rel})`});
@@ -138,8 +179,15 @@ function objectsIn(array) {
   return objects;
 }
 
-/** The label of an action object: a string, or the fallback of a label computed from the selection. */
-const labelOf = obj => (/\blabel:\s*'([^']+)'/.exec(obj) || /\blabel:[^\n]*\?\?\s*'([^']+)'/.exec(obj))?.[1];
+/**
+ * The label of an action object in the menu: a string; or, for a label computed from the selection,
+ * its fallback (`label: c => row(c)?.label ?? 'Open'`) or the label with a selection
+ * (`label: c => (sel(c).length ? 'Download' : 'Download entire dataset')`: the menu of an empty
+ * selection is the background menu).
+ */
+const labelOf = obj => (/\blabel:\s*'([^']+)'/.exec(obj)
+  || /\blabel:[^\n]*\?\?\s*'([^']+)'/.exec(obj)
+  || /\blabel:[^\n]*\?\s*'([^']+)'\s*:/.exec(obj))?.[1];
 
 /** The actions of the registry that the context menu offers (on a selection or on the background). */
 function registryActions() {
