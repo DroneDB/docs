@@ -41,6 +41,11 @@ with the file.
 
 ## The rows
 
+The rows are in sections, each under a heading bar with an icon: **File** (with the **Capture Time** of a photo),
+**Location**, **Camera**, **Thermal**, **Orientation**, **Flight**, **Raster**, **Point Cloud**, **Vector**, **3D**,
+**Metadata** and **Other**. A section shows only when the file has rows for it. The section of the type of the file,
+for example **Raster** for an orthophoto, comes right after **File**.
+
 | Row | What it shows |
 |---|---|
 | **Type** | The entry type: Folder, File, GeoImage, GeoRaster, Point Cloud, Image, Markdown, Video, GeoVideo, 3D Model, Panorama, GeoPanorama, Vector, Gaussian Splat or 3D Tiles |
@@ -49,10 +54,11 @@ with the file.
 | **Modified** | The date of the file, and how long ago that was |
 | **Coordinates** | The position of a geotagged file, with its altitude |
 | **Coordinate system** | For a CAD drawing: where its coordinate system comes from. See [Set a coordinate system (CAD)](/hub-guide/files/coordinate-system.mdx). For a point cloud: its system by name and code (for example **WGS 84 / UTM zone 17N (EPSG:32617)**), or its kind (**Projected**, **Geographic**, **Geocentric**, or **None** for a local system or a file that states none) |
+| **Streamed in** | For a point cloud whose build is in another coordinate system than the file (a cloud in longitude and latitude is built in its UTM zone): that system, for example **WGS 84 / UTM zone 33N (EPSG:32633) (the uploaded file is unchanged)** |
 | **Resolution** | For a georeferenced raster: the ground size of one pixel |
 | **Dimensions** | Width × height in pixels, and the megapixels |
 | **Band Name**, **Central Wavelength** | For a photo of one band of a multispectral camera: the name of the band and its wavelength in nanometres |
-| Other rows | What DroneDB read from the file: camera make and model, capture time, bands, the GPS accuracy and the flight speed |
+| Other rows | What DroneDB read from the file: camera make and model, bands, camera angles (**Pitch / Roll / Yaw**), **GPS Horizontal Accuracy**, **GPS Vertical Accuracy** and the flight speed |
 
 To read the properties of the dataset itself, right-click the dataset (the root of the tree) and click
 **Properties**. A left click on the root only lists its files. The window shows its own properties as words: its name, tagline,
@@ -60,7 +66,7 @@ To read the properties of the dataset itself, right-click the dataset (the root 
 created and changed, and its README. **Show raw metadata** in the Properties window lists the metadata as it is stored (ids, times in
 seconds and the visibility as a number); **Hide raw metadata** goes back.
 
-A file that DroneDB could read only in part shows a **Warning** row. A DWG drawing on a server that has no
+A file that DroneDB could read only in part shows a warning in yellow above its properties. A DWG drawing on a server that has no
 `dwg2dxf` converter says **DWG drawings cannot be read on this server; export the drawing as DXF and upload that.**
 
 DroneDB reads the capture time of a photo from the first of these that the file has: the video time,

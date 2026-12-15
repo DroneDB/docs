@@ -1,7 +1,7 @@
 ---
 title: "File browser"
 description: "The dataset page: folder tree, grid and list views, the toolbar, detail panel, search, selection and keyboard keys."
-hub_feature: [route:ViewDataset, menu:open, menu:select-all, menu:upload, menu:refresh, menu:open-3d-tiles]
+hub_feature: [route:ViewDataset, route:DatasetFolder, menu:open, menu:select-all, menu:upload, menu:refresh, menu:open-3d-tiles]
 datasets: [odm/zoo]
 requires: { access: read }
 ---
@@ -29,7 +29,8 @@ The page of a dataset: its folders and files, every viewer and every file action
   dataset, until you open it again: the choice is kept in this browser. A README over 1 MB says so and waits for **Open**. A long one
   shows its first part. On a short window only the title bar of the README shows, and the text returns when the tab is taller.
 - **Detail panel** (right): a preview of the selected file, its
-  [properties](/hub-guide/files/properties.mdx), **Open**, **Share/Embed** and **Build**. It starts at the top
+  [properties](/hub-guide/files/properties.mdx), **Open**, **Share/Embed**, **Build** and, for a georaster,
+  **Compare to**. **Used in views** lists the [saved views](/hub-guide/viewing/map-views.mdx) that show the file. It starts at the top
   for each file, and when its file is deleted, moved or extracted away it shows the next selected item. With nothing
   selected it shows the folder: a bar for each type of file with its size, and a donut of the number of
   files of each type. Files of no known type are counted by their extension (**.zip**, **.txt**). Click a bar to
@@ -39,7 +40,7 @@ The page of a dataset: its folders and files, every viewer and every file action
   position. **Details** at the end of the toolbar, or the close button of the panel, opens or closes it. The
   choice is kept in this browser. When the list changes width, the tile you clicked stays in view.
 - **Map** tab: the files that have coordinates on a map. See [Map viewer](/hub-guide/viewing/map.mdx).
-- **Tasks** tab: the tasks of the dataset. See [Tasks panel & logs](/hub-guide/processing/tasks.mdx).
+- **Tasks** tab: the tasks of the dataset, for the members of its organization only. See [Tasks panel & logs](/hub-guide/processing/tasks.mdx).
 
 On a phone, the page has a navigation bar at the bottom with **Browser** (the tree), **Files**,
 **Properties**, **Map** and **Tasks**; the close button of **Properties** goes back to **Files**. On a tablet, the detail panel opens over the list: `Esc` closes it and
@@ -95,9 +96,11 @@ the **Details** button brings it back. Long values, such as a path, wrap instead
 ## The toolbar
 
 The toolbar keeps the same buttons: **Upload**, **New folder**, **Open**, **Share/Embed**,
-**Rename**, **Delete**, **Select all**, **Clear selection**, **Thumbnails**, **S**, **M**, **L**, **Grid** and **List**.
-A button that does not apply to the selection is dimmed, and its tooltip says why.
-On a narrow screen, the buttons that do not fit go into **More** (⋮).
+**Rename**, **Delete**, **Select all** and **Clear selection** on the left. On the right are the options of the view
+(**Thumbnails** in the list view, **S**, **M** and **L** in the grid view), **Grid** and **List**, and last **Details** (on a large screen).
+A button that does not apply to the selection is dimmed. Point at it, give it the keyboard focus or tap it, and
+a tooltip says why. A button for something you may not do is not shown: a reader has no **Upload**.
+An option that is on is filled. On a narrow screen, the buttons that do not fit go into **More** (⋮).
 
 The address of the page follows the open folder, so a reload and the **Back** button of the browser keep it. See
 [the address of a folder](/hub-guide/datasets/browse.mdx#the-address-of-a-folder).
