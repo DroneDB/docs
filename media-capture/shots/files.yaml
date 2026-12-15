@@ -12,7 +12,8 @@
 #   - civil_example-imperial.dwg: the CAD drawing without a coordinate system (dataset gap: licence
 #     to confirm, source /mnt/data/datasets/vectors/dwg/); its shots are blocked until it is added
 #
-# The header icon buttons are selected by aria-label ([aria-label='Download'], [aria-label='Settings']),
+# The header icon buttons are selected by aria-label inside #header: #header [aria-label='Download'] with files
+# selected, #header [aria-label='Download entire dataset'] with nothing selected, #header [aria-label='Settings'];
 # the explorer toolbar buttons by aria-label inside .hub-toolbar (Upload, New folder, Open, Share/Embed,
 # Rename, Delete, Select all, Clear selection, Thumbnails, Small thumbnails, Medium thumbnails, Large thumbnails,
 # Grid, List, Details, More); Refresh is at the end of the folder path above the list (.explorer-location);
@@ -380,7 +381,7 @@
   actions:
     - click: "[role='option']:has-text('options.json')"
     - click: { selector: "[role='option']:has-text('README.md')", modifiers: [ControlOrMeta] }
-    - click: "[aria-label='Download']"   # the header button
+    - click: "#header [aria-label='Download']"   # the header button; its name with files selected (else Download entire dataset)
     - wait: "text=as a ZIP?"
   # never click Download in the dialog
   crop: null
