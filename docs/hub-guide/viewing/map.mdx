@@ -68,10 +68,26 @@ Use the map to see the files of a dataset that have a position: orthophotos, ele
 | **Fullscreen** | The map fills the screen. The button then says **Exit fullscreen**; `Esc` also leaves | - |
 | **Copy link** (map of one file or of a saved view) | A link to the map, with the option **Viewer only** | - |
 | **Report** (users with write access) | Makes a [report](/hub-guide/measure/reports.mdx) of the measurements on the map | - |
+| **Save map image** | Downloads the map as a PNG picture. See [Save a map image](#save-a-map-image) | - |
 | Scale bar (bottom left) | The length of the bar in metres and kilometres, or in feet and miles, as set by **Measurement units**. The bottom panel stands above it | On |
 | **Rectangle Selection**, **Polygon Selection** (top left, **Map** tab only) | Select the files inside a shape in the file list. `Ctrl`+click selects one file | - |
 
 The basemap, the custom basemap, the flight path and the direction indicators are [preferences](/hub-guide/account/preferences.mdx): they follow your account.
+
+### Save a map image
+
+**Save map image** in the map toolbar downloads the map as it is on the screen, as a PNG file for a
+report or a message. The picture shows the same area, rotation and visible layers, and the labels of
+the measurements that are on the map. It adds a scale bar in your units, a north arrow that follows
+the rotation, the date of the day and the attribution of the basemap. It is twice the size of the
+map, with its longest side at most 4096 px. The file is named after the saved view, or the dataset,
+with the date: `<view or dataset name>_<date>.png`.
+
+With the [timeline](/hub-guide/viewing/map-views.mdx) on, the picture shows the current layer and its
+date. If the provider of the basemap does not allow export, Hub saves the picture without the
+basemap and tells you. The button is off while split compare is on (its title says why), is not on a
+map in **Viewer only** mode or on a map narrower than a phone's, and shows progress while the picture
+is made.
 
 Other items on the map:
 

@@ -16,8 +16,9 @@ requires: { access: read, data: "A raster with one band: a DSM, a DTM or a therm
 ## When to use it
 
 Draw a profile to see how the ground rises and falls along a line: the slope of a road, the
-height of a bank, the shape of a ditch. On a thermal raster, the same tool shows the temperatures
-along the line.
+height of a bank, the shape of a ditch. On an elevation model, Hub also gives the grade, the
+steepest slope, the ascent and the length along the ground. On a thermal raster, the same tool
+shows the temperatures along the line.
 
 ## Steps
 
@@ -33,7 +34,8 @@ along the line.
    [gestures of the map tools](/hub-guide/measure/map.mdx#keys-and-gestures).
 
 3. The **Value profile** card shows the values along the line, from its start. Move the pointer
-   over the chart: a dot shows the same place on the map.
+   over the chart: a dot shows the same place on the map. On an elevation model, the
+   [slope values](#slope-of-an-elevation-model) show above the chart.
 
    <Screenshot id="analyse/elevation-profile--chart" />
 
@@ -42,6 +44,33 @@ along the line.
 5. Click **Redraw** to draw a new line. The **×** of the card removes the chart and the line.
 
 </Steps>
+
+## Slope of an elevation model
+
+On a DSM or a DTM, the card shows these values above the chart. Heights and lengths show in the units
+of your [preferences](/hub-guide/account/preferences.mdx), whatever the unit of the raster.
+
+| Value | What it is |
+|---|---|
+| **Start elevation** / **End elevation** | The elevation of the first and of the last sample with a value. |
+| **Average grade** | The rise from the first to the last sample with a value, over the distance between them, in % and in degrees. Positive means uphill in the direction you drew. |
+| **Max slope (over 4.7 m)** | The steepest slope along the line, in % and in degrees. The label gives the window it is measured over. |
+| **Ascent** / **Descent** | The total height that the line climbs and the total it falls, each counted on its own. |
+| **3D length** | The length along the ground, with the rises and falls included. It is longer than **Length**, which is flat. |
+
+The elevations of a DSM are a few centimetres off from one sample to the next. A slope read between
+two neighbouring samples would show that noise as steep slopes, and would add it to the ascent. So
+Hub reads the **Max slope**, the **Ascent**, the **Descent** and the **3D length** over a window:
+5 % of the line, not less than 1 m and not more than 10 m. A short, steep step that is narrower
+than the window is smoothed, and the window in the label tells you how much.
+
+When the line crosses samples without a value (a gap, or a place outside the raster), no slope,
+ascent or length is read across the gap, and the **Average grade** runs from the first to the last
+sample with a value. The card says so under the values. A line with no stretch long enough for a
+window has no **Max slope**: the card shows the empty mark.
+
+On a thermal raster, an index or an image, and on a raster whose unit is not a length, the chart
+and the CSV stay as they were, with no slope values.
 
 ## Options
 
@@ -66,7 +95,9 @@ saves it with the other [measurements on the map](/hub-guide/measure/map.mdx).
   as the measurements on the map: m up to 100 m, then km, or ft. The values stay in the **Unit** of
   the raster.
 - The CSV always has the distances in metres (`distance_m`), with the columns `index`, `distance_m`,
-  `value`, `unit`, `lon` and `lat`. It opens in Excel or any spreadsheet.
+  `value`, `unit`, `lon` and `lat`. For an elevation model it has a last column, `slope_pct`: the
+  slope at each sample over the same window, in percent, positive uphill in the direction you drew,
+  and empty where there is no slope. It opens in Excel or any spreadsheet.
 
 ## Related
 

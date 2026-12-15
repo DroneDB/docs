@@ -1,6 +1,6 @@
 ---
 title: "Measurements on the map"
-description: "Measure lengths, areas and points on the map, put them in groups, save them in the dataset and export them as GeoJSON or CSV."
+description: "Measure lengths, areas and points on the map, put them in groups, save them in the dataset and export them as GeoJSON, CSV, KML or DXF."
 hub_feature: [map:measure, map:measurement-list, map:measurement-groups, map:measurement-units, map:references, map:report]
 datasets: [odm/brighton-beach]
 requires: { access: read }
@@ -68,7 +68,7 @@ turns the measurements into a page and a PDF.
    - **Move to** puts them in a group, or takes them out of their groups (**Ungrouped**).
    - **Show on map** closes the list and zooms the map to them. They stay highlighted until you click
      the map.
-   - **Export** downloads only them, as GeoJSON or CSV.
+   - **Export** downloads only them, as GeoJSON, CSV, KML or DXF. See [Export formats](#export-formats).
    - **Delete** deletes them, after one question.
 
    With a selection, the button reads **New group from 2 measurements** (the number of rows you
@@ -79,8 +79,9 @@ turns the measurements into a page and a PDF.
 
 6. Click **Save Measurements** to save them in the dataset.
 
-7. To use the measurements in another program, click **Export Measurements as GeoJSON** or
-   **Export Measurements as CSV**. The CSV opens in Excel or any spreadsheet.
+7. To use the measurements in another program, click **Export Measurements** and choose
+   **GeoJSON**, **CSV**, **KML** or **DXF**. The CSV opens in Excel or any spreadsheet, the KML in
+   Google Earth and the DXF in a CAD program. See [Export formats](#export-formats).
 
    <Screenshot id="measure/map--export" />
 
@@ -138,8 +139,7 @@ measurements.
 | **Show References** | Draws the reference of each annotation next to it, or hides it. On at the start. |
 | **Save Measurements** | Makes the saved file the same as the map. With nothing left on the map, it removes the saved measurements; for a user without delete access, the file stays with none of the map's measurements. |
 | **Clear All Measurements** | Removes all measurements from the map. The saved file does not change until you save again. |
-| **Export Measurements as GeoJSON** | Downloads the measurements, with their groups, as a GeoJSON file. |
-| **Export Measurements as CSV** | Downloads one row per measurement as a CSV table. See [CSV columns](#csv-columns). |
+| **Export Measurements** | Opens a menu of four formats. **GeoJSON** downloads the measurements, with their groups. **CSV** downloads one row per measurement (see [CSV columns](#csv-columns)). **KML** and **DXF** are in [Export formats](#export-formats). |
 | **Delete Saved Measurements** | Deletes the saved measurements from the dataset. |
 
 **Report** is not in the measure toolbar. It is a button of the map toolbar, for users with write
@@ -173,6 +173,27 @@ The label of a [stockpile](/hub-guide/analyse/stockpile.mdx) on the map and its 
 **Measurement List** follow the units too, after **Convert** and after you reload the page: with
 **Imperial** they show yd³ and ST/yd³. The saved values stay metric.
 
+### Export formats
+
+The **Export Measurements** menu and the **Export** menu of the selection bar in the measurement list
+offer the same four formats. The first downloads all the measurements, the second only the selected
+ones. A KML or DXF file holds the same measurements as the GeoJSON file of the same choice. With no
+measurement to export, Hub shows a warning and saves no file.
+
+| Format | What the file has |
+|---|---|
+| **GeoJSON** | The measurements and their groups, in WGS 84 |
+| **CSV** | One row per measurement. See [CSV columns](#csv-columns) |
+| **KML** | One placemark per measurement, in WGS 84, with its name, description, colours and line width. The type, group, value and unit are in its extended data. Opens in Google Earth |
+| **DXF** | ASCII DXF R12 for CAD programs. The coordinates are in the [survey coordinate system](#which-coordinate-system) and in its unit, and the file name says which one (`measurements_EPSG32632_….dxf`). Each group is a layer; measurements with no group are on the layer `MEASUREMENTS` |
+
+In a DXF file the Z of a point is its elevation (see [Coordinates of a point](#coordinates-of-a-point)),
+and the Z of a contour is its level when its unit is metres, feet or US survey feet. Everything else
+has Z = 0. When a file has points with no elevation, Hub exports them with Z = 0 and says how many
+there were. Hub does not ask the server for elevations when it exports. Hub refuses the DXF export
+for measurements near the poles (south of 80° S or north of 84° N) when the raster has no coordinate
+system it can use, because no UTM zone covers them.
+
 ### CSV columns
 
 | Column | Content |
@@ -182,6 +203,8 @@ The label of a [stockpile](/hub-guide/analyse/stockpile.mdx) on the map and its 
 | `type` | The kind of measurement: `length`, `area`, `point`, `stockpile` … |
 | `value`, `unit` | The length or the area in the units the map shows. A stockpile has its net volume in m³ or yd³; a point has no value |
 | `longitude`, `latitude` | The position of a point, in WGS84 |
+| `elevation_m` | The elevation of a point in metres, or empty |
+| `easting`, `northing`, `crs` | The position of a point in the [survey coordinate system](#which-coordinate-system), and its name |
 | `wkt` | The shape of the measurement as WKT, in WGS84 |
 | `id` | The identifier of the measurement. It never changes. |
 | `ref` | The reference of the measurement |
@@ -189,7 +212,7 @@ The label of a [stockpile](/hub-guide/analyse/stockpile.mdx) on the map and its 
 | `assignee`, `dueDate` | The assignee, and the due date as `YYYY-MM-DD` |
 | `photoCount` | How many photos the measurement has |
 
-Other properties of the measurements follow in more columns.
+The four new columns have values for points only. Other properties of the measurements follow in more columns.
 
 ### Coordinates of a point
 
@@ -199,6 +222,29 @@ decimal degrees; point at them to see the other format. In the **Measurement Lis
 its coordinates: point at the globe to see them in the two formats. The **Coordinates** field of the
 properties of a point has a button that copies them as `latitude, longitude`. Type or paste other
 coordinates in the field to move the point.
+
+The dialog of a point also shows its **Easting** and **Northing** in the survey coordinate system,
+with the name of that system, and its **Elevation**. Each value has a button that copies it. The
+elevation is read from the topmost visible elevation model: the raster of the analysis tools comes
+first, and with the [timeline](/hub-guide/viewing/map-views.mdx) on, only the current layer counts.
+The dialog names the raster, and says that the elevation is as the raster states it, with no change
+of vertical datum. Hub reads it when you place or move the point, and stores it with the point when
+you click **Save**. When there is no elevation model that covers the point, or it has no data
+there, the dialog says **Not available** and the point is placed and saved as usual.
+
+#### Which coordinate system
+
+The survey coordinate system is the projected one of the reference raster (the raster of the analysis
+tools, else the topmost visible one), when the browser can convert it exactly. That needs:
+
+- a WGS 84 or GRS 1980 ellipsoid;
+- a datum other than Vietnam 2000, Israel 1993, IG05/12, Kuwait Utility, Kuwait national network,
+  Cyprus 1993 and ST87 Ouvea;
+- a ground scale that is correct at the point, which a Web Mercator raster does not have.
+
+Otherwise Hub uses the WGS 84 UTM zone of the point, and says which coordinate system of the raster
+it did not use and why. UTM has no zone south of 80° S or north of 84° N, so there the dialog has no
+Easting and Northing.
 
 ## Limits & requirements
 

@@ -1,6 +1,6 @@
 ---
 title: "Map views & saved views"
-description: "Show up to six georasters of a dataset on one map, split them, and save the view under a name that opens from a short link."
+description: "Show up to 12 georasters of a dataset on one map, split them or step through them by date, and save the view under a name that opens from a short link."
 hub_feature: ["route:SavedView", "menu:compare-to", "menu:compare-in-map", "dataset:saved-views"]
 datasets: [odx/hat-creek]
 requires: { access: read, data: "One or more georasters in the dataset" }
@@ -21,15 +21,15 @@ of a site over a season, an orthophoto over its elevation model. Users with writ
 view in the dataset. Everyone who can open the dataset opens it again from a short link.
 
 A saved view keeps the layers and their order, the opacity, the eye and the Plant Health
-settings of each layer, the split, the map position, the basemap and the elevation model.
+settings of each layer, the split, the timeline, the map position, the basemap and the elevation model.
 
 ## Steps
 
 <Steps>
 
 1. Open a georaster on the [map](/hub-guide/viewing/map.mdx). To start from several, select two to
-   six georasters, right-click and select **Compare in Map**: the map opens in a new tab with the
-   rasters side by side. With one georaster, **Compare to** opens the map and the file picker.
+   12 georasters, right-click and select **Compare in Map**: the map opens in a new tab with the
+   rasters side by side (two to six) or with the [timeline](#timeline) on (seven to 12). With one georaster, **Compare to** opens the map and the file picker.
 
    <Screenshot id="viewing/map-views--compare-menu" />
 
@@ -80,11 +80,58 @@ The tools of the map work on every view: **Stockpile Volume** and **Raster Analy
 selector (**Raster**, or **Model** in Stockpile Volume) when the view has two or more rasters it can work on. A click on one of
 them while the map is split turns the split off. See [Stockpile volume](/hub-guide/analyse/stockpile.mdx).
 
+### Timeline
+
+The timeline shows the layers of a view one at a time, in the order of their dates: the flights of
+a site over a season, one after the other. It needs two or more visible layers. Click **Timeline**
+in the toolbar at the top of the map, beside the compare button. The map has no **Timeline**
+button when the view has fewer than two visible layers, and the map of the **Map** tab of a dataset
+has none.
+
+A bar at the top of the map shows the date and the name of the layer on the map.
+
+| Control | What it does |
+|---|---|
+| Slider | One position for each layer. Drag it, or use the arrow keys, **Home** and **End**. |
+| **Previous** / **Next** | Go to the layer before or after. |
+| **Play** / **Pause** | Goes to the next layer 2 seconds after the current one has loaded its tiles, or after 5 seconds if it has not. It stops at the last layer. **Play** at the last layer starts again from the first. Moving the slider, **Previous** or **Next** pauses it. |
+
+While the timeline is on, the map draws only the layer of the current stop, with its own opacity
+and style. The base file, the measurements and the basemap stay. When you go to another layer,
+the previous one stays below it until the new one has loaded, for up to 5 seconds, so the map does not flash. A layer
+that cannot be drawn (missing, still building) keeps its place and says why in the bar. **Play**
+skips it. Turning the timeline off brings the layers back as they were: the timeline does not change the opacity or the eye of any layer.
+
+**Which layers and in which order.** Each visible layer is a stop. A layer you hide with its eye
+leaves the timeline, and joins it again when you show it. Showing or adding a layer does not
+move the timeline from the stop it is on. The stops go from the oldest date to the newest. Layers
+with the same date keep their order in the layer panel. Layers without a date come last, in the
+order of the panel, and the bar shows **No date**.
+
+**Where the date comes from.** Hub takes the date of a layer from the date you set, and
+otherwise from the path of the file: first the file name, then each folder above it, from the
+nearest. It reads `YYYY-MM-DD`, `YYYY_MM_DD`, `YYYY.MM.DD` and `YYYYMMDD`, when it is a real date
+from 1990 to 2099 and has no other digit next to it. Hub does not use the modification time of
+the file. While the timeline is on, each row of the layer panel has a date field. Pick a date to
+set it, or click **Remove the date you set** to go back to the date in the path.
+
+**Timeline and other tools.** The timeline and the split (**Compare georasters side by side**)
+are never on together: turning on one turns off the other. Opening **Stockpile Volume** or
+**Raster Analysis** turns the timeline off too. If you remove or hide layers and fewer than
+two visible ones are left, the timeline turns off. If you hide or remove the layer on the map,
+the map goes to the nearest earlier layer, or to the first.
+
+A saved view keeps whether the timeline is on, the layer on the map and the dates you set. A change of
+layer does not mark the view as changed. Turning the timeline on or off, or changing a date, does. In a link with **Viewer only**, the
+timeline bar works, but the dates are read-only. A [report](/hub-guide/measure/reports.mdx) whose
+cover view has the timeline on shows the layer of its current stop.
+
 ### Other ways to save a view
 
 - On the **Map** tab of the dataset page, click **Save as view** in the map toolbar. Hub saves
   the georasters on the map, their settings, the position and the basemap as a new view, after it
-  asks for a name. The button is dimmed when the map shows no georaster.
+  asks for a name. The button is dimmed when the map shows no georaster. If the map has more than
+  six rasters, the view is saved with the split off.
 - When you make a [report](/hub-guide/measure/reports.mdx), Hub can save a new view of the map
   or of a file with the report.
 
@@ -113,7 +160,11 @@ The details panel of a georaster lists the saved views that use it under **Used 
 
 ## Limits & requirements
 
-- A view has at most 6 rasters, all from the same dataset. A dataset holds at most 100 saved
+- A view has at most 12 layers, all from the same dataset. This holds for **Add layer**,
+  **Compare in Map** and **Save as view**. The split (**Compare georasters side by side**) of a
+  view takes at most 6 layers: with more, the button is off and its title says so. If you add a
+  seventh layer while the map is split, the split turns off and the layer is added. Use the
+  [timeline](#timeline) to go through more than six layers. A dataset holds at most 100 saved
   views. A view that is too large to save needs fewer layers or no Plant Health settings.
 - Only users with write access save, rename and delete. Others can change a view in the browser,
   but not save it.
@@ -125,6 +176,7 @@ The details panel of a georaster lists the saved views that use it under **Used 
 - If someone saved the view after you opened it, **Save view** asks whether to overwrite their changes
   or to save yours as a new view.
 - A link with **Viewer only** hides the Hub header, the view bar and the buttons that add or remove layers.
+  The timeline bar works, and the dates are read-only.
   The measurement tools stay: a user with write access can still save the measurements.
 - [Measurements](/hub-guide/measure/map.mdx) and stockpiles keep their own files and their own
   **Save**, not the saved view. A map of one file and no layer saves its measurements next to that

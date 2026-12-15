@@ -101,6 +101,47 @@ only. A change to the pile is an unsaved change of the map until you save it.
   **Edit/Move Measurements** tool of the measure toolbar. If Hub cannot measure the new outline, the label of the pile says **(not recalculated)**,
   the pile keeps the figures of the previous outline, and a message says so.
 
+## Compare a pile with another survey
+
+When the panel shows a pile that is a measurement of the map, a **Compare with** list sets the volume
+change between two surveys of the same pile. Hub measures the same outline on the elevation model
+of the other survey.
+
+<Steps>
+
+1. Choose the pile, as above. Open **Compare with**. It lists the other rasters of the map that the
+   analysis tools take, without the one the pile was measured on.
+
+2. Choose the elevation model of the other survey. For a file that is not on the map, choose
+   **Choose another file…** and pick it from the dataset. Hub refuses a raster that is not an
+   elevation model, names the file in the message, and measures nothing.
+
+3. The panel shows the **Reference** (the file), the **Volume on it**, the **Change** with its sign
+   (plus for a gain, minus for a loss), and the **Base (this model)** and **Base (reference)**
+   elevations. With a **Material**, it adds the **Weight change** and the **Value change**.
+
+</Steps>
+
+Hub uses the outline, the base plane method and the flat elevation of the pile for both surveys.
+For a base other than **Flat (elevation = 0)**, each survey is measured from its own base, and the
+panel says so. Two surveys without ground control often differ by a constant height: a base taken
+from the outline removes that offset from the change. **Flat** compares the absolute heights, so
+an offset goes into the change. The two base elevations show such an offset.
+
+A warning shows when a model covers less than 95 % of the outline, and names it. Its volume is
+then that of the part it covers, and the change is not a real change of the pile.
+
+**Save Measurements** saves the comparison in the measurements file, with the pile, so it shows
+again after a reload with no new measurement. The CSV of the measurements has five more columns,
+always metric: `referenceRaster`, `referenceVolume_m3`, `referenceBaseElevation_m`,
+`referenceArea2d_m2` and `volumeChange_m3`. When you change the outline, the base plane method or
+the flat elevation of the pile, Hub measures the reference again with the same values and updates
+the pile and the comparison together. When Hub cannot measure the pile, both keep their figures
+and the label says **(not recalculated)**. When it cannot measure the reference, it removes the
+comparison, keeps the pile and says why. **Remove comparison** takes the comparison off the pile.
+
+A pile of the **Find all** list that you did not add has no comparison.
+
 ## See the pile on an orthophoto
 
 Add the orthophoto as a layer to see the pile as in a photo.
@@ -109,7 +150,7 @@ Add the orthophoto as a layer to see the pile as in a photo.
 
 1. Open the DSM on the map. Click **Add layer** in the opacity control at the bottom.
 
-2. Select the orthophoto in any folder. It goes on top of the DSM, and the map stays as one map. A view has up to 6 layers. **Remove layer** takes one off.
+2. Select the orthophoto in any folder. It goes on top of the DSM, and the map stays as one map. A view has up to 12 layers. **Remove layer** takes one off.
 
    <Screenshot id="analyse/stockpile--ortho-under-dsm" />
 
@@ -181,6 +222,7 @@ with.
 - **Click map** and **Draw** work on one pile each time. **Find all** lists up to 50 piles, measures
   four at a time, and you add the ones you want to the measurements.
 - **Outline** and the choice of a pile on the map work on the piles of the measurements of the map.
+- **Compare with** works on one pile of the measurements, against one other elevation model at a time.
 
 {/* TODO data: the DSM of odm/caliterra used by the shots is local only; publish it on hub.dronedb.app before the re-capture from production. */}
 
