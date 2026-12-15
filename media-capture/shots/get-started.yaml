@@ -156,7 +156,7 @@
     - press: Enter
     - wait: "[role='option']:has-text('odm_orthophoto.tif')"
     - click: "[role='option']:has-text('odm_orthophoto.tif')"
-    - click: "[aria-label='Share']"   # the share button of the header
+    - click: "#header [aria-label='Share/Embed']"   # Share in the header (the toolbar has one with the same name)
     - wait: "[aria-label='Share link']"
     - wait: 500
   highlight: "[aria-label='Share link']"
@@ -195,7 +195,7 @@
 
 - id: get-started/first-dataset--create-dialog
   type: screenshot
-  alt: The Create new dataset window with a name, the slug made from it, the visibility and a tagline
+  alt: The Create dataset window with a name, the slug made from it, the visibility and a tagline
   page: get-started/first-dataset
   url: /r/docsdemo
   base: hub
@@ -315,7 +315,7 @@
     - press: Enter
     - wait: "[role='option']:has-text('odm_orthophoto.tif')"
     - click: "[role='option']:has-text('odm_orthophoto.tif')"
-    - click: "[aria-label='Share']"
+    - click: "#header [aria-label='Share/Embed']"
     - wait: "#share-mode"
     - click: "#share-mode"
     - click: ".p-select-overlay [role='option']:has-text('Embed')"   # PrimeVue overlay of the Share list
@@ -337,7 +337,7 @@
     - press: Enter
     - wait: "[role='option']:has-text('odm_orthophoto.tif')"
     - click: "[role='option']:has-text('odm_orthophoto.tif')"
-    - click: "[aria-label='Share']"
+    - click: "#header [aria-label='Share/Embed']"
     - wait: "role=button[name=/^Make the dataset Unlisted/]"
   highlight: "role=button[name=/^Make the dataset Unlisted/]"
   crop: "[role='dialog']"
@@ -356,12 +356,29 @@
     - press: Enter
     - wait: "[role='option']:has-text('odm_orthophoto.tif')"
     - click: "[role='option']:has-text('odm_orthophoto.tif')"
-    - click: "[aria-label='Share']"
+    - click: "#header [aria-label='Share/Embed']"
     - click: "role=button[name=/^Make the dataset Unlisted/]"   # asks for a confirmation
     - click: "role=button[name='Make Unlisted']"                 # sets the dataset to Unlisted
     - wait: "[aria-label='Share link']"
   highlight: "[role='dialog'] [aria-label='Copy to clipboard']"
   crop: "[role='dialog']"
+  blocked: null
+
+- id: get-started/share-first-map--visibility-menu
+  type: screenshot
+  alt: The visibility of a private dataset after its name in the header, open on Private, Unlisted and Public
+  page: get-started/share-first-map
+  url: /r/acme-surveys/first-map
+  base: hub
+  auth: demo
+  waitFor: { selector: "[aria-label^='Visibility:']", networkIdle: true, extraMs: 500 }
+  actions:
+    - click: "[aria-label^='Visibility:']"   # named "Visibility: Private. Change the visibility"
+    - wait: "role=menu"
+    - wait: 400
+  # never pick an item: a choice asks to change the visibility of the dataset
+  highlight: "[aria-label^='Visibility:']"
+  crop: null
   blocked: null
 
 - id: get-started/share-first-map--settings
