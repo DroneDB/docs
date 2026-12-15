@@ -63,7 +63,7 @@ const VIEW_READY = {
   model: "#model [aria-label='Lighting']",
   unified: "#unified-viewer [aria-label='Home']",
   panorama: '#panorama .psv-canvas',
-  markdown: '.markdown .content'   // the rendered Markdown (no accessible name)
+  markdown: '.markdown .md-content'   // the rendered Markdown (no accessible name)
 };
 
 const SPLAT_QUALITY_KEY = 'ddb.splat.quality';
@@ -338,8 +338,15 @@ async function captureOnce(browser, shot, tmp) {
     if (isClip) await page.waitForTimeout(800);
 
     let newTab = false;
-    for (const action of shot.actions) {
-      const opened = await runAction(page, action, isClip);
+    for (const [i, action] of shot.actions.entries()) {
+      let opened;
+      try {
+        opened = await runAction(page, action, isClip);
+      } catch (e) {
+        // The step that failed, so a broken selector is found without running the shot again by hand
+        e.message = `action ${i + 1} ${JSON.stringify(action)}: ${e.message}`;
+        throw e;
+      }
       if (opened) {
         newTab = true;
         // The shot goes on in the page the click opened (a new tab)
@@ -652,8 +659,13 @@ async function setFiles(page, selector, files) {
 /** The screenshot clip of `crop`, in CSS pixels, padded to keep the highlight box inside. */
 async function cropRect(page, shot) {
   if (!shot.crop) return undefined;
-  if (typeof shot.crop === 'object') return shot.crop;
-  const box = await visibleBox(page, shot.crop);
+  if (typeof shot.crop === 'object' && !Array.isArray(shot.crop)) return shot.crop;
+  // A list of selectors crops to the box around all of them (an element and its caption, siblings)
+  const boxes = [];
+  for (const selector of [shot.crop].flat()) boxes.push(await visibleBox(page, selector));
+  const left = Math.min(...boxes.map(b => b.x)), top = Math.min(...boxes.map(b => b.y));
+  const box = {x: left, y: top, width: Math.max(...boxes.map(b => b.x + b.width)) - left,
+    height: Math.max(...boxes.map(b => b.y + b.height)) - top};
   const pad = 12;
   const vp = page.viewportSize();
   const x = Math.max(0, Math.floor(box.x - pad));

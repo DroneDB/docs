@@ -164,10 +164,10 @@ export function checkShot(raw) {
 
   if (raw.highlight != null && !isStr(raw.highlight)) err('highlight: null or a selector');
   const crop = raw.crop ?? null;
-  if (crop !== null && !isStr(crop) &&
+  if (crop !== null && !isStr(crop) && !(Array.isArray(crop) && crop.length > 0 && crop.every(isStr)) &&
       !(isObj(crop) && ['x', 'y', 'width', 'height'].every(k => Number.isFinite(crop[k])) && crop.width > 0 &&
         crop.height > 0 && !unknownKeys(crop, ['x', 'y', 'width', 'height']).length)) {
-    err('crop: null, a selector or { x, y, width, height }');
+    err('crop: null, a selector, a list of selectors or { x, y, width, height }');
   }
 
   const isClip = raw.type === 'clip';

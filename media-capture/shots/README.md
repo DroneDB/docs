@@ -56,9 +56,9 @@ Every screenshot and clip of the documentation is defined here, one YAML file pe
     - scroll: { selector: ".file-list", y: 600 }   # mouse wheel over it: a list scrolls, a map zooms (y < 0 in)
     - mouse: { dblclick: [720, 450] }              # also { move: [x, y] }; click/dblclick take button: right
     - setFiles: { selector: "input[type=file]", files: [brighton-beach/images/DJI_0018.JPG] }
-    - setFiles: { selector: "[aria-label='Files']", files: [brighton-beach] }   # one folder: a folder drop
+    - setFiles: { selector: "#explorer", files: [brighton-beach] }   # one folder: a folder drop on the file area
   highlight: "[aria-label='Plant Health']"   # red rounded box around the control that matters
-  crop: null                         # null | a selector | { x, y, width, height } in CSS pixels
+  crop: null                         # null | a selector | a list of selectors (the box around them all) | { x, y, width, height } in CSS pixels
   maxSeconds: 20                     # clips only: the recording stops after this
   blocked: null                      # null | data (the showcase data is missing) | release
   youtubeId: null                    # clips only: filled in by hand after the YouTube upload
