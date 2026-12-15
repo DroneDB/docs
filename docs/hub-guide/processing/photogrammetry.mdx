@@ -85,17 +85,22 @@ back into a dataset.
 | Profile | What it makes |
 |---|---|
 | **3D Model (mesh)** | A high-quality 3D mesh and a dense point cloud. Best for structures and buildings |
+| **Buildings** | A dense point cloud and a more detailed mesh, for flights over buildings |
 | **Custom (JSON array)** | What you type: the options as a JSON array |
 | **Default - Orthophoto + DSM** | An orthophoto and a Digital Surface Model (the default) |
 | **DSM + DTM (terrain)** | A DSM and a Digital Terrain Model, for topography and volumes |
 | **Fast Orthophoto** | An orthophoto only. Faster, lower quality, no 3D products |
+| **Field** | A quick orthophoto of flat land, such as crops. Matches each image only with its nearest ones. No 3D products |
+| **Forest** | More features per image, to match trees and dense vegetation. The orthophoto is made from the 3D mesh |
 | **High Resolution (1 cm/px)** | An orthophoto and a DSM at 1 cm per pixel. Much slower |
 | **Multispectral** | Radiometric calibration of a multispectral camera, and a DSM |
 | **Volume Analysis** | A DSM with a dense point cloud, for [stockpile volumes](/hub-guide/analyse/stockpile.mdx) |
 
 ## Options
 
-The options editor lists every option of the node, in groups.
+The options editor lists the options of the node, in groups. An option that Hub has no group for is under
+**Other Options**. Only `pc-ept` is not in the list: Hub does not import the folder it writes
+(`entwine_pointcloud/`), unless the administrator of the server changed the excluded folders.
 
 | Control | What it does |
 |---|---|
@@ -103,6 +108,7 @@ The options editor lists every option of the node, in groups.
 | **Flat View** / **Grouped View** | Shows the options in one list or in groups |
 | **Expand All** / **Collapse All** | Opens or closes every group |
 | **… changed** | The number of options you changed |
+| **Load file** (on `boundary` and `cameras`) | Fills the option with a `.json` or `.geojson` file of your computer. You can also paste the JSON. A file that is not valid JSON changes nothing |
 | **Customized options** | One button per changed option. Click it to go to that option |
 | **Reset … to default** (the arrow on a changed option) | Puts the option back to the value of the profile and removes it from **Customized options** |
 
