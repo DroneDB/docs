@@ -36,9 +36,10 @@ for the temperatures or elevations themselves, download the original file or use
 
    <Screenshot id="processing/export-raster--formula" />
 
-4. In **Export**, click **Export** for the whole raster, or **Visible extent** for the part that the map
-   shows now. The panel shows the task: **Queued** while it waits, then **Exporting** with the percent
-   and a **Cancel** button.
+4. Click **Export** at the bottom of the panel. A menu opens with two exports: the first is for the whole
+   file (its name says what the file holds, see below), and **Export visible extent** is for the part that
+   the map shows now. Click one. The panel shows the task: **Queued** while it waits, then **Exporting**
+   with the percent and a **Cancel** button.
 
 5. When the file is ready, the toast **Export ready:** names it and your browser downloads it:
    `<name>_export.tif`, or `<name>_extent_export.tif` for the visible extent.
@@ -47,11 +48,11 @@ for the temperatures or elevations themselves, download the original file or use
 
 ## What the file holds
 
-The name of the **Export** button follows your settings, and the panel says the same under it. With a
-formula, or with a colormap on a single band (a DEM, or one band that you chose), it is **Export styled
-image (RGBA GeoTIFF, in the CRS of the file)**, and the text under it ends "the picture of the style, not
-the values". Otherwise it is **Export scaled bands (8-bit GeoTIFF, in the CRS of the file)**, and the text ends
-"the bands scaled to 8 bits, not the values". Either way the file is 8-bit, so it never holds the values.
+The name of the first item of the **Export** menu follows your settings, and the note under the menu says
+the same. With a formula, or with a colormap on a single band (a DEM, or one band that you chose), it is
+**Export styled image (RGBA GeoTIFF, in the CRS of the file)**, and the note says "The picture of the style,
+not the values." Otherwise it is **Export scaled bands (8-bit GeoTIFF, in the CRS of the file)**, and the
+note says "The bands scaled to 8 bits, not the values." Either way the file is 8-bit, so it never holds the values.
 
 | Your settings | The exported GeoTIFF |
 |---|---|
@@ -64,7 +65,7 @@ its transparency or its mask hides, such as the area around the footprint of an 
 and an export of one or three bands have a transparency band for them; an export of two bands, or of more
 than three, and an export of a raster that already has a mask, have them in a mask.
 
-The file has the coordinate system, the pixel size and the position of the raster, not Web Mercator. **Visible extent**
+The file has the coordinate system, the pixel size and the position of the raster, not Web Mercator. **Export visible extent**
 is the part of the raster under the map, at the full resolution of the raster, so it is not bigger than
 the raster: use it to take a large raster in parts.
 
@@ -75,13 +76,14 @@ you can download the result again until it expires, and read how long it waited 
 
 - Read access is enough: you can export from any public dataset.
 - A raster of one band has the export in **Raster Analysis**, and a raster of two bands or more has it in **Plant Health**.
-- The server limits the size of an export. When the estimated file is too large, **Export** is
-  greyed out but you can still reach it with the keyboard, and the panel says why in the text under
-  it: **Too large to export: about 9.3 GB > 1 GB limit. Use Visible extent to export it in parts.**
-  The estimate is the pixels that have a value × 4 bytes. **Visible extent** gives its own estimate
+- The server limits the size of an export. When the estimated file is too large, the export of the whole
+  file is greyed out in the menu but you can still reach it with the keyboard, and the item says why:
+  **Too large to export: about 9.3 GB > 1 GB limit. Use Visible extent to export it in parts.**
+  The estimate is the pixels that have a value × 4 bytes. **Export visible extent** gives its own estimate
   (**Too large to export the visible extent: … Zoom in to export less.**), and says **Checking size…** while it
   reads the size of a new view.
-- One export runs at a time in a panel: both buttons wait until it ends or you click **Cancel**.
+- One export runs at a time in a panel: both items of the menu say **An export is running** until it ends
+  or you click **Cancel**.
 
 ## Related
 

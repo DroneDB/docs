@@ -3,7 +3,7 @@ title: Align a raster to a reference
 description: Move an orthophoto or a DEM onto a reference raster of the same area, to correct GPS drift between two surveys.
 hub_feature: [menu:align-to-reference, task:align-raster]
 datasets: [odm/sheffield-park-1, odm/sheffield-park-2]
-requires: { access: write, data: Two GeoTIFFs of the same area in one folder }
+requires: { access: write, data: Two GeoTIFFs of the same area in one dataset }
 ---
 
 <Screenshot id="processing/align-raster--dialog" />
@@ -11,7 +11,7 @@ requires: { access: write, data: Two GeoTIFFs of the same area in one folder }
 <Requires />
 
 <TryLive org="odm" ds="sheffield-park-1" path="odm_orthophoto/odm_orthophoto.tif" view="map"
-         hint="Two flights of the same park: copy this orthophoto and the one of sheffield-park-2 into a folder of your own dataset to try the tool." />
+         hint="Two flights of the same park: copy this orthophoto and the one of sheffield-park-2 into your own dataset to try the tool." />
 
 ## When to use it
 
@@ -26,16 +26,18 @@ to Web Mercator and not resampled.
 
 <Steps>
 
-1. Put the source and the reference GeoTIFF in the same folder of the dataset.
+1. Put the source and the reference GeoTIFF in the same dataset. They can be in different folders.
 
 2. Right-click the source and click **Tools** → **Align to Reference...**. The **Align GeoTIFF to
    Reference** window opens.
 
-3. Select the **Reference GeoTIFF**. The list shows the other GeoTIFFs of the folder.
+3. Select the **Reference GeoTIFF**. The list shows every other GeoTIFF of the dataset, with its path. If the
+   list cannot be read, the window says why: click **Try again**.
 
 4. Select the **Alignment mode** (see **Options**).
 
-5. Check the **Output file name**. The default is the source name with `_aligned.tif` at the end.
+5. Check the **Output file name**. The default is the source name with `_aligned.tif` at the end, in the folder
+   of the source. If that name is taken, Hub proposes the next free one, for example `_aligned (2).tif`.
 
 6. Click **Validate**. Hub checks that the two rasters can be aligned. It shows **Compatible** with the
    overlap in percent and the ground resolution, or the reason why not. When the coordinate systems
@@ -62,14 +64,14 @@ The new file appears in the folder. Compare it with the reference in the
 
 | Option | What it does | Default |
 |---|---|---|
-| **Alignment mode: Similarity** | Corrects the position, the rotation and the scale | Yes |
-| **Alignment mode: Translation only** | Corrects the position only. Faster, for small offsets | |
+| **Alignment mode: Similarity (tx, ty, rotation, scale)** | Corrects the position, the rotation and the scale | Yes |
+| **Alignment mode: Translation only (fast, no rotation)** | Corrects the position only. Faster, for small offsets | |
 | **Output file name** | The new file. It must end in `.tif` and be a relative path | `<source>_aligned.tif` |
 
 ## Limits & requirements
 
 - You need write access to the dataset.
-- Both files must be georasters in GeoTIFF format (`.tif` or `.tiff`) in the same folder.
+- Both files must be georasters in GeoTIFF format (`.tif` or `.tiff`) in the same dataset.
 - The rasters must overlap (**Validate** refuses an overlap under 5 %) and have compatible coordinate systems. **Validate** tells you what is wrong.
 - **Align** is active only after a validation without errors.
 - The new file counts toward your storage.

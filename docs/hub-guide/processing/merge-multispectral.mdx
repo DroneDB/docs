@@ -47,7 +47,8 @@ Plant Health, the panel tells you to do this.
 6. Check the **Output path**. Hub proposes a name from the common start of the file names, with
    `_merged.tif` at the end, in the folder of the bands.
 
-7. Optional: select **Delete source files after merge** to remove the band files when the merge ends.
+7. Optional: select **Delete source files after merge** to remove the band files when the merge ends. The
+   option shows only when you can delete files of the dataset.
 
 8. Click **Merge**. The button is active only when the check found no error. The window shows the state of the task, as the Align window does: **Queued…**, the phase and the percent, **Done**, **Failed** with the reason, or **Cancelled**. It stays locked until the task ends. Click **Cancel** to stop it.
 
@@ -66,7 +67,7 @@ and wavelengths of the XMP data), so Plant Health can open it.
 |---|---|---|
 | **Band Order** | The order of the bands in the new file | The order of the files in the file browser |
 | **Output path** | The path of the new file in the dataset. Must be relative and not contain `..` | `<common name>_merged.tif` |
-| **Delete source files after merge** | Deletes the band files after the merge | Off |
+| **Delete source files after merge** | Deletes the band files after the merge. Only for a user who can delete files | Off |
 
 ## Limits & requirements
 

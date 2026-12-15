@@ -345,7 +345,7 @@
 
 - id: processing/export-raster--panel
   type: screenshot
-  alt: The Plant Health panel with its Export button
+  alt: The Plant Health panel with its Export menu open, the export of the whole file and Export visible extent
   page: hub-guide/processing/export-raster
   open:
     org: odx
@@ -360,8 +360,9 @@
     extraMs: 1500
   actions:
     - click: "[aria-label='Plant Health']"
-    - wait: "text=Export"
-  highlight: "[title='Export the current view as a GeoTIFF file']"
+    - click: "[data-testid='raster-export-menu-btn']"           # the Export button opens a menu of the two exports
+    - wait: "role=menuitem[name='Export visible extent']"
+  highlight: "[data-testid='raster-export-menu']"
   crop: null
   blocked: null
 

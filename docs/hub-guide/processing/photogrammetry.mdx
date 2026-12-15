@@ -36,8 +36,8 @@ back into a dataset.
    your own, a badge shows where a node comes from: **Default** (the server) or **Organization** (added by an
    administrator of the organization, see
    [Processing nodes of an organization](/hub-guide/processing/processing-nodes.mdx)), and each node shows its
-   state, for example **Verified** or **Not verified**. A node of an organization shows its host next to the
-   title. A node whose state is **Token rejected** or **Needs your token** cannot be selected: it shows under the
+   state, for example **Verified** or **Not verified**. A node of an organization shows its host next to its
+   name. A node whose state is **Token rejected** or **Needs your token** cannot be selected: it shows under the
    list with the reason, for example **Add your token for … to use this node.** For a node of the server that
    runs with the token of each user, the button under it opens your token: **Add your token** when you have
    stored none, **Replace your token** when the node rejected it, **Your token** in any other state. A node of an
@@ -122,6 +122,7 @@ options of its own.
 ## Limits & requirements
 
 - You need write access to the dataset.
+- A run needs at least 2 images. With fewer, **Start** is refused.
 - The server, or your organization, needs a processing node. Without one, the **Run Photogrammetry** button is not shown. When
   your account or organization cannot use processing, the button is grey and its tooltip says why.
 - On DroneDB Hub, every [plan](/hub-guide/account/plans.mdx) includes processing. The plan sets the priority.
