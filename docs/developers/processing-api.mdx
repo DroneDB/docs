@@ -21,12 +21,15 @@ To configure the platform on your own server (limits, processing nodes, which to
   it after a time (`ProcessingPlatform:ArtifactTtlHours`).
 - **Deduplication**: a task with the same tool, version and parameters, sent again within the
   look-back window (`DedupLookbackHours`), returns the existing task (`200` with
-  `deduplicated: true`) instead of a new one (`202`). Send `force: true` to run it again.
+  `deduplicated: true`) instead of a new one (`202`). A tool that makes an artifact reuses a
+  finished task too; a tool that changes the dataset reuses only a task that has not finished. A
+  tool that needs only read access reuses only a task of the same user (for a visitor, a task of
+  no user). Send `force: true` to run it again.
 
 ## Task states
 
 ```text
-Created → Indexing → Enqueued → Scheduled → Processing → Succeeded
+Created → Indexing → Waiting → Enqueued → Scheduled → Processing → Succeeded
                                                        → Failed
                                                        → Deleted
 ```
@@ -59,7 +62,7 @@ signed-in user their own task, a visitor a task of no user of a read tool (an an
 | `GET …/tasks/{id}/log?since={cursor}` | The log lines after a cursor |
 | `GET …/tasks/{id}/result` | Download the artifact (range requests work) |
 | `DELETE …/tasks/{id}` | Cancel a task. Only its owner or an administrator can, and a signed-in user can cancel their own task of a tool that needs only read access (for example `raster-contours` and `raster-export`) without write access to the dataset. `400` for a task that has already ended. `409` (`noRetry: true`, `This task can no longer be cancelled: it has already published its result`) for a task that has published its result, a build that has published its output and a rescan that has finished its scan included: it is not stopped and ends by itself. |
-| `POST …/tasks/{id}/retry` | Run a failed task again from the beginning. `409` for a succeeded, cancelled or committed task, and for one that already runs. The request is checked as a new submit (`400`, `409`, `507`) |
+| `POST …/tasks/{id}/retry` | Run a failed task again from the beginning. Needs write access to the dataset. `409` for a succeeded or cancelled task, for one that already runs, for a build whose retry the pending-build sweep has scheduled, and for a task that has published its result (`This task cannot be retried: it had already published its result, which is kept`); a `rescan-index` or `rescan-entries` task that failed after its scan can be retried, as it scans again. `403` (`Only the user who started this task can retry it: it runs on their own token.`) for a photogrammetry task on a node with a token of each user, when another user retries it. The request is checked as a new submit (`400`, `409`, `429`, `507`) |
 | `POST …/tasks/{id}/delete` | Remove one terminal task and its artifact from the history. `400` for a task that is still active. |
 | `POST …/tasks/clear?toolId=` | Remove every terminal task (of one tool, with `toolId`) and its artifacts |
 
@@ -68,7 +71,8 @@ Administrators list the tasks of every user and dataset with
 default `createdAt`) and `sortOrder` (`asc` or `desc`; default `desc`): the server sorts the whole list, with
 the newest task first and then the id as the tie-break, before it pages, so the total and the pages do
 not change. Another value answers `400` with `errors.sortField` or `errors.sortOrder`. The per-dataset endpoints above work for
-them on any dataset.
+them on any dataset. `POST /sys/tasks/{id}/delete` removes a task of any dataset that has ended, and its artifact,
+from the history; a task that does not exist or is still active answers `404`.
 
 ### Start a task
 
@@ -94,7 +98,8 @@ Content-Type: application/json
 | `403` | The tool is disabled or hidden for you (see [Feature gating](#feature-gating)), or you do not have the access it needs |
 | `409` | The output cannot be written: a file or folder of that name exists and the tool did not get `overwrite: true` (see [Existing outputs](#existing-outputs)), or a task of the dataset that has not finished writes the same output path |
 | `413`, `429` | A limit: the output would be too large (`413`), or you, your organization or the server have too many unfinished tasks, the waiting ones included, or you have too many of this tool (`429`). See [Processing platform settings](/self-hosting/configuration.mdx#processingplatform) |
-| `503` | Another start of a task in this dataset is being checked: try again after the seconds of `Retry-After` (2) |
+| `507` | The tool adds files to the dataset and the owner of the organization has no storage left, or the estimate of the output does not fit in what is left |
+| `503` | Another start of a task in this dataset is being checked (`Another task is being started in this dataset. Try again in a moment.`), or other tasks of the same user are being started (`The tasks of this user are being started. Try again in a moment.`): try again after the seconds of `Retry-After` (2) |
 
 ```json
 {
@@ -147,6 +152,11 @@ When the task succeeds, `artifact` holds `sizeBytes`, `sha256`, `resultUrl` and 
 `GET …/result` returns the file with `Content-Disposition: attachment` and the SHA-256 as its
 `ETag`. It works only when the state is `Succeeded` and the tool makes an artifact.
 
+The name of an artifact that the caller gives (`fileName`, `archiveName`) is made a safe file name,
+the same on every server: the folder part is removed, `: * ? " < > |` and control characters become
+`_`, a device name such as `CON` is escaped and the name is cut to 255 characters. A name with
+nothing usable left gets the default name of the tool.
+
 When the task fails, `state` is `Failed` and `error` says why, for example
 `"The file is damaged or not a valid GeoTIFF"`. The last line of the log is the same reason,
 after `Failed: `. Server paths are hidden: the dataset folder reads `[dataset]` and other paths
@@ -161,6 +171,17 @@ row can offer:
 | `targetLabel` | The files of the task in words, as the tool says them, or `null` |
 | `waitingForNode` | `true` while a processing node holds the task in its queue. The `state` filter `Enqueued` includes such a task |
 | `cancelledBy` | The name of the user who cancelled a `Deleted` task, or `null` |
+
+A succeeded `build` whose entry waits for files that it names (for example the `.prj` of a
+shapefile) has `waitingForFiles: true` and `missingFiles`, the dataset paths of those files. The
+build runs again by itself when one of them is added.
+
+The log of a cancelled task ends with its cancel line, for example `[11:21:56] Cancelled by admin`.
+The lines that the run wrote after the cancel are left out, and the cancel line says how many
+(`(the 22 lines the run wrote after the cancel are not shown)`). A task whose run was lost to a
+server stop or crash runs again from the start: its log keeps the lines of the lost run, then
+`The server stopped while this task ran; it runs again from the start`, and `startedAt` stays its
+first start.
 
 To read the log as it grows, pass the `cursor` of each answer as `since` of the next request:
 
@@ -235,6 +256,7 @@ spectral index, a colormap, a rescale. Memory stays bounded at any size.
   "bandFilter": null,
   "colormap": "rdylgn",
   "rescale": "-1,1",
+  "rescaleUnit": null,
   "fileName": null,
   "nodata": null,
   "bbox": null
@@ -245,7 +267,7 @@ spectral index, a colormap, a rescale. Memory stays bounded at any size.
 refused with `400` before the task is queued, for example `NDVI is not available for this raster:
 Requires bands: RN` on an RGB orthophoto. Use `VARI` on RGB, and `NDVI` on a raster with a
 near-infrared band. An unknown formula answers `Unknown formula: <name>`. `rescale` is `min,max`: two finite numbers within the
-range of a 32-bit float with `min` below `max`; another value is `400` before the task is queued. The tile, thumbnail and analysis endpoints that take a `rescale` check it the same way. With a thermal `formula` they take `rescaleUnit` too (`K`, `C` or `F`, since DroneDB 2.4, which Registry 3.0 requires): a `rescale` written in that unit is converted to the unit of the formula, as Hub does when a user changes the unit after setting a range.
+range of a 32-bit float with `min` below `max`; another value is `400` before the task is queued. The tile, thumbnail and analysis endpoints that take a `rescale` check it the same way. With a thermal `formula`, the task and these endpoints take `rescaleUnit` too (`K`, `C` or `F`, since DroneDB 2.4, which Registry 3.0 requires): a `rescale` written in that unit is converted to the unit of the formula, as Hub does when a user changes the unit after setting a range.
 
 An export larger than the limit of the server (`MaxExportSizeBytes`, `exportLimitBytes` of `GET …/raster-value-info`)
 is refused with `400` before the task is queued: `Export output exceeds maximum allowed size (… > …)`. The
@@ -499,12 +521,17 @@ cloud, model…) into the dataset, or into a new dataset.
 | `images` | string[] | The image paths, instead of a folder |
 | `nodeId` | string | The processing node: a default node, a node of the organization of the dataset (`o_` and 16 characters) or a node with a token of each user for which you stored a token. Default: the first default node that needs no token of each user. A node that you cannot use answers `404` `NodeODX node '…' is not configured.` |
 | `name` | string | The task name on the node |
+| `profile` | string | The name of the processing profile that the options come from. It is shown in the label of the task (`targetLabel`) |
 | `options` | `{name, value}[]` | NodeODX options, passed as they are, for example `[{"name": "dsm", "value": true}]` |
 | `destPath` | string | The folder for the results. Required unless `createNewDataset` is `true`. |
 | `createNewDataset` | boolean | Put the results in a new dataset |
 | `newDatasetName` | string | The slug of the new dataset (generated when missing) |
 | `newDatasetOrgSlug` | string | Its organization (default: the same one) |
 | `newDatasetVisibility` | string | `PRIVATE` (default), `UNLISTED` or `PUBLIC` |
+
+A request that has `url` or `token` in its parameters is refused with `400`
+(`'url' is not a parameter of this tool: the node is named by its id.`): the address and the token of
+a node are on the server only.
 
 The results come as one archive from the node and are extracted into the dataset; there is no
 separate artifact. The nodes and their options:
@@ -540,12 +567,17 @@ routes answer `403` when the feature is off for the caller or the organization
 | `POST /users/processingNodeCredentials/{nodeId}/test` | Self | Checks the stored token |
 
 `url` has no user name, password, query or fragment, and is `https` unless the server allows `http`. A
-`provider` that names a preset with a locked URL sets the URL, and the `url` of the request is ignored. A save
+`provider` that names a preset with a locked URL sets the URL: an add ignores the `url` of the request, and an
+update that sends another URL for such a node answers `400` at `errors.url` (**The address of a … node is fixed:
+make it a custom node to give it another address.**). A save
 makes one request to `/info` of the node. A URL that is not a NodeODX, and a redirect to another host, answer
 `400` and store nothing; a token that the node rejects, and a node that cannot be reached, are stored with
 their state. An id that is unknown, of another organization or removed answers `404`, the same for all.
 A probe that comes before `NodeProbeMinIntervalSeconds` have passed answers `429` with `Retry-After`. A
-save answers `409` when the organization is at its limit, and when the title is already used in it.
+save answers `409` when the organization is at its limit, and when the title is already used in it. A stored token
+that the server can no longer decrypt (the key ring was lost, or the row comes from another deployment) makes the
+test, the options and the status answer `400` with **The stored token can no longer be read. Enter it again.**, and a
+photogrammetry task on that node fails with the same sentence. A new token replaces it.
 
 A photogrammetry submit on these nodes can be refused for four more reasons. A task with more images than the
 node takes answers `400` with **This node takes at most … images in one task and this task has …. Choose fewer
@@ -709,8 +741,8 @@ child of the task. This is what Hub's **Export** sends for **This dataset, as a 
 
 - An `output` that is the source is `400`, also with `overwrite`.
 - The file is limited by the storage quota of the owner of the organization, not by
-  `MaxExportSizeBytes`: a clip that does not fit fails with `507`. A file that the clip replaces
-  counts as free space.
+  `MaxExportSizeBytes`. The start answers `507` when the owner has no storage left, and a clip that
+  grows past what is left fails the task. A file that the clip replaces counts as free space.
 - A task that fails or is cancelled deletes the clipped file written so far and the folders that it
   created. A file that it replaces stays unchanged until the clip is complete.
 
@@ -726,6 +758,9 @@ Some quick operations are plain endpoints of a dataset, not tasks:
 | `POST …/mask-borders` | Starts a background job that writes `<name>_masked.tif` next to a GeoRaster. Body `{ "path", "near": 15, "white": false, "overwrite": false }`; an existing masked copy is `409` without `overwrite`. Needs write access. Hub uses the `mask-borders` tool instead; this endpoint keeps working for other clients. |
 | `POST …/mask-borders/check` | Whether the masked file exists already, and its path |
 | `POST …/contours` | Contour lines of a raster, as GeoJSON, in one request. Hub runs every contour request as the [`raster-contours`](#raster-contours) task instead; this endpoint keeps working for other clients |
+| `GET …/export` | Exports a raster as a GeoTIFF in the request, with the query `path`, `preset`, `bands`, `formula`, `bandFilter`, `colormap`, `rescale`, `nodata` and `rescaleUnit` of [`raster-export`](#raster-export) (no `bbox`), and the same size limit. Hub uses the task |
+| `POST …/merge-multispectral` | Merges single-band GeoTIFFs in the request: body `{ "paths", "outputPath", "overwrite" }`, with the rules of the [`merge-multispectral`](#merge-multispectral) tool (`409` for an existing output without `overwrite`). Needs write access. Hub uses the task |
+| `GET …/raster-info`, `GET …/raster-metadata` | The bands, sensor profile and presets of a raster; the statistics and histogram of a band or a `formula` (`bandFilter` optional) |
 | `GET …/raster-value-info`, `GET …/raster-point-value`, `GET …/raster-area-stats`, `POST …/raster-profile` | The range of a raster, and its values at a point, in an area and along a line: see [Raster values](#raster-values) |
 | `POST …/stockpile/detect`, `…/stockpile/detect-all`, `…/stockpile/calculate` | Stockpile footprint and volume on an elevation model: see [Stockpiles](#stockpiles) |
 
