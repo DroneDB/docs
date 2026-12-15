@@ -5,7 +5,12 @@ description: "Build DroneDB, its helper programs and its tests from source on Wi
 
 To build Registry and Hub, see the README of the [Registry repository](https://github.com/DroneDB/Registry).
 
-DroneDB uses **vcpkg** for dependency management and **CMake** for building.
+DroneDB uses **vcpkg** for dependency management and **CMake** for building. vcpkg is the git
+submodule `vcpkg` of the repository: the build scripts set `VCPKG_ROOT` to it, and its CMake
+toolchain bootstraps it at the first configure. After an update that moves the submodule, run
+`vcpkg/bootstrap-vcpkg.sh` (`vcpkg\bootstrap-vcpkg.bat` on Windows) again, so that the vcpkg
+program matches its ports. A checkout made without `--recurse-submodules` needs
+`git submodule update --init --recursive` first.
 
 ## Prerequisites
 
@@ -17,14 +22,13 @@ DroneDB uses **vcpkg** for dependency management and **CMake** for building.
 | Git | any recent version |
 | Rust toolchain (`cargo`) | 1.87 or later (required to build `build-lod`, which Gaussian Splat builds need) |
 | Visual Studio (Windows only) | 2022 or later with "Desktop development with C++" workload |
+| System packages (Debian/Ubuntu only) | `scripts/install-dependencies.sh` installs the packages that vcpkg needs to build the dependencies (autoconf, libtool, nasm and others) |
 
 ## Windows
 
 ### Quick Start
 
 ```powershell
-git clone https://github.com/microsoft/vcpkg.git
-cd vcpkg; .\bootstrap-vcpkg.bat; cd ..
 git clone --recurse-submodules https://github.com/DroneDB/DroneDB.git
 cd DroneDB
 .\full-build-win.ps1
@@ -37,6 +41,7 @@ cd DroneDB
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `-BuildType` | String | `Debug` | `Debug`, `Release`, `RelWithDebInfo`, or `MinSizeRel` |
+| `-Builder` | String | `Ninja` | The CMake generator: `Ninja` or `VisualStudio` |
 | `-Clean` | Switch | `false` | Delete CMake cache and build artifacts before building |
 | `-SkipTests` | Switch | `false` | Disable test compilation |
 | `-Jobs` | Int | CPU cores | Parallel build jobs |
@@ -74,10 +79,9 @@ cd DroneDB
 ### Quick Start
 
 ```bash
-git clone https://github.com/microsoft/vcpkg.git
-cd vcpkg && ./bootstrap-vcpkg.sh && cd ..
 git clone --recurse-submodules https://github.com/DroneDB/DroneDB.git
 cd DroneDB
+./scripts/install-dependencies.sh    # Debian/Ubuntu packages (uses sudo)
 ./full-build-linux.sh
 ```
 
@@ -121,7 +125,7 @@ DroneDB has one version for the library, its C ABI and the release: the `version
 ```bash
 python3 scripts/check-abi.py exports --library build/libddb.so   # the exported symbols equal the manifest (or build/ddb.dll)
 python3 scripts/check-abi.py bump                                # vs the previous release tag: the matching version bump
-python3 scripts/check-abi.py tag --tag v2.4.0                    # a release tag equals package.json
+python3 scripts/check-abi.py tag --tag v2.16.4                   # a release tag equals package.json
 ```
 
 See [DroneDB library (C API)](/developers/library.mdx) for the contract itself.
@@ -207,6 +211,8 @@ The DroneDB build scripts attempt to download a precompiled Obj2Tiles binary aut
 # Linux
 ./scripts/download-obj2tiles.sh build
 ```
+
+The scripts download the release named in `scripts/obj2tiles-version` (v1.12.0 for DroneDB 2.16.4). They put the texture library of Obj2Tiles (`libktx`) in an `obj2tiles-ktx` folder next to the binary, because the DroneDB library links another `ktx` library with the same file name. Copy that folder with Obj2Tiles. DroneDB needs Obj2Tiles v1.10.0 or later.
 
 If Obj2Tiles is unavailable, 3D Tiles generation is skipped as a best-effort artifact; bm3d output and other builds still complete normally.
 

@@ -27,7 +27,7 @@ without `*` exactly, letter case included: `ddb rm IMG_0001.JPG` does not remove
 `img_0001.jpg`. A path with `*` is a pattern and ignores letter case: `ddb search '*.jpg'` also
 lists `.JPG` files.
 
-`ddb list` also lists what is in a dataset that is inside the current one (DroneDB 2.13.4). A path
+`ddb list` also lists what is in a dataset that is inside the current one (DroneDB 2.14.0). A path
 that the current index does not have is listed from the nearest nested dataset, with that
 dataset's paths.
 
@@ -90,7 +90,8 @@ ddb mv IMG_0002.JPG photos/                  # an existing folder takes the file
 Do not rename the file with your file manager or `mv` and then run `ddb sync`. The index sees that as
 a deleted file and a new one, so the metadata of the file (a comment on it, for example) stays at
 the old path and is lost. `ddb mv` moves the metadata with the file, and it moves the file back if the
-index cannot be updated. Run `ddb push` afterwards to send the move.
+index cannot be updated. Run `ddb push` afterwards to send the move: from DroneDB 2.14.0 the
+metadata goes with the file on the server too.
 
 ### Log in and out
 
@@ -193,6 +194,9 @@ ddb build -f                               # build again, also complete builds
 The products go to `.ddb/build/<key>/`: the content hash of the file, or the hash and 16 characters of its georeference for a model or a Gaussian splat that has one, so a georeferenced copy of a model gets its own build ([Build key](/developers/library.mdx#build-key)). `--threads N` (1 to 4096) caps the threads of the
 build. It lowers the `DDB_BUILD_THREADS` budget and never raises it. `build-lod` runs as a
 separate program and is not bounded by it.
+
+Files with the same content share one build. From DroneDB 2.16.4, `ddb rm`, `ddb cleanup` and a
+pull that deletes one of them keep the build while another file in the index still uses it.
 
 A build that misses a companion file (an `.obj` without its `.mtl`, a `.shp` without its
 `.shx`) does not fail: it waits. Add the missing file and it is due at once. A build that failed
@@ -449,6 +453,12 @@ ddb 3dtiles model.obj ./3dtiles --overwrite --force-defaults # replace 3dtiles/,
 
 By default the georeference comes from sidecar files next to the model (the ODM and Obj2Tiles
 convention). `--lat`, `--lon` and `--alt` set the origin; `--local` forces a local tileset.
+
+The model of a georeferenced tileset has its Z axis up, with east and north along X and Y, as
+OpenDroneMap writes it. From DroneDB 2.16.3 such a tileset stands upright on the globe. Before, it
+lay on its side. A model build keeps the tiles it made before 2.16.3 until you build it again with
+`ddb build -f -p model.obj`. A model whose Y axis is up and that you georeference yourself lies on
+its side.
 
 The depth of the tile tree follows the number of faces, capped at 6 (at most 4096 tiles at the
 finest level):

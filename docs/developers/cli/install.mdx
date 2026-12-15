@@ -13,14 +13,14 @@ and it syncs datasets with Hub or a self-hosted Registry. To run your own Regist
 <Tabs>
   <TabItem value="windows" label="Windows" default>
 
-1. Download the Windows ZIP of the [latest release](https://github.com/DroneDB/DroneDB/releases/latest).
+1. Download the Windows ZIP (`ddb-<version>-Windows.zip`) of the [latest release](https://github.com/DroneDB/DroneDB/releases/latest).
 2. Extract the archive.
 3. Add the folder to your `PATH`.
 4. Make sure that it works:
 
    ```text
    C:\> ddb --version
-   2.4.0 (git commit xxxxxxx)
+   2.16.4 (git commit xxxxxxx)
    ```
 
 ### Allow long paths
@@ -44,11 +44,11 @@ Without long paths, keep the root of a dataset under about 130 characters. A pro
   </TabItem>
   <TabItem value="linux" label="Linux (Debian/Ubuntu)">
 
-1. Download the `.deb` package of the [latest release](https://github.com/DroneDB/DroneDB/releases/latest).
-2. Install it and make sure that it works:
+1. Download the `.deb` package (`ddb_<version>_amd64.deb`) of the [latest release](https://github.com/DroneDB/DroneDB/releases/latest).
+2. Install it with its dependencies and make sure that it works:
 
    ```bash
-   sudo dpkg -i dronedb_x.x.x_amd64.deb
+   sudo apt install ./ddb_2.16.4_amd64.deb
    ddb --version
    ```
 
@@ -67,7 +67,7 @@ systems, [build from source](/developers/building-from-source.mdx).
 | `metadata-util` | Reads and writes image metadata (EXIF, XMP). |
 | `bm3d` | Builds `.bm3d` 3D models. |
 | `build-lod` | Builds the level-of-detail file of Gaussian splats. |
-| `Obj2Tiles` | Writes OGC 3D Tiles from 3D models (optional). |
+| `Obj2Tiles` | Writes OGC 3D Tiles from 3D models (optional). Its texture library is in the `obj2tiles-ktx` folder next to it. |
 | `dwg2dxf` | Converts DWG drawings (optional). |
 
 `ddb` finds these programs next to its own executable. To use a program in another folder, set

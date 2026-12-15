@@ -1,6 +1,6 @@
 ---
 title: "DroneDB library (C API)"
-description: "Integrate libddb through its C API: versions, start-up, configuration, errors, entry paths, cancellation, output files, builds, the build manifest and vector queries."
+description: "Integrate libddb through its C API: versions, start-up, configuration, errors, entry paths, cancellation, output files, builds, the build manifest, raster values and statistics, tiles and renders, image coverage and vector queries."
 ---
 
 The DroneDB library, `libddb` (`libddb.so` on Linux, `ddb.dll` on Windows), does the indexing, builds, tiles, thumbnails and raster analysis behind the `ddb` command line and Registry. Programs use it through its C API, declared in `ddb.h`. Registry calls it from .NET with P/Invoke; any language with a C foreign-function interface can do the same.
@@ -9,19 +9,31 @@ This page is for integrators who load the library themselves. The `ddb` command 
 
 ## Versions and ABI
 
-The library, its C ABI and the release have **one version**, the `version` of DroneDB's `package.json` (2.4.0 for this release). It is written into the generated header `ddb_version.h`:
+The library, its C ABI and the release have **one version**, the `version` of DroneDB's `package.json` (2.16.4 for the current release). It is written into the generated header `ddb_version.h`:
 
-| Macro | Value in 2.4.0 |
+| Macro | Value in 2.16.4 |
 |-------|----------------|
-| `DDB_VERSION_MAJOR`, `DDB_VERSION_MINOR`, `DDB_VERSION_PATCH`, `DDB_VERSION_STRING` | `2`, `4`, `0`, `"2.4.0"` |
-| `DDB_ABI_MAJOR`, `DDB_ABI_MINOR` | `2`, `4` (the major and minor of the version) |
+| `DDB_VERSION_MAJOR`, `DDB_VERSION_MINOR`, `DDB_VERSION_PATCH`, `DDB_VERSION_STRING` | `2`, `16`, `4`, `"2.16.4"` |
+| `DDB_ABI_MAJOR`, `DDB_ABI_MINOR` | `2`, `16` (the major and minor of the version) |
 
-The ABI follows semantic versioning: a removed or changed export needs a new major version, a new export at least a new minor. Within a major version the C ABI only grows, and the JSON outputs only gain fields. A host that needs an export or a field of a later minor version checks `DDBGetAbiVersion()` first (`DDBGetAbiVersion() >> 16` is the major, the low 16 bits are the minor, so 2.4 is `0x00020004`). What ABI 2.4 added to ABI 2.0:
+The ABI follows semantic versioning: a removed or changed export needs a new major version, a new export at least a new minor. Within a major version the C ABI only grows, and the JSON outputs only gain fields. A host that needs an export or a field of a later minor version checks `DDBGetAbiVersion()` first (`DDBGetAbiVersion() >> 16` is the major, the low 16 bits are the minor, so 2.4 is `0x00020004` and 2.16 is `0x00020010`). A patch release (2.16.4) adds no export. What each ABI added:
 
 | ABI | Release | Added |
 |-----|---------|-------|
 | 2.0 | 2.0.0 | The first 2.x C API (109 exports) |
 | 2.4 | 2.4.0 | 15 new exports (124 in all): `DDBAlignRasterEx`, `DDBMergeMultispectralEx` and `DDBMaskBordersEx`, which take an options struct with `overwrite` ([Output files](#output-files)); `DDBRasterOptions` and ten raster value exports that take it ([Raster values](#raster-values)); `DDBBuildEx2` and `DDBGenerateContoursEx2`, which report progress and can be cancelled ([Builds](#builds), [Raster values](#raster-values)). Also the build key of every build ([Build key](#build-key)), the window of `DDBExportRaster3`, the thermal unit conversion with `FAHRENHEIT` and the `rescaleUnit` field of `DDBRasterOptions` ([Raster values](#raster-values)) |
+| 2.5 | 2.5.0 | `DDBMemoryTileEx3`, `DDBRenderRasterRegionEx2` and `DDBRenderRasterIndexEx` (127 in all): tiles and renders in the format the host serves ([Tiles and renders](#tiles-and-renders)) |
+| 2.6 | 2.6.0 | No export: the `DDBConfigure` setting `artefactCacheMb` ([Process configuration](#process-configuration)) |
+| 2.7 | 2.7.0 | No export: the renders and thumbnails are encoded by ddb-tilers, as the tiles are |
+| 2.8 | 2.8.0 | No export: point clouds in any coordinate system (the `crsStatus` property of a point cloud entry, the `crs` of the `pointcloud.copc` artifact) |
+| 2.9 | 2.9.0 | `DDBRescanEx2` (128 in all): the rescan of the entries a list of paths names ([Index files](#index-files)) |
+| 2.10 | 2.10.0 | `DDBFindCoverage` (129 in all): the images that see a place ([Images that see a place](#images-that-see-a-place)) |
+| 2.11 | 2.11.0 | `DDBBuildRasterStatistics` (130 in all): the statistics of a built COG, made ahead ([Raster statistics](#raster-statistics)); the formulas, colormaps and bands of a raster in `DDBGetRasterInfo` |
+| 2.12 | 2.12.0 | `DDBGetRasterValueInfoEx2` (131 in all): the value info of the file of an entry from the statistics its COG build counted ([Raster statistics](#raster-statistics)) |
+| 2.13 | 2.13.0 | `DDBCleanupCache` (132 in all): the removal of old cache files ([CLI reference](/developers/cli/reference.mdx#raster-reads-and-the-cache-folder)). The library keeps no artefact cache, and `artefactCacheMb` has no effect |
+| 2.14 | 2.14.0 | No export: the photo properties `cameraRollAxis`, `bandName` and `centralWavelength`, and a footprint that is what the corners of the photo see ([Output contract](#output-contract)) |
+| 2.15 | 2.15.0 | No export: `DDBBuildEx2` reports the phase `model` of a model build ([Builds](#builds)) |
+| 2.16 | 2.16.0 | No export: the rescans are cancellable ([Cancellation](#cancellation)), and the statistics count only the pixels that a raster shows fully opaque ([Raster statistics](#raster-statistics)) |
 
 Every release publishes, next to the `.deb` and the Windows zip:
 
@@ -33,7 +45,7 @@ Every release publishes, next to the `.deb` and the Windows zip:
 | `ddb.symbols` | The list of exported functions |
 | `SHA256SUMS` | The SHA-256 of every asset |
 
-The library exports exactly the functions listed in `ddb.symbols` (109 in 2.0.0 and 124 in 2.4.0) and nothing else; its C++ classes and functions are internal. Pin a release by version and SHA-256, and build against that release's headers.
+The library exports exactly the functions listed in `ddb.symbols` (109 in 2.0.0, 124 in 2.4.0 and 132 from 2.13.0) and nothing else; its C++ classes and functions are internal. Pin a release by version and SHA-256, and build against that release's headers.
 
 ## Start-up and shutdown
 
@@ -64,7 +76,7 @@ int start_ddb(void) {
 
 When the host stops, after it has stopped sending work, it calls `DDBShutdown(timeoutMs)`: new calls are refused with `DDBERR_SHUTDOWN`, the calls in flight are asked to stop and are waited for, the pooled index connections are checkpointed and closed, and the log is flushed.
 
-Registry runs this sequence at start-up and refuses to start when the library is not ABI 2.4 or later (DroneDB 2.4.0), or lacks an export it calls (`DdbAbi.Minor` is 4 in Registry 3.0). The message names the ABI that it needs.
+Registry runs this sequence at start-up and refuses to start when the ABI minor of the library is lower than the one Registry was built for (`DdbAbi.Minor`), or when the library lacks an export it calls. The message names the ABI that it needs.
 
 ## Process configuration
 
@@ -98,6 +110,8 @@ Every export returns a `DDBErr`:
 | `DDBERR_RETRYABLE` | 8 | A temporary condition; `DDBGetLastErrorReason()` says which (`lowDiskSpace`, `noSpaceOnDevice`, `idleTimeout`) |
 | `DDBERR_SHUTDOWN` | 9 | The library is shutting down |
 
+A file that is there and readable but whose content is not what its name says (a text file named `x.jpg`, an empty `.png`) fails the thumbnail exports, `DDBGetRasterInfo` and `DDBGetRasterMetadata` with `DDBERR_EXCEPTION` and the reason `invalidContent` (since 2.16.2). The same call fails the same way until the file changes. The message names the file by its name, not by a path of the server. A file that cannot be read at all (missing, no permission) keeps its error, without a reason.
+
 After a failure, read `DDBGetLastError()` (the whole message, UTF-8) and `DDBGetLastErrorReason()` on the same thread, before any other call: the last error belongs to the calling thread and is cleared when a call starts. A failed call leaves its output pointers untouched or NULL; outputs are written only on success. `DDBERR_INVALIDARGS` and `DDBERR_RETRYABLE` are returned by the exports added in 2.0; the older exports keep the codes they returned in 1.x (`DDBERR_EXCEPTION` with the same reason), except for a refused entry path (below), a canceled token and a shutdown, and the raster queries of 2.4: a formula that does not exist, or a place without data, is `DDBERR_INVALIDARGS`.
 
 ## Entry paths
@@ -122,15 +136,17 @@ A cancel token stops the work of a call from another thread:
 3. `DDBCancel(token)` from any thread: the call stops at its next checkpoint and returns `DDBERR_CANCELED`;
 4. `DDBFreeCancelToken(token)` when the host no longer needs it.
 
-The `cancellable` list of `DDBGetCapabilities()` names the exports that honour a token. In 2.0.0 there were 29 and in 2.4.0 there are 42 (the two exports `DDBBuildEx2` and `DDBGenerateContoursEx2`, new in 2.4, `DDBBuildEx2` and `DDBGenerateContoursEx2`, are cancellable too, also by the return value of their progress callback):
+The `cancellable` list of `DDBGetCapabilities()` names the exports that honour a token. In 2.0.0 there were 29, in 2.4.0 42, and from 2.16.0 there are 51. `DDBBuildEx2`, `DDBGenerateContoursEx2` and `DDBBuildRasterStatistics` also stop when their progress callback returns non-zero:
 
-- tiles, renders and thumbnails: `DDBTile`, `DDBMemoryTile`, `DDBMemoryTileEx`, `DDBMemoryTileEx2`, `DDBMemoryTileFmt`, `DDBRenderRasterRegion`, `DDBRenderRasterRegionEx`, `DDBRenderRasterIndex`, `DDBGenerateThumbnail`, `DDBGenerateMemoryThumbnail`, `DDBGenerateMemoryThumbnailEx`, `DDBGenerateMemoryThumbnailEx2`;
-- exports and builds: `DDBExportRaster`, `DDBExportRaster2`, `DDBExportRaster3`, `DDBBuild`, `DDBBuildEx`, `DDBBuildEx2`;
-- raster analysis: `DDBGetRasterMetadata`, `DDBGetRasterValueInfo`, `DDBGetRasterValueInfoEx`, `DDBGetRasterPointValue`, `DDBGetRasterPointValueEx`, `DDBGetRasterPointValuePixelEx`, `DDBGetRasterAreaStats`, `DDBGetRasterAreaStatsEx`, `DDBGetRasterAreaStatsPixelEx`, `DDBGetRasterProfile`, `DDBGetRasterProfileEx`, `DDBCalculateVolume`, `DDBDetectStockpile`, `DDBDetectAllStockpiles`, `DDBGenerateContours`, `DDBGenerateContoursEx`, `DDBGenerateContoursEx2`, `DDBMaskBorders`, `DDBMaskBordersEx`;
+- tiles, renders and thumbnails: `DDBTile`, `DDBMemoryTile`, `DDBMemoryTileEx`, `DDBMemoryTileEx2`, `DDBMemoryTileEx3`, `DDBMemoryTileFmt`, `DDBRenderRasterRegion`, `DDBRenderRasterRegionEx`, `DDBRenderRasterRegionEx2`, `DDBRenderRasterIndex`, `DDBRenderRasterIndexEx`, `DDBGenerateThumbnail`, `DDBGenerateMemoryThumbnail`, `DDBGenerateMemoryThumbnailEx`, `DDBGenerateMemoryThumbnailEx2`;
+- exports and builds: `DDBExportRaster`, `DDBExportRaster2`, `DDBExportRaster3`, `DDBBuild`, `DDBBuildEx`, `DDBBuildEx2`, `DDBBuildRasterStatistics`;
+- raster analysis: `DDBGetRasterMetadata`, `DDBGetRasterValueInfo`, `DDBGetRasterValueInfoEx`, `DDBGetRasterValueInfoEx2`, `DDBGetRasterPointValue`, `DDBGetRasterPointValueEx`, `DDBGetRasterPointValuePixelEx`, `DDBGetRasterAreaStats`, `DDBGetRasterAreaStatsEx`, `DDBGetRasterAreaStatsPixelEx`, `DDBGetRasterProfile`, `DDBGetRasterProfileEx`, `DDBCalculateVolume`, `DDBDetectStockpile`, `DDBDetectAllStockpiles`, `DDBGenerateContours`, `DDBGenerateContoursEx`, `DDBGenerateContoursEx2`, `DDBMaskBorders`, `DDBMaskBordersEx`;
 - Gaussian splats: `DDBExportSplatSpz`, `DDBExportSplatTrainingData`;
-- deltas: `DDBComputeDeltaLocals`, `DDBApplyDelta`, `DDBApplyDeltaEx`.
+- deltas: `DDBComputeDeltaLocals`, `DDBApplyDelta`, `DDBApplyDeltaEx`;
+- the index (since 2.16.0): `DDBRescan`, `DDBRescanEx`, `DDBRescanEx2`;
+- the cache: `DDBCleanupCache`.
 
-A canceled call leaves no partial output (a canceled `DDBMaskBorders` or `DDBMaskBordersEx` writes no file, and keeps the file it would have replaced). `DDBApplyDelta` and `DDBApplyDeltaEx` are atomic to a cancel: they stop while they read and hash the added files, with the dataset and the source files as they were, and once they start to change the dataset they apply the delta whole and return `DDBERR_NONE`.
+A canceled call leaves no partial output (a canceled `DDBMaskBorders` or `DDBMaskBordersEx` writes no file, and keeps the file it would have replaced). A canceled rescan of the whole index writes nothing; a canceled rescan of a list of paths keeps the entries that it wrote before the cancel, each one whole. `DDBApplyDelta` and `DDBApplyDeltaEx` are atomic to a cancel: they stop while they read and hash the added files, with the dataset and the source files as they were, and once they start to change the dataset they apply the delta whole and return `DDBERR_NONE`.
 
 ## Output files
 
@@ -155,7 +171,7 @@ The output is written beside the final path, in a private folder, and put in pla
 **Progress and cancel (2.4).** `DDBBuildEx2(ddbPath, source, dest, force, pendingOnly, optionsJson, progress, progressUserData)` is `DDBBuildEx` with a `DDBProgressCallback` (`int (*)(double fraction, const char *phase, void *userData)`). A `NULL` callback makes it `DDBBuildEx`. The callback gets the fraction done, from 0 to 1, or -1 while the build has done nothing it can measure (the fraction never goes down, and once it is known a later report repeats it), and the phase. A build of one entry reports that entry; a build of several (a `NULL` or empty `source`, or the pending ones) reports the entries done plus the fraction of the one it builds. Every entry reports its phases in this order:
 
 1. the type of the entry in lower case (`georaster`, `pointcloud`, `model`, `vector`, `gaussiansplat` or `tiles3d`), with fraction -1, when the build starts;
-2. for a raster (COG) build, `warping` (the reprojection to the tile grid; a raster that is on the grid already has none), `overviews` (the pyramid), `compressing` (the tiles are encoded and written) and `statistics` (the exact statistics of every band), in that order. The builder does all four in one pass over the rows of the raster, so each phase is a span of the fraction of that pass: with a warp, `warping` stays below 0.1875, `overviews` below 0.25, `compressing` below 0.5 and `statistics` goes from 0.5 to 1; without a warp, `overviews` stays below 0.1, `compressing` below 0.5 and `statistics` goes from 0.5 to 1 (the last half of the work, before `publishing`). The other types report no phase of their own and keep -1 until they are done;
+2. for a raster (COG) build, `warping` (the reprojection to the tile grid; a raster that is on the grid already has none), `overviews` (the pyramid), `compressing` (the tiles are encoded and written) and `statistics` (the exact statistics of every band), in that order. The builder does all four in one pass over the rows of the raster, so each phase is a span of the fraction of that pass: with a warp, `warping` stays below 0.1875, `overviews` below 0.25, `compressing` below 0.5 and `statistics` goes from 0.5 to 1; without a warp, `overviews` stays below 0.1, `compressing` below 0.5 and `statistics` goes from 0.5 to 1 (the last half of the work, before `publishing`). For a point cloud (COPC) build, `planning` (the inputs are opened and the octree is planned) from 0, `reading` (the points are read and sorted) from 0.05, `building` (the nodes are thinned, encoded and written) from 0.4, and `writing` (the end of the file) when the builder is done. For a model build (since 2.15), `model`: from 0 to 0.3 `bm3d` writes the bm3d file, and from 0.3 to 1 Obj2Tiles makes the 3D Tiles (the fraction stays at its last value when there are no 3D Tiles). The other types report no phase of their own and keep -1 until they are done;
 3. `publishing`, with the last fraction (never 1), when the output is made and moves into place;
 4. the fraction 1 with a `NULL` phase, the last call of a build that ends without an error. No report before it is 1.
 
@@ -174,6 +190,8 @@ Every entry has a **build key**, which names the folder of its build (`.ddb/buil
 - the build object (`DDBGetBuildArtifacts`, `DDBListEntriesEx`), `DDBGetPendingBuildInfo` and the answer of `DDBCopyBuildArtifacts` have `key` next to `hash`;
 - `DDBResolveBuildFile` and `DDBCopyBuildArtifacts` take the key in their `hash` argument, a malformed one is `DDBERR_INVALIDARGS`, and build URLs and folders are made from `key`, never from `hash`;
 - `DDBRescan` and `DDBRescanEx` add `buildKey` and `buildKeyChanged` to each entry they re-read. `buildKeyChanged` is true when the entry has to move to the build folder of its key (a changed file, a changed georeference, and the first rescan after the upgrade of a model or a splat that has a georeference). A host rebuilds only these entries; the other entries keep their builds.
+
+Entries with the same build key share one build folder, for example two copies of a file. Since 2.16.4 `DDBRemove`, the removals of `DDBApplyDelta` and the removal of the entries without a file by `DDBCleanup` delete a build folder only when no entry left in the index has its key. Before, the removal of one copy deleted the build that the other copies use.
 
 A host that moves from 2.0 checks `DDBGetAbiVersion()` for 2.4 or later before it reads `key` or calls a 2.4 export, rescans after the upgrade, and rebuilds the entries whose `buildKeyChanged` is true. Registry does this in a background job at the first start with the new version, one dataset at a time, and records each dataset that is done.
 
@@ -208,6 +226,8 @@ An artifact is `{role, path, kind, mediaType, downloadName?, index?, legacy?, fa
 | `gsplat.export` | `.spz` of a splat for other tools, made on demand by `DDBExportSplatSpz` (`gsplat/export.spz`; listed only while it exists, not legacy, not part of a complete build, removed by a rebuild) | `application/octet-stream` |
 
 A rebuild of a model writes `bm3d/` and removes `nxs/` only after `bm3d/` is published, and a failed rebuild keeps `nxs/`, so a model stays viewable while it is rebuilt.
+
+Since 2.16.3 the 3D Tiles of a model that has a georeference stand upright: the Z axis of the model is the vertical, as the east/north/up frame of the georeference says. Before, they lay on their side. Only the root transform of `tileset.json` changes. The build key does not change, so a model built before keeps its old tiles until a build with `force`. A model without a georeference is tiled as before.
 
 Registry passes these artifacts to clients as `artifacts: [{role, url, mediaType}]` on each entry.
 
@@ -280,7 +300,7 @@ typedef struct {
 } DDBRasterOptions;
 ```
 
-A `NULL` options pointer means every option unset. Set `structSize` and every field explicitly: a later version may append fields, and a library that does not know them refuses a struct whose unknown bytes are not zero (`DDBERR_INVALIDARGS`), as it refuses an invalid option. A struct that stops before `rescaleUnit` (a smaller `structSize`) still works: the field reads as `NULL`. These ten exports take it, and all ten are cancellable:
+A `NULL` options pointer means every option unset. Set `structSize` and every field explicitly: a later version may append fields, and a library that does not know them refuses a struct whose unknown bytes are not zero (`DDBERR_INVALIDARGS`), as it refuses an invalid option. A struct that stops before `rescaleUnit` (a smaller `structSize`) still works: the field reads as `NULL`. These ten exports of 2.4 take it, as do `DDBMemoryTileEx3` (2.5) and `DDBGetRasterValueInfoEx2` (2.12), and all of them are cancellable:
 
 | Export | What it adds to the export without `Ex` |
 |--------|------------------------------------------|
@@ -307,7 +327,39 @@ A `NULL` options pointer means every option unset. Set `structSize` and every fi
 
 The map-coordinate queries use the one conversion from longitude and latitude to the pixel of the file that the profile, the region render and the stockpile tools use. A window across the antimeridian is refused unless the raster crosses it. A point or window outside the raster, or whose pixels all lack a value, returns `DDBERR_INVALIDARGS` with the reason, as do a formula that does not exist, a formula that is not a thermal one (`CELSIUS`, `KELVIN` or, since 2.4, `FAHRENHEIT`), and invalid options. `DDBGetRasterValueInfoEx` reports the exact range of the pixels that have a value in the unit of the band (`valueMin`, `valueMax`), `pixelCount`, `validPixelCount`, `windowPixelCount`, the default `stretch` (one `{min, max}` per band, one for an index, none for a Byte raster of several bands), `nodata`, `nodataOverridden`, `scale` and `offset`, and `nodataInvalid` when the NoData value is not a number that the type of the band can hold.
 
-The statistics behind these values are exact raw statistics, keyed by the version of the file, the band and the effective NoData value, kept in a version 2 sidecar; an old or approximate sidecar is replaced. A confined worker can read them: the artifact check no longer creates the cache folder. A **thumbnail** of a raster larger than 2048 × 2048 pixels whose exact statistics are not stored yet takes its stretch from a bounded sample (an overview within the budget, else whole blocks on a lattice) so that it stays within the time limit of the thumbnail worker, and never stores that sample. Value info, tiles, contours and the COG build stay exact, so such a thumbnail can differ slightly from the stretch of value info until the raster is built.
+The statistics behind these values are exact raw statistics, keyed by the version of the file, the band and the effective NoData value, kept in a sidecar; an old or approximate sidecar is replaced (see [Raster statistics](#raster-statistics)). A confined worker can read them: the artifact check no longer creates the cache folder. A **thumbnail** of a raster larger than 2048 × 2048 pixels whose exact statistics are not stored yet takes its stretch from a bounded sample (an overview within the budget, else whole blocks on a lattice) so that it stays within the time limit of the thumbnail worker, and never stores that sample. Value info, tiles, contours and the COG build stay exact, so such a thumbnail can differ slightly from the stretch of value info until the raster is built.
+
+## Raster statistics
+
+Since 2.16.0 the statistics count only the pixels that a raster shows fully opaque. An alpha band of any type hides, from every other band, the pixels whose alpha is not its opaque value (255 for an alpha of 0 to 255, in any sample type). Without an alpha band, a dataset mask hides the pixels where it is not 255. This rule applies to the band statistics, the stretch of a render, the value info (`valueMin`, `valueMax`, `validPixelCount`, `stretch`), the area statistics, the point values, the profiles, the contours and the statistics of a formula. Before, the Float32 alpha band of a multispectral orthophoto hid nothing, and the 0 under its transparent pixels counted in every band. The statistics files of 2.16 say `"version": 3`, and a file of an earlier version is not used.
+
+`DDBBuildRasterStatistics(ddbPath, entryPath, optionsJson, progress, progressUserData, &output)` (since 2.11) writes the exact statistics of the COG of a built GeoRaster next to it, before a user asks for them: one pass over every pixel, with every band in one decode. A COG built before 2.4 has none, and without this call the first request that needs them reads the whole raster. `optionsJson` is `NULL`, `""` or `{"threads": n}` (0 or absent: `DDB_STATS_THREADS`, by default up to 8, taken from the CPU pool). The answer is `{"status": "computed"}`, `"present"` (the COG has them, nothing is read) or `"notBuilt"` (the entry has no complete build; its build will write them). The call holds the build lock of the entry, so it returns `DDBERR_BUILDINPROGRESS` while a build of the entry runs. A canceled call writes nothing. The `statistics` member of the `raster.cog` artifact says whether the COG has them.
+
+Since 2.12 the COG build also counts the statistics of the uploaded file and keeps them next to the COG (the `sourceStatistics` member of the `raster.cog` artifact). `DDBGetRasterValueInfoEx2(ddbPath, entryPath, options, &output)` gives the output of `DDBGetRasterValueInfoEx` for the file of an entry, and takes those statistics instead of reading the pixels while the file is the one the entry was indexed from (same size and modification time). With a NoData override, or without those statistics, it reads the file as `DDBGetRasterValueInfoEx` does.
+
+## Tiles and renders
+
+Since 2.5 three exports encode an image once, in the format that the host serves:
+
+| Export | What it adds |
+|--------|--------------|
+| `DDBMemoryTileEx3(…, options, outputFormat, &buffer, &size)` | `DDBMemoryTileEx2` with `outputFormat`: `png`, `jpeg` (`jpg`) or `webp`, or their MIME types. `NULL` or `""` is PNG, the bytes of `DDBMemoryTileEx2`. WebP and JPEG have the quality of the plain tiles of `DDBMemoryTileFmt` (80 and 75). |
+| `DDBRenderRasterRegionEx2(…, format, options, &buffer, &size)` | `DDBRenderRasterRegionEx` with a `DDBRenderOptions` struct, and the format `rgba` |
+| `DDBRenderRasterIndexEx(…, format, options, &buffer, &size)` | `DDBRenderRasterIndex` with the same options and format |
+
+`DDBRenderOptions` has 16 bytes: `uint32_t structSize`, `uint32_t flags`, `uint32_t background` and `uint32_t reserved` (0). With the flag `DDB_RENDER_OPT_BACKGROUND` (`0x1`), `background` is an opaque colour `0xRRGGBB` under the image, so the image has no transparent pixel: PNG and WebP have no alpha, `rgba` has alpha 255, and JPEG shows the colour instead of white where the raster has no data. A GeoTIFF refuses a background. The format `rgba` returns the pixels themselves: RGBA with 8 bits a channel, `width × height × 4` bytes, rows from top to bottom, alpha not premultiplied. A host that composites several renders reads them with no encode and no decode. With `NULL` options, the output is that of the export without `Ex2` or `Ex`.
+
+A region or index render (WMS GetMap, WCS GetCoverage) is at most 32768 pixels a side (4096 before 2.16.2), and a WebP at most 16383. Since 2.16.2 the raster data that the render warps into memory (width × height × bands × bytes per sample, the alpha band included) is at most 2 GiB: a larger request returns `DDBERR_INVALIDARGS` with the size it asked for and the limit.
+
+Since 2.16.1 the tile of a photo (GeoImage) is drawn with the formula, the bands, the colormap and the rescale of the request, as the tile of a GeoRaster, and a bad formula or band is refused in the same way. Before, the tile of a photo ignored them.
+
+## Images that see a place
+
+`DDBFindCoverage(ddbPath, geometryJson, optionsJson, &output)` (since 2.10) returns the photos of the index (entries of type `geoimage`) whose footprint intersects a geometry, the best view first. The footprint is the polygon of `ddb info` for the photo.
+
+- `geometryJson` is a GeoJSON `Point`, `LineString` or `Polygon` in EPSG:4326 (a height is ignored). Another type, a position out of range, a polygon that crosses itself, or a geometry that crosses the antimeridian or is too large for one UTM zone is `DDBERR_INVALIDARGS`.
+- `optionsJson` is `NULL`, `""` or `{"limit": n}`, from 1 to 100 (default 20). Any other member is `DDBERR_INVALIDARGS`.
+- `output` is a JSON array, empty when no photo intersects the geometry, sorted by `score` and then `path`. Each element has `path`; `score`, the distance in metres from the centroid of the geometry to the centroid of the footprint over the diagonal of the footprint (0 is a photo whose middle is the geometry); `overlap`, the part of a polygon that the footprint covers (1 for a point or a line); and `pixel`, `[x, y]`, the pixel of the centroid of the geometry in the photo, or `null` when the camera orientation is missing or the centroid is not in the photo.
 
 ## Vector queries
 
@@ -331,4 +383,4 @@ Since 2.16.2 a rescan (`DDBRescan`, `DDBRescanEx`, `DDBRescanEx2`) of a sidecar 
 
 ## Output contract
 
-The JSON outputs Registry reads (listings, entries, build manifest, STAC, raster information, capabilities, effective configuration) have JSON Schemas and golden fixtures in DroneDB's `tests/contract` folder. Field names and types are frozen within a major version; times are integer Unix seconds. Since 2.4 the `properties` of a DWG entry that cannot be converted because `dwg2dxf` is missing have `warningCode` `dwg-converter-missing`, a stable value a host words in its own language, next to the `warning` text.
+The JSON outputs Registry reads (listings, entries, build manifest, STAC, raster information, capabilities, effective configuration) have JSON Schemas and golden fixtures in DroneDB's `tests/contract` folder. Field names and types are frozen within a major version; times are integer Unix seconds. Since 2.14 a photo entry has the optional properties `cameraRollAxis` (`"forward"` for a camera fixed to the airframe; absent for a gimbal), `bandName` (the name of its band, as the camera wrote it) and `centralWavelength` (nanometres), `cameraPitch` is -90 at nadir for every make, and `polygon_geom` is the ground that the four corners of the photo see. Since 2.4 the `properties` of a DWG entry that cannot be converted because `dwg2dxf` is missing have `warningCode` `dwg-converter-missing`, a stable value a host words in its own language, next to the `warning` text.
