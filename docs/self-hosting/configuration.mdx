@@ -329,11 +329,15 @@ ignores the key if it is still in the file.
 
 ### MaxExportSizeBytes
 
-The largest estimated size of a GeoTIFF raster export, in bytes. The estimate is the number of
+The largest estimated size of a GeoTIFF raster export, in bytes, and the largest point cloud clip download. The estimate is the number of
 pixels that have a value × 4 bytes, with no compression factor (for a window of the map, the pixels
 in it × the share of the file that has values). The server gives the estimate and this limit to Hub
 (`estimatedExportBytes` and `exportLimitBytes` of the raster value info), and a larger export is
 refused. `null`: no limit. Default: `1073741824` (1 GiB).
+
+The same value is also the largest LAZ file of a point cloud clip download, for every caller. The size of a clip is
+known only when it is written, so a larger clip fails during the task. A clip that is saved in the dataset is
+limited only by the storage quota.
 
 ### MaxWcsCoverageSizePixels
 

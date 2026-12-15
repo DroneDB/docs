@@ -322,6 +322,27 @@
   highlight: "#potree_render_area [aria-label='Menu']"
   blocked: null
 
+- id: viewing/point-cloud--clip-export
+  type: screenshot
+  alt: The dialog Export clipped points over a clip box of the point cloud viewer, saving the points inside as a new file of the dataset
+  page: hub-guide/viewing/point-cloud
+  open: { org: acme-surveys, ds: report-demo, path: odm_georeferencing/odm_georeferenced_model.laz, view: pointcloud }
+  base: hub
+  auth: demo                       # an editor: the dialog offers This dataset, as a new file, and My computer
+  waitFor: { selector: "[data-testid='clip-volume']", networkIdle: true, extraMs: 5000 }
+  actions:
+    - click: "[data-testid='clip-volume']"
+    - wait: "[data-testid='clip-hint']"
+    - mouse: { click: [720, 450] }   # places the box at the centre of the view
+    - wait: "[data-testid='clip-export']"
+    - wait: 1500
+    - click: "[data-testid='clip-export']"
+    - wait: "[data-testid='clip-export-note']"
+    - wait: 800
+  highlight: null
+  crop: null
+  blocked: null
+
 - id: viewing/point-cloud--attribute
   type: screenshot
   alt: The point cloud coloured by elevation, from the Attribute list of the Scene section

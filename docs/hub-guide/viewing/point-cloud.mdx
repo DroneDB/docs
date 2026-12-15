@@ -45,7 +45,16 @@ Use the point cloud viewer to look at a point cloud in 3D, change how its points
 
 5. To look at the cloud from a side, click **Top**, **Front**, **Left** or **Right**. To clip the cloud with a box, click **Clip volume**, then click to place the box (`Esc` or **Cancel** stops placing it). Once there is a box, a choice beside the eraser sets what the boxes do: **Show inside** (the default) shows only the points inside them, **Show outside** hides the points inside them, and **Highlight** shows every point and colours the ones inside them. The eraser, **Remove the clip volumes**, removes the boxes. To change the navigation, open **Tools** in the side menu. Under **Navigation**, choose orbit, fly, helicopter or earth controls.
 
-6. To measure, click **Point**, **Distance**, **Height** or **Area** in the toolbar. Click the points; double-click, right-click or press `Enter` to finish, and `Esc` to cancel. For the other tools (angle, circle, volume), open **Tools** in the side menu. See [Measurements in 3D](/hub-guide/measure/3d.mdx). With a measurement in the view, the toolbar also has **Undo** (`Ctrl+Z`) and **Redo** (`Ctrl+Y`), which undo and redo adding and deleting a measurement.
+6. To save the clipped points as a file, click **Export** in the clip volume group (after **Show inside**, **Show outside** and **Highlight**). The dialog **Export clipped points** asks:
+   - **Inside the clip volumes** or **Outside the clip volumes**. It opens on **Outside** when the view shows the outside.
+   - **Save to**: **This dataset, as a new file** (for editors, chosen first) or **My computer**. When only one of them is offered, there is no choice.
+   - **File name**: Hub proposes `<name>_clip.laz`, or a free name such as `<name>_clip (2).laz` in the dataset folder. A name you type always ends in `.laz`. In the dataset you also choose the **Folder** (**Browse** opens the folder tree). When a file has the name, the dialog says **This file exists and will be replaced** and asks before it replaces the file.
+
+   The dialog names the coordinate system of the file, or says that it is in the local coordinates of the cloud. Points that the **Filters** of the side menu hide are exported too. Click **Export**. The progress shows under the toolbar, with **Cancel**. When the file is ready, **Export ready** names the download, or says **Saved in the dataset** with the path of the new file. A failure stays under the toolbar until you click **Dismiss**.
+
+   <Screenshot id="viewing/point-cloud--clip-export" />
+
+7. To measure, click **Point**, **Distance**, **Height** or **Area** in the toolbar. Click the points; double-click, right-click or press `Enter` to finish, and `Esc` to cancel. For the other tools (angle, circle, volume), open **Tools** in the side menu. See [Measurements in 3D](/hub-guide/measure/3d.mdx). With a measurement in the view, the toolbar also has **Undo** (`Ctrl+Z`) and **Redo** (`Ctrl+Y`), which undo and redo adding and deleting a measurement.
 
 </Steps>
 
@@ -62,6 +71,7 @@ Use the point cloud viewer to look at a point cloud in 3D, change how its points
 | **Attribute** | **Scene**, point cloud | The same, with every attribute of the file |
 | **Clip volume**, **Remove the clip volumes**, **Show inside** / **Show outside** / **Highlight** | Toolbar | Places a box that shows only the points inside it, hides them or colours them, and removes the boxes |
 | **Top**, **Front**, **Left**, **Right** | Bottom bar | Looks at the point cloud from that side |
+| **Export** | Toolbar, clip volume group | Saves the points inside or outside the clip boxes as a LAZ file, to your computer or as a new file of the dataset |
 | **Clipping** | **Tools** | Shows only the points inside or outside a box or a polygon |
 | **Classification**, **Returns** | **Filters** | Shows or hides the classes and the returns of a LiDAR cloud |
 
@@ -71,6 +81,10 @@ Use the point cloud viewer to look at a point cloud in 3D, change how its points
 - The viewer needs a browser with WebGL. On phones and tablets it draws fewer points.
 - On a high-DPI screen the viewer draws at the pixel ratio of the screen, up to 2x. A point keeps its size on the screen, and the lines and labels of the measurements grow with the window, from 12 to 18 px for the labels, so they stay readable on a large screen.
 - Everyone who can read the dataset can measure. To save measurements you need write access.
+- **Export** writes every point inside (or outside) the boxes at full resolution, not only the points that the viewer shows. The file is LAZ (LAS 1.4, compressed), in the coordinate system of the built cloud: a cloud in longitude and latitude is exported in UTM. With the side menu method **Inside all**, a point must be inside every box.
+- Only boxes are exported. While a clip polygon exists, **Export** is off: remove the polygons to export the boxes. **Export** is also off while you place a box and while an export runs.
+- To save in the dataset you need write access, and the file counts in the storage quota of the owner. A download is limited by the export size limit of the server: a larger clip fails, so use smaller clip volumes or download the original file.
+- If you cannot open the tasks of the dataset, keep the page open until the download starts.
 
 ## Related
 

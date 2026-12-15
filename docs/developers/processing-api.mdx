@@ -110,7 +110,7 @@ Content-Type: application/json
 
 #### Existing outputs
 
-`align-raster`, `merge-multispectral` and `mask-borders` (and `import-file` and `archive-extract`,
+`align-raster`, `merge-multispectral`, `mask-borders` and `pointcloud-clip` (and `import-file` and `archive-extract`,
 for a destination that is a file) refuse to replace a file that exists. Without `overwrite: true`
 the start answers `409` ProblemDetails: the message is `A file or folder named '<name>' already
 exists in this folder`, and `conflictPath` is the path of the existing entry, in its own letter
@@ -205,6 +205,8 @@ parameters. These are the tools of Registry 3.0.
 | `photogrammetry` | Photogrammetry (NodeODX) | Write | No |
 | `splat-spz-export` | Export splat as .spz | Read | No (a build artifact) |
 | `splat-training-export` | Export splat training data | Read | `.zip` |
+| `pointcloud-clip-export` | Export clipped point cloud (LAZ) | Read | `.laz` |
+| `pointcloud-clip` | Clip point cloud into the dataset | Write | No |
 
 The tools without an artifact change the dataset: their new files are indexed, and the files
 that can be built are built in the background.
@@ -635,6 +637,85 @@ is `cameras`, `points`, `images`, `model`, then `archiving`. `GET …/tasks/{id}
 the ZIP: `sparse/0/cameras.bin`, `images.bin`, `points3D.bin`, `images/` and `georef.json` at its
 root. Each warning (images left out, an approximated lens, no point cloud, nadir images) is a
 `Warning: …` line of the log: read them from `logTail` or the log endpoint.
+
+### pointcloud-clip-export
+
+Writes the points of a point cloud that are inside (or outside) a set of boxes as a LAZ file to
+download. This is what Hub's **Export** of the clip volumes sends for **My computer**.
+
+```json
+{
+  "toolId": "pointcloud-clip-export",
+  "path": "odm_georeferencing/odm_georeferenced_model.laz",
+  "params": {
+    "keep": "inside",
+    "match": "any",
+    "boxes": [
+      { "center": [576710.5, 5188177.25, 162.07], "axes": [[44, 0, 0], [0, 38, 0], [0, 0, 16]] }
+    ],
+    "fileName": "odm_georeferenced_model_clip.laz"
+  }
+}
+```
+
+| Member | Rule |
+|---|---|
+| `path` (top level) | Required: the point cloud. `params.path` is optional; when it is there, it must be the same path |
+| `keep` | Required: `inside` or `outside` |
+| `match` | `any` (default): a point in at least one box matches; `all`: a point must be in every box |
+| `boxes` | Required: 1 to 64 boxes. `center` is the centre `[x, y, z]`; `axes` are the three edges of the box as vectors with their full length, at right angles. Both are in the coordinates of the COPC of the cloud (the coordinates that the viewer shows) |
+| `fileName` | Optional name of the download. It always ends in `.laz`; a final `.copc` is removed |
+
+- A rule that is broken is `400`, with the member as the key of `errors` and the box counted from 0,
+  for example `boxes[1].axes`.
+- A path that is not in the dataset, or a cloud whose COPC is not built, is `404`. An entry that is
+  not a point cloud is `400`.
+- The file is LAS 1.4, compressed (LAZ), with every point of the cloud at full resolution (not only
+  the points that the viewer loads), in the coordinate system of the built cloud: a cloud in
+  longitude and latitude is in UTM.
+- The file is limited by `MaxExportSizeBytes` for every caller. A larger file fails the task with
+  `The clipped points are more than the <limit> export limit. Use smaller clip volumes, or download
+  the original file.` The size is not known when the task starts, so there is no estimate and no
+  `413`.
+- Download the file from `GET …/tasks/{id}/result` when the state is `Succeeded`.
+
+### pointcloud-clip
+
+Writes the same clip as a new file of the dataset. The file is indexed and its build is queued as a
+child of the task. This is what Hub's **Export** sends for **This dataset, as a new file**.
+
+```json
+{
+  "toolId": "pointcloud-clip",
+  "path": "odm_georeferencing/odm_georeferenced_model.laz",
+  "params": {
+    "keep": "inside",
+    "boxes": [
+      { "center": [576710.5, 5188177.25, 162.07], "axes": [[44, 0, 0], [0, 38, 0], [0, 0, 16]] }
+    ],
+    "output": "clips/odm_georeferenced_model_clip.laz",
+    "overwrite": false
+  }
+}
+```
+
+`path`, `keep`, `match` and `boxes` have the rules of `pointcloud-clip-export`, with the same
+`400` and `404` answers. Then:
+
+| Member | Rule |
+|---|---|
+| `output` | Required: a dataset path that ends in `.laz` and not in `.copc.laz` |
+| `overwrite` | Default `false`. Without it, an output that exists is `409` with `conflictPath` (see [Existing outputs](#existing-outputs)) |
+
+- An `output` that is the source is `400`, also with `overwrite`.
+- The file is limited by the storage quota of the owner of the organization, not by
+  `MaxExportSizeBytes`: a clip that does not fit fails with `507`. A file that the clip replaces
+  counts as free space.
+- A task that fails or is cancelled deletes the clipped file written so far and the folders that it
+  created. A file that it replaces stays unchanged until the clip is complete.
+
+Both tools run in the builds queue. An administrator can turn each of them off (see
+[Feature gating](#feature-gating)).
 
 ## Other processing endpoints
 
