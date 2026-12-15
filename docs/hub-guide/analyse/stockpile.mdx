@@ -72,7 +72,8 @@ also gives the weight and the cost of the pile.
 
    <Screenshot id="analyse/stockpile--material-cost" />
 
-5. Type a title and a description under **Identification**. Click **Save Measurements** in the
+5. Type a title and a description in the two fields under the result (**Title (e.g. North pile)**
+   and **Description (optional)**). Click **Save Measurements** in the
    measure toolbar to save the pile, or **Export GeoJSON** to download its outline. Hub saves the
    pile in the [measurements file of the map](/hub-guide/measure/map.mdx), with the elevation model it
    was measured on and its base plane.
@@ -127,7 +128,7 @@ eye in the layer panel, or lower its opacity. The volume does not depend on the 
 |---|---|---|
 | **Base** | The surface under the pile you work on. See the table below. **Flat elevation** sets the plane of **Flat**. | Lowest perimeter for a drawn polygon; Best-fit plane for a detected pile |
 | **Sensitivity** | How easily the detection separates the pile from the ground, from 0 to 1. Higher values find lower piles, but can take in nearby ground. | 0.50 |
-| **Search radius (m)** | How far from your click Hub looks for the edge of the pile. A pile that is longer than this area is not found whole: use a radius that contains the whole pile. It is used by **Click map** only, not by **Find all**. | 50 |
+| **Search radius** | In metres. How far from your click Hub looks for the edge of the pile. A pile that is longer than this area is not found whole: use a radius that contains the whole pile. It is used by **Click map** only, not by **Find all**. | 50 |
 | **Material** | The material that gives the weight and the cost. **+ Custom…** lets you type a density and a cost for this pile only. The density must be more than 0 and at most 30 t/m³ (the panel says the limit in your unit, for example **Density must be greater than 0**); with a density that is refused, **Weight** and **Est. cost** say why instead of disappearing. | none |
 
 <Screenshot id="analyse/stockpile--base-methods" />
@@ -143,9 +144,9 @@ eye in the layer panel, or lower its opacity. The volume does not depend on the 
 
 | Result | What it is |
 |---|---|
-| **Cut volume** | The material above the base plane. |
-| **Fill volume** | The space below the base plane. It is not shown when the method makes it 0. |
-| **Net volume** | Cut minus fill. |
+| **net volume** | Cut minus fill. The large figure at the top of the result. |
+| **Cut** | The volume of the material above the base plane. |
+| **Fill** | The volume of the space below the base plane. When the method makes it 0, the panel says **Fill volume is not applicable for the selected base plane method.** |
 | **2D area** / **3D surface** | The area of the outline on the map, and of the surface of the pile. |
 | **Base elevation** | The elevation of the base plane. |
 | **Confidence** | For a detected pile: how sure Hub is of the outline. It is below 50 % when the outline does not reach the foot of the pile. |
@@ -165,14 +166,14 @@ of the **Units** tab. The currency is a label: Hub does not convert prices.
 
 With imperial units, volumes are in yd³, weights in short tons and prices per short ton. The
 label of the pile on the map and in the **Measurement List** follow the units too, after
-**Map Settings > Measurement Units > Convert** and after you reload the page: they show yd³ and
+**Map Settings** > **Measurement units** > **Convert** and after you reload the page: they show yd³ and
 ST/yd³. The saved values stay metric. Areas follow the same scale as the
 [measurements](/hub-guide/measure/map.mdx#units). A saved pile keeps the material it was weighed
 with.
 
 ## Limits & requirements
 
-- **Stockpile Volume** shows when the map has a raster with one band. It is off while the map is split.
+- **Stockpile Volume** shows when the map has a raster with one band. While the map is split, a click on it turns split compare off and opens the panel.
 - Layers, opacity, order and eye are not part of the address. A user with write access saves them in a
   [saved view](/hub-guide/viewing/map-views.mdx).
 - **Edit materials…** needs a signed-in account.

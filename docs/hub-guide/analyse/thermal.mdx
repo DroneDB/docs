@@ -26,14 +26,15 @@ temperature range and tells you the temperature of any point you click.
 1. Open the thermal raster on the map. Click **Raster Analysis** in the toolbar at the top right.
    For a thermal raster, the panel is named **Thermal**.
 
-2. Read the **Temperature Range** of the raster: the lowest and the highest temperature of the pixels that have a value. Select the **Unit**: **Celsius (°C)**,
+2. Read the temperatures of the raster under **Range**: the line **Data** gives the lowest and the highest temperature of the pixels that have a value.
+   To change the unit, open **Data settings** and select the **Unit**: **Celsius (°C)**,
    **Kelvin (K)** or **Fahrenheit (°F)**. The panel starts in the unit of the file (a Kelvin raster reads in K), and
    every number follows the unit you select: the range, **Inspect**, **Area**, **Profile**, the legend and the contours.
 
-3. Select a thermal **Colormap**. Type a **Rescale** range under **Min** and **Max**, for example `10`
-   and `40`, to give all the colours to the temperatures you care about. The fields start with the range of the raster;
-   clear them to go back to the automatic range. A rescale keeps its temperatures when you change the unit: `10` to `40` in °C
-   becomes `283.15` to `313.15` in K, and the label says **Rescale (°C)** while the unit that you typed it in is not the one shown.
+3. Select a thermal colormap in **Colors**. Type a range in the two fields of **Range** (**Min** and **Max**), for example `10`
+   and `40`, to give all the colours to the temperatures you care about. The fields start with the default stretch of the raster;
+   clear them to go back to the automatic range, or click **Fit to data** to take the whole range of the data. A range keeps its temperatures when you change the unit: `10` to `40` in °C
+   becomes `283.15` to `313.15` in K, and the label says **Range (°C)** while the unit that you typed it in is not the one shown.
 
 4. Click **Inspect**, then click on the map. A label shows the value at that point. Press `Esc` to
    stop.
@@ -41,7 +42,7 @@ temperature range and tells you the temperature of any point you click.
    <Screenshot id="analyse/thermal--inspect" />
 
 5. Click **Profile** and draw a line to see the temperatures along it. See
-   [Elevation profile](/hub-guide/analyse/elevation-profile.mdx); the chart is the **Thermal Profile**.
+   [Elevation profile](/hub-guide/analyse/elevation-profile.mdx); the chart is the **Thermal profile**.
 
 </Steps>
 
@@ -49,12 +50,13 @@ temperature range and tells you the temperature of any point you click.
 
 | Option | What it does | Default |
 |---|---|---|
-| **Unit** | **Celsius (°C)**, **Kelvin (K)** or **Fahrenheit (°F)**. The server converts the values from the unit of the file, so a value is never shifted twice. | The unit of the file |
-| **Colormap** | Ironbow, White Hot, Black Hot, Arctic, Lava, Inferno, Magma, Plasma. | Ironbow |
-| **Rescale** | The lowest and the highest value of the colormap, in the **Min** and **Max** fields, in the unit shown. A link to the map keeps the unit of the rescale. | The default stretch of the raster (its mean ± 2.33 standard deviations, inside its range) |
+| **Unit** | In **Data settings**: **Celsius (°C)**, **Kelvin (K)** or **Fahrenheit (°F)**. The server converts the values from the unit of the file, so a value is never shifted twice. | The unit of the file |
+| **Colors** | Ironbow, White Hot, Black Hot, Arctic, Lava, Inferno, Magma, Plasma. | Ironbow |
+| **Range** | The lowest and the highest value of the colormap, in the **Min** and **Max** fields, in the unit shown. **Fit to data** takes the range of the data. A link to the map keeps the unit of the range. | The default stretch of the raster (its mean ± 2.33 standard deviations, inside its range) |
 | **Inspect** | Shows the value at the point you click. | — |
-| **Original** | Shows the raster without the colormap. | — |
-| **Export**, **Visible extent** | Downloads the raster as you see it, as a styled GeoTIFF picture in the coordinate system of the file (**Export styled image (RGBA GeoTIFF, in the CRS of the file)**): colours, not temperatures. **Visible extent** exports the part under the map. A task shows the progress and a **Cancel** button. See [Export a raster](/hub-guide/processing/export-raster.mdx). | — |
+| **Reset** | Puts the colormap, the range, the unit and the **NoData** value back to their defaults. | — |
+| **Original** | Shows the raster without the colormap. Click **Hide orig.** to go back. | — |
+| **Export** | A menu. **Export styled image (RGBA GeoTIFF, in the CRS of the file)** downloads the raster as you see it, as a styled GeoTIFF picture in the coordinate system of the file: colours, not temperatures. **Export visible extent** exports the part under the map. A task shows the progress and a **Cancel** button. See [Export a raster](/hub-guide/processing/export-raster.mdx). | — |
 
 ## How Hub finds the temperatures
 
@@ -86,7 +88,7 @@ recognised, and its wide and zoom pictures (not thermal) no longer marked as the
 A thermal mosaic that Hub does not recognise as thermal opens as a value raster. The panel is then
 **Raster Analysis**, with the colormaps of other single-band rasters, and the values are those of
 the file. The Hat Creek mosaics of the example open like this: their values are tenths of a degree Celsius (157 is 15.7 °C) and 0 is no data.
-Type `0` in **NoData value**, and read the values as tenths of a degree. The contour dialog says **value**, not elevation, for such a raster.
+Type `0` under **NoData** in **Data settings**, and read the values as tenths of a degree. The contour dialog says **value**, not elevation, for such a raster.
 
 ## Limits & requirements
 
@@ -95,7 +97,7 @@ Type `0` in **NoData value**, and read the values as tenths of a degree. The con
   colours: hide that raster with its eye in the layer panel.
 - A thermal photo (a radiometric JPEG) has no **Raster Analysis** on the map. Read its temperatures in the
   [photo viewer](/hub-guide/viewing/photos.mdx), or process the photos into a thermal orthophoto first.
-- **Export** is greyed out when the server estimates the file (the pixels that have a value, 4 bytes each) as larger than its export limit; the panel says the estimate and the limit under it, and **Visible extent** exports a part. See [Export a raster](/hub-guide/processing/export-raster.mdx).
+- The whole-file item of the **Export** menu is greyed out when the server estimates the file (the pixels that have a value, 4 bytes each) as larger than its export limit; the item says the estimate and the limit, and **Export visible extent** exports a part. See [Export a raster](/hub-guide/processing/export-raster.mdx).
 
 ## Related
 

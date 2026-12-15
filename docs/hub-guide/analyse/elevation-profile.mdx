@@ -32,14 +32,14 @@ along the line.
    `Enter` to finish. Press `Esc` or click **Stop** to cancel. See the
    [gestures of the map tools](/hub-guide/measure/map.mdx#keys-and-gestures).
 
-3. The **Value Profile** chart shows the values along the line, from its start. Move the pointer
+3. The **Value profile** card shows the values along the line, from its start. Move the pointer
    over the chart: a dot shows the same place on the map.
 
    <Screenshot id="analyse/elevation-profile--chart" />
 
 4. Click the expand button under the chart (tooltip **Show the chart larger**) to open it in a wide window. The pointer still shows its place on the map, and the dot goes when you close the window. Click **Export CSV** under the chart to download the samples.
 
-5. Click **Redraw** to draw a new line. The eraser button removes the chart and the line.
+5. Click **Redraw** to draw a new line. The **×** of the card removes the chart and the line.
 
 </Steps>
 
@@ -47,7 +47,7 @@ along the line.
 
 | Option | What it does | Default |
 |---|---|---|
-| **Unit** | The unit the chart shows with the values, for example `m`. On a thermal raster it is the **Celsius (°C)** or **Kelvin (K)** choice of the panel. | Read from the file; else `m` for an elevation model and none for other rasters |
+| **Unit** | In **Data settings** of the panel: the unit the chart shows with the values, for example `m`. On a thermal raster it is the **Celsius (°C)**, **Kelvin (K)** or **Fahrenheit (°F)** choice of the panel. | Read from the file; else `m` for an elevation model and none for other rasters |
 | **Profile** / **Redraw** | Draws a new line. The current line goes. | — |
 | **Export CSV** | Downloads the samples as `raster-profile.csv`. | — |
 
@@ -61,7 +61,7 @@ saves it with the other [measurements on the map](/hub-guide/measure/map.mdx).
 - Hub samples the line at 256 evenly spaced points.
 - The values are those of the source file in the unit of the band, with its scale and offset applied. A
   sample without a value (a masked or no-data pixel, or a place outside the raster) shows as a gap in the chart.
-  The profile uses the **NoData value** of the panel, as [Inspect and Area](/hub-guide/analyse/area-statistics.mdx) do.
+  The profile uses the **NoData** value of the panel, as [Inspect and Area](/hub-guide/analyse/area-statistics.mdx) do.
 - The distances on the chart follow the units of your [preferences](/hub-guide/account/preferences.mdx),
   as the measurements on the map: m up to 100 m, then km, or ft. The values stay in the **Unit** of
   the raster.

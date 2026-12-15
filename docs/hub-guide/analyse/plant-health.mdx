@@ -33,12 +33,16 @@ a colormap. Nothing is processed in advance: you can change the index at any tim
 
 2. In the **Plant Health** panel, select a **Formula**, for example **NDVI – Normalized Difference Vegetation
    Index**. Each item starts with the short name, so it reads even when the full name is cut. The panel names the
-   camera it found (for example **MicaSense RedEdge-MX**) and, when it knows the camera, a **Preset**.
+   camera it found under its title (for example **MicaSense RedEdge-MX**) and, when it knows the camera, has a **Preset**.
+   While Hub reads the statistics of the new formula, a chip on the map says **Computing NDVI…** and the histogram of
+   the formula before is dimmed and cannot be dragged. Then the map draws the new formula. **None (bands only)** draws the
+   bands at once.
 
    <Screenshot id="analyse/plant-health--ndvi" />
 
-3. Select a **Colormap** and a **Stretch**. Drag the handles of the **Histogram** to set the range
-   of values the colormap covers.
+3. Select the colormap in **Colors** and a **Stretch**. Drag the handles of the histogram, under
+   **Range**, to set the range of values the colormap covers. One line under the histogram gives the
+   Min, Max, Mean and σ (standard deviation) of the first band of the raster.
 
 4. To learn what each index shows, click the information button next to **Formula**. The
    **Vegetation index formulas** dialog gives each formula its short and full name, **What it measures**, the **Formula**, the
@@ -47,10 +51,10 @@ a colormap. Nothing is processed in advance: you can change the index at any tim
 
    <Screenshot id="analyse/plant-health--formulas-dialog" />
 
-5. The buttons at the foot of the panel stay in view when the panel scrolls: **Reset**, **Original**, **Copy Link** and **Export**.
-   Click **Copy Link** to copy a link that opens the map with the same **Formula**, **Colormap** and
-   **Rescale** (a toast says **Link copied to the clipboard**), or **Export** to download the result as a
-   styled GeoTIFF picture (**Visible extent** downloads the part under the map). The export is a task with
+5. The buttons at the foot of the panel stay in view when the panel scrolls: **Reset**, **Original**, **Link** and **Export**.
+   Click **Link** to copy a link that opens the map with the same **Formula**, colormap and
+   **Range** (a toast says **Link copied to the clipboard**), or **Export** to download the result as a
+   styled GeoTIFF picture (**Export visible extent** downloads the part under the map). The export is a task with
    a **Cancel** button: see [Export a raster](/hub-guide/processing/export-raster.mdx).
 
 </Steps>
@@ -62,13 +66,13 @@ a colormap. Nothing is processed in advance: you can change the index at any tim
 
 | Option | What it does | Default |
 |---|---|---|
-| **Preset** | A band combination or an index made for the camera that took the images, for example **True Color** or **Color Infrared**. It shows when Hub knows the camera, and lists only the presets whose bands the raster has. A preset of an index sets its **Formula** and **Colormap**. | — |
+| **Preset** | A band combination or an index made for the camera that took the images, for example **True Color** or **Color Infrared**. It shows when Hub knows the camera, and lists only the presets whose bands the raster has. A preset of an index sets its **Formula** and its colormap (**Colors**). | — |
 | **Formula** | The vegetation index, as **NDVI – Normalized Difference Vegetation Index**. **None (bands only)** shows the bands; see [Colormaps, bands & histogram](/hub-guide/analyse/colormaps.mdx). | None |
-| **Colormap** | The colours of the index. | Red-Yellow-Green |
+| **Colors** | The colormap of the index. | Red-Yellow-Green |
 | **Stretch** | How Hub maps the values to the colours: **Percentile (2%-98%)**, **Min / Max**, **Std Dev (±2σ)** or **Custom**. | Percentile |
-| **Rescale** | The minimum and the maximum value, for example `-1,1`. Empty: automatic. | Automatic |
+| **Range** | The minimum and the maximum value, in the **Min** and **Max** fields. Empty: automatic. | Automatic |
 | **Reset** | Puts all options back to their defaults. | — |
-| **Original** | Shows the raster without the index. | — |
+| **Original** | Shows the raster without the index. Click **Hide orig.** to go back. | — |
 
 ### Indices
 
@@ -107,8 +111,8 @@ without a blue band, no **Color Infrared** without a near-infrared one. Its prof
   **Single band image. Use Merge Multispectral to combine bands for vegetation indices.** The merge of
   the bands of a MicaSense, Sequoia or DJI capture keeps the camera data, so Plant Health opens the
   merged file.
-- **Export** is greyed out when the server estimates the file (the pixels that have a value, 4 bytes each) as larger than its export limit; the panel says the estimate and the limit under it, and **Visible extent** exports a part. See [Export a raster](/hub-guide/processing/export-raster.mdx).
-- The **Histogram** covers the range the index can have (NDVI: -1 to 1), narrowed to the values near
+- The whole-file item of the **Export** menu is greyed out when the server estimates the file (the pixels that have a value, 4 bytes each) as larger than its export limit; the item says the estimate and the limit, and **Export visible extent** exports a part. See [Export a raster](/hub-guide/processing/export-raster.mdx).
+- The histogram covers the range the index can have (NDVI: -1 to 1), narrowed to the values near
   the bulk of the data (within one spread of the 2nd to 98th percentiles). Only values outside the range the index can have are
   **Outliers**: then a note under the histogram says **Outliers: the values go from … to …** with the real lowest and highest values. An
   index with values inside its own range has no note, and an index with no range of its own says **The histogram shows

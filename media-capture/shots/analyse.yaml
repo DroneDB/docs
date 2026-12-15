@@ -303,7 +303,7 @@
   waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
   actions:
     - click: "[aria-label='Raster Analysis']"
-    - wait: "text=Value Range"
+    - wait: "[data-testid='rescale-data-range']"   # the Data line under Range: the range of the raster
   highlight: "role=button[name='Profile']"
   crop: null
   blocked: null
@@ -410,7 +410,7 @@
     - click: "button[title='Click on the map to detect a pile at that point']"
     - wait: 1000                                # a map click right after the button is not taken as a detection
     - mouse: { click: [823, 775] }              # the sand pile: about 6.8 m³ and 15 m², on a Best-fit plane
-    - wait: "text=Net volume"
+    - wait: "[data-testid='stockpile-net-volume']"
     - select: { selector: "#stockpile-volume-panel-material", value: gravel }
     - wait: 1500
   highlight: null
@@ -429,7 +429,7 @@
   waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
   actions:
     - click: "[aria-label='Stockpile Volume']"
-    - wait: "text=Base Plane Method"
+    - wait: "#stockpile-volume-panel-base-plane-method"
   highlight: "[aria-label='Stockpile Volume']"
   crop: null
   blocked: null
@@ -456,7 +456,7 @@
     - click: "button[title='Click on the map to detect a pile at that point']"
     - wait: 1000                                # a map click right after the button is not taken as a detection
     - mouse: { click: [583, 624] }              # the sand pile: about 6.8 m³ and 15 m², on a Best-fit plane
-    - wait: "text=Net volume"
+    - wait: "[data-testid='stockpile-net-volume']"
   highlight: "button[title='Click on the map to detect a pile at that point']"
   crop: null
   blocked: null
@@ -494,7 +494,7 @@
     - mouse: { click: [582, 698] }
     - mouse: { click: [619, 688] }
     - mouse: { dblclick: [647, 661] }   # a double click finishes the polygon
-    - wait: "text=Net volume"
+    - wait: "[data-testid='stockpile-net-volume']"
     - wait: 1500
   highlight: "[data-testid='stockpile-draw-btn']"
   crop: null
@@ -522,7 +522,7 @@
     - click: "button[title='Click on the map to detect a pile at that point']"
     - wait: 1000                                # a map click right after the button is not taken as a detection
     - mouse: { click: [583, 624] }              # the sand pile: about 6.8 m³ and 15 m², on a Best-fit plane
-    - wait: "text=Net volume"
+    - wait: "[data-testid='stockpile-net-volume']"
     - select: { selector: "#stockpile-volume-panel-material", value: gravel }
     - wait: "text=Est. cost"
   highlight: "div:has(> #stockpile-volume-panel-material)"   # the label and the list: a box round the list alone covers the label
@@ -557,7 +557,7 @@
     - click: "button[title='Click on the map to detect a pile at that point']"
     - wait: 1000                                # a map click right after the button is not taken as a detection
     - mouse: { click: [583, 624] }              # the sand pile: about 6.8 m³ and 15 m², on a Best-fit plane
-    - wait: "text=Net volume"
+    - wait: "[data-testid='stockpile-net-volume']"
     - wait: 1500
   highlight: null
   crop: null
@@ -583,7 +583,7 @@
 
 - id: analyse/area-statistics--value-range
   type: screenshot
-  alt: The value range of a DSM and the value of a point read with Inspect, kept in the panel with its latitude and longitude
+  alt: The range of a DSM under Range, and the value of a point read with Inspect, kept in the Spot value card with its latitude and longitude
   page: hub-guide/analyse/area-statistics
   open: { org: odx, ds: micasense, path: odm_dem/dsm.tif, view: map }
   base: hub
@@ -591,7 +591,7 @@
   waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
   actions:
     - click: "[aria-label='Raster Analysis']"
-    - wait: "text=Value Range"
+    - wait: "[data-testid='rescale-data-range']"   # the Data line under Range: the range of the raster
     - click: "role=button[name='Inspect']"
     - wait: 800                                        # the map takes the click once Inspect is on
     - mouse: { click: [700, 460] }
@@ -611,11 +611,11 @@
   waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
   actions:
     - click: "[aria-label='Raster Analysis']"
-    - wait: "text=Value Range"
+    - wait: "[data-testid='rescale-data-range']"   # the Data line under Range: the range of the raster
     - click: "[data-testid='raster-area-stats-btn']"   # Area (its name is also in Measure Area)
     - mouse: { click: [600, 380] }                     # one corner of the rectangle
     - mouse: { click: [820, 540] }                     # the opposite corner: the statistics are asked
-    - wait: "text=Median:"
+    - wait: "[data-testid='raster-area-stats'] dl"
     - wait: 1000
   highlight: "[data-testid='raster-area-stats']"
   crop: null

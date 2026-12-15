@@ -37,8 +37,8 @@ colormap and the range of values.
    <Screenshot id="analyse/colormaps--bands" />
 
 3. To set the range of values, select a **Formula**, for example NDVI (see
-   [Plant health](/hub-guide/analyse/plant-health.mdx)). Drag the handles of its **Histogram**:
-   Hub stretches the colours over that range. With **None (bands only)** the panel has no
+   [Plant health](/hub-guide/analyse/plant-health.mdx)). Drag the handles of its histogram, under
+   **Range**: Hub stretches the colours over that range. With **None (bands only)** the panel has no
    histogram.
 
    <Screenshot id="analyse/colormaps--histogram" />
@@ -54,16 +54,18 @@ colormap and the range of values.
 
 2. A raster of values (an elevation model, a thermal mosaic) is painted when it opens, with
    **Viridis** (**Ironbow** for a thermal raster) over its default stretch, so it is not a black and
-   white mask. The map and the export draw the same colours. Select another **Colormap**.
-   Type a **Rescale** range under **Min** and **Max**, for example `0` and `50`. Both fields start
-   with the default stretch of the raster; clear both for the automatic range. Hub checks the range before it applies it: both numbers must be numbers, **Min** below
+   white mask. The map and the export draw the same colours. Select another colormap in **Colors**.
+   Type a range in the two fields of **Range** (**Min** and **Max**), for example `0` and `50`. Both fields start
+   with the default stretch of the raster; clear both for the automatic range. The line **Data** under
+   the fields gives the lowest and the highest value of the raster, and **Fit to data** takes them as the
+   range. Hub checks the range before it applies it: both numbers must be numbers, **Min** below
    **Max**, and an error under the field names the problem. The map keeps the last valid range meanwhile,
    so a typo does not blank the layer.
 
    <Screenshot id="analyse/colormaps--colormap-dropdown" />
 
-3. Click **Reset** to put the colormap, the **Rescale** range, the **Unit** and the **NoData value** back
-   to the defaults of the raster.
+3. Click **Reset** at the foot of the panel to put the colormap, the range, the **Unit** and the
+   **NoData** value back to the defaults of the raster. **Unit** and **NoData** are under **Data settings**.
 
 </Steps>
 
@@ -72,13 +74,13 @@ colormap and the range of values.
 | Option | Panel | What it does | Default |
 |---|---|---|---|
 | **Bands (R,G,B)** | Plant Health | The band that shows as red, green and blue. It shows for rasters with more than three bands. | The bands Hub matched to the camera |
-| **Histogram** | Plant Health | The values of the first band, with two handles that set the range. Far outliers are left out, and a note names them; see [Plant health](/hub-guide/analyse/plant-health.mdx). | — |
-| **Colormap** | Plant Health (with a formula), Raster Analysis | The colours of the values. | Red-Yellow-Green (index), Viridis (raster), Ironbow (thermal) |
-| **Rescale** | Both | The lowest and the highest value of the colormap, in the **Min** and **Max** fields. Clear both for the automatic range. | The default stretch of the raster: its mean ± 2.33 standard deviations, kept inside its range (from the server; an 8-bit raster of several bands keeps its own colours) |
-| **Unit** | Raster Analysis | The unit that the panel shows with the values, for example `m`. | Read from the file; else `m` for an elevation model and none for other rasters |
-| **Reset** | Both | Puts the colormap, the **Rescale** range, the **Unit** and the **NoData value** back to their defaults. | — |
-| **Original** | Both | Shows the raster without the styling. Click **Hide Orig.** to go back. | — |
-| **Export**, **Visible extent** | Both | Downloads the raster, the whole raster or the part under the map. With a formula, or with a colormap on a single band such as a DEM, it is the styled GeoTIFF picture that you see (**Export styled image (RGBA GeoTIFF, in the CRS of the file)**); with several bands and no formula it is the bands scaled to 8 bits, with no colormap (**Export scaled bands (8-bit GeoTIFF, in the CRS of the file)**). It is never the values. See [Export a raster](/hub-guide/processing/export-raster.mdx). | — |
+| Histogram | Plant Health | Under **Range**. The values of the first band, with two handles that set the range. Far outliers are left out, and a note names them; see [Plant health](/hub-guide/analyse/plant-health.mdx). | — |
+| **Colors** | Plant Health (with a formula), Raster Analysis | The colormap: the colours of the values. | Red-Yellow-Green (index), Viridis (raster), Ironbow (thermal) |
+| **Range** | Both | The lowest and the highest value of the colormap, in the **Min** and **Max** fields. Clear both for the automatic range. In Raster Analysis, **Fit to data** takes the range of the data. | The default stretch of the raster: its mean ± 2.33 standard deviations, kept inside its range (from the server; an 8-bit raster of several bands keeps its own colours) |
+| **Unit** | Raster Analysis, under **Data settings** | The unit that the panel shows with the values, for example `m`. | Read from the file; else `m` for an elevation model and none for other rasters |
+| **Reset** | Both | Puts the colormap, the range, the **Unit** and the **NoData** value back to their defaults. | — |
+| **Original** | Both | Shows the raster without the styling. Click **Hide orig.** to go back. | — |
+| **Export** | Both | A menu that downloads the whole raster, or the part under the map with **Export visible extent**. With a formula, or with a colormap on a single band such as a DEM, it is the styled GeoTIFF picture that you see (**Export styled image (RGBA GeoTIFF, in the CRS of the file)**); with several bands and no formula it is the bands scaled to 8 bits, with no colormap (**Export scaled bands (8-bit GeoTIFF, in the CRS of the file)**). It is never the values. See [Export a raster](/hub-guide/processing/export-raster.mdx). | — |
 
 ### Colormaps
 
@@ -92,16 +94,17 @@ colormap and the range of values.
 
 - **Raster Analysis** shows in the toolbar when the map shows a raster with one data band, or a
   thermal image. With two or more such rasters, a **Raster** selector sets the one it
-  works on (**Elevation model** in Stockpile Volume). A raster on top with full opacity hides the colormap of the one below: hide it with
+  works on (**Model** in Stockpile Volume). A raster on top with full opacity hides the colormap of the one below: hide it with
   its eye in the layer panel, or lower its opacity.
-- **Export** is greyed out when the server estimates the file (the pixels that have a value, 4 bytes each) as larger than its export limit; the panel says the estimate and the limit under it, and **Visible extent** exports a part. See [Export a raster](/hub-guide/processing/export-raster.mdx).
+- The whole-file item of the **Export** menu is greyed out when the server estimates the file (the pixels that have a value, 4 bytes each) as larger than its export limit; the item says the estimate and the limit, and **Export visible extent** exports a part. See [Export a raster](/hub-guide/processing/export-raster.mdx).
 - The settings apply to what you see. They do not change the file.
-- The buttons of the panel (**Inspect**, **Area**, **Contours**, **Reset**, **Original**, **Export**…) stay in a footer that is always in view; a fade over
-  the bottom of the panel says that more is above them. A styled raster has a [legend](/hub-guide/analyse/plant-health.mdx) on the map.
+- The tools of the panel (**Profile**, **Inspect**, **Area**, **Contours**) are in a bar under its title, and **Reset**, **Original** and
+  **Export** are in a footer. Both stay in view when the panel scrolls; a fade over the bottom of the panel says that more is above the footer. A styled raster has a [legend](/hub-guide/analyse/plant-health.mdx) on the map.
 - The style stays on the map when you close **Raster Analysis** or **Plant Health**, and a closed panel
   changes nothing. Only an edit or **Reset** changes it. Opening **Stockpile Volume** does not
-  recolour the raster, and changing the colormap or the range swaps the tiles in place, so the
-  map does not go blank. A layer that a [saved view](/hub-guide/viewing/map-views.mdx) records keeps the
+  recolour the raster. When you change the colormap or the range, each part of the map shows the new
+  colours as soon as its tile has loaded, and the old colours do not come back in between. A
+  return to a style you used before shows at once. A layer that a [saved view](/hub-guide/viewing/map-views.mdx) records keeps the
   style of the view.
 - A raster with more than 8 bits per sample, such as a 16-bit multispectral orthophoto, opens stretched over the range of its values (about its mean ± 2.33 standard deviations), not over the whole 16-bit range, so it is not almost black.
 
