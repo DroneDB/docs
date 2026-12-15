@@ -1,6 +1,6 @@
 ---
 title: "Upgrading"
-description: "Update Registry, upgrade to Registry 3.0 with DroneDB 2.6, and move old datasets to COPC point clouds and bm3d 3D models."
+description: "Update Registry, upgrade to Registry 3.0, and move old datasets to COPC point clouds and bm3d 3D models."
 ---
 
 ## Update Registry
@@ -47,12 +47,12 @@ links to the release pages on GitHub. Embedded views (`?embed=1`) skip the check
 Branding files in `data/branding/` are never touched by the upgrade (see
 [Hub UI customization](/self-hosting/configuration.mdx#hub-ui-customization)).
 
-## Upgrade to Registry 3.0 (DroneDB 2.6)
+## Upgrade to Registry 3.0
 
-Registry 3.0 needs DroneDB 2.6 or later (the image and the Windows release ship DroneDB 2.6.0): a
-1.x library or a 2.x before 2.6 stops the start, with a message that names the C API version that
-Registry needs. On a server without Docker, install the DroneDB 2.6.0 package before you start
-Registry 3.0. It changes the deployment in a few places.
+Registry 3.0 needs the DroneDB 2 release that its release notes name. The Docker image and the
+Windows release ship it. A 1.x library or an older 2.x stops the start, with a message that names the
+C API version that Registry needs. On a server without Docker, install that DroneDB package before you
+start Registry 3.0. The upgrade changes the deployment in a few places.
 
 ### Before the upgrade
 
@@ -66,7 +66,11 @@ Registry 3.0. It changes the deployment in a few places.
    when the `Secret` or the `ThumbnailGeneratorToken` (new in 3.0) is empty and no other source (for
    example the environment variable `AppSettings__ThumbnailGeneratorToken`) gives it: then
    `appsettings.json` must be writable at the first start, or a start with a read-only file stops with a
-   message that names the missing key. Setting both keys beforehand avoids the write. `MaxZipMemoryThreshold`
+   message that names the missing key. Setting both keys beforehand avoids the write. Do this when several
+   Registry containers share one `appsettings.json` (the Compose setup): otherwise each container writes
+   its own token into the file at its first start, the last one wins, and the thumbnails of the others
+   are refused. `--check` reads the file as the user of the container (uid `1654`): a file with mode
+   `600` that another user owns cannot be read. `MaxZipMemoryThreshold`
    and `DataProtectionKeysPath` no longer have any effect and can be removed.
 3. **Give the data to the container user.** The image runs Registry as the user `registry`
    (uid/gid `1654`), no longer as root. The first start gives `/data`, `/data/temp`,
@@ -79,6 +83,11 @@ Registry 3.0. It changes the deployment in a few places.
    ```bash
    sudo chown -R 1654:1654 ./data ./appsettings.json
    ```
+
+   The start checks the owner of `/data` itself, not of the folders in it. If you mount folders
+   under `/data` one by one (for example `/data/datasets` and `/data/ClientApp`), the start does not
+   give them to the user `registry`, and Registry cannot write there: `chown` them, or list them in
+   `REGISTRY_EXTRA_OWNED_PATHS` (separated by spaces) on every Registry service.
 
 4. **Reverse proxy.** Set `KnownProxies` and `KnownNetworks` (see
    [Reverse proxy](/self-hosting/production.mdx#reverse-proxy)). Without them, Registry ignores the forwarded
@@ -95,6 +104,16 @@ Registry 3.0. It changes the deployment in a few places.
    ```
 
    On SQLite, write `group_concat(Id)`.
+6. **Stop the old version cleanly.** With MySQL or MariaDB, a Registry 2.x container that `docker stop`
+   kills can leave a prepared XA transaction in the Hangfire database. It keeps its locks, and
+   Registry 3.0 then cannot register its recurring jobs and restarts again and again. After you stop
+   the old services, and before 3.0 starts, run `XA RECOVER;` on the database, and roll back each
+   transaction that it lists with `XA ROLLBACK` and the data that `XA RECOVER FORMAT='SQL';` gives.
+   Registry 3.0 itself stops cleanly.
+7. **Replace the containers.** `docker-compose` 1.x (the Python version) can fail to recreate a
+   running container over a new image (`KeyError: 'ContainerConfig'`) and leave a renamed container.
+   Run `docker compose down` (or `stop` and `rm -f` the services) before `up -d`, or use Docker
+   Compose v2.
 
 ### After the upgrade
 
@@ -112,6 +131,9 @@ Registry 3.0. It changes the deployment in a few places.
   migration adds the table), no longer in Redis or in a `DataProtectionKeysPath` folder. The keys made
   before are not used: a remote import queued before the upgrade fails and is started again, and a
   password reset link sent before the upgrade is requested again.
+- **Processing nodes of organizations.** Organization administrators can add their own NodeODX nodes,
+  and users can store their own token for a node, unless you turn this off or limit it. See
+  [Processing nodes & features](/self-hosting/processing-nodes.mdx#nodes-that-users-add).
 - **Update check.** Registry 3.0 checks once a day for a new release and sends a few facts about the
   instance. See [Update check](/self-hosting/update-check.mdx) for what it sends and how to turn it off
   (`UpdateCheckCron` set to `disabled`).
@@ -141,7 +163,7 @@ Registry 3.0. It changes the deployment in a few places.
   records each dataset that is done in `.upgrade-rescans.json` in the storage folder; a dataset that
   fails is logged and tried again at the next start. The same job moves the pending-build markers
   of the old layout to one marker per file, so a build that waited for a file keeps waiting.
-- **Uploads from the Hub.** A dataset that **Upload Files** makes is **Private** unless the user selects
+- **Uploads from the Hub.** A dataset that the **Upload** page of the user menu makes is **Private** unless the user selects
   another visibility. The datasets that earlier uploads made stay as they are (**Public**). A batch that nobody
   commits is rolled back after 24 hours by the hourly job `rollback-abandoned-share-batches`, and
   **Cancel** rolls it back at once. Both keep the files that the batch only replaced and any dataset that has other

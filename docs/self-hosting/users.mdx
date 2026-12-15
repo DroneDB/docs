@@ -34,7 +34,8 @@ manages users, passwords and the admin role, and the Hub hides the page.
 The first start creates the administrator of the [`DefaultAdmin`](/self-hosting/configuration.mdx#defaultadmin)
 setting: `admin` / `password123` (a Docker Compose install takes the password from
 `REGISTRY_ADMIN_PASSWORD`). Change the password at once in **My Account**. The **Delete User**
-button is always disabled for the user `admin`.
+button is always off for the user `admin`, and for your own account. A button that is off says why when
+you point at it, focus it or tap it, for example **The built-in admin account cannot be deleted**.
 
 ## Add a user
 
@@ -108,8 +109,8 @@ which users it did not work for, and why. A search that hides a selected user ta
 
 <Screenshot id="self-hosting/users--delete" />
 
-The **User Deleted Successfully** window lists the organizations and datasets that were
-transferred or deleted, and the share batches that were deleted.
+A notice says that the user is deleted, and the **User Deleted Successfully** window lists the
+organizations and datasets that were transferred or deleted, and the share batches that were deleted.
 
 ## Roles
 

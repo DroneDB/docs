@@ -73,8 +73,8 @@
   auth: admin
   waitFor: { selector: "[aria-label='Search users']", networkIdle: true, extraMs: 300 }
   actions:
-    # the Organizations column button of the second row (docsdemo); the toolbar button has the same text but no title
-    - click: "td [title='Manage Organizations'] >> nth=1"
+    # the Organizations column button of the row of docsdemo: "Manage organizations of docsdemo (n)"
+    - click: "td [title^='Manage organizations of docsdemo']"
     - wait: "text=User Organizations"
   highlight: null
   crop: null
@@ -120,7 +120,7 @@
   auth: admin
   waitFor: { selector: "section[aria-labelledby='usage-contact-title']", networkIdle: true, extraMs: 500 }
   actions: []
-  highlight: "role=button[name='Copy AppSettings JSON']"
+  highlight: "role=button[name='Copy changes'] >> nth=0"          # the one at the top of the page
   crop: null
   blocked: null
 

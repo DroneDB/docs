@@ -377,7 +377,7 @@ Tuning of the queue that writes new files into the index of each dataset. Every 
 | `BatchWindowMs` | `20` | How long the queue waits for more files before it commits a batch. |
 | `MaxBatchSize` | `64` | Most paths in one batch. |
 | `QueueCapacityPerDataset` | `512` | Files that can wait for one dataset before new uploads wait. |
-| `EnqueueTimeoutSeconds` | `120` | How long a request waits for a place in the queue before it fails with a temporary error. |
+| `EnqueueTimeoutSeconds` | `150` | How long an upload waits for the index write of its file before it fails with a temporary error. It is longer than a write on a busy index can take to fail (about 125 s), so the upload gets the real result. |
 | `IdleLaneTrimSeconds` | `1800` (built in) | Seconds the queue of an idle dataset is kept in memory. From 1 to 86400. |
 
 ### Reconciliation
@@ -739,7 +739,7 @@ limits count the waiting tasks too, so tasks that wait for the limit of their us
 | `RemoteNodeRequestTimeoutSeconds` | `30` | Timeout of a request to a remote node |
 | `PhotogrammetryExcludedFolders` | not set | The folders of a photogrammetry result (relative to the bundle, any letter case) that Registry does not import. Not set: `entwine_pointcloud/`, `opensfm/` and `odm_meshing/`. `[]`: import every file. A list excludes only its folders. The skipped files are counted in the task log. |
 | `KeepFailedNodeTasks` | `false` | Keep a failed or cancelled NodeODX task on its node, for debugging. Off: Registry removes it from the node after it copied the output to the log of the task. |
-| `NodeOdx` | `[]` | The default NodeODX nodes for photogrammetry: `Id` (default `default`), `Url`, `Token` (optional), `Title` (optional), `RequiresUserToken` (default `false`: each user adds their own token), `PresetId` (optional) and `MaxImages` (optional). The admin copy of the configuration shows a `Token` that is set as `<CHANGE-ME>`. See [Processing nodes & features](/self-hosting/processing-nodes.mdx#nodeodx-nodes-for-photogrammetry). |
+| `NodeOdx` | `[]` | The default NodeODX nodes for photogrammetry: `Id` (default `default`), `Url`, `Token` (optional), `Title` (optional), `RequiresUserToken` (default `false`; `true`: the node has no `Token` and each user adds their own), `PresetId` (optional) and `MaxImages` (optional). The admin copy of the configuration shows a `Token` that is set as `<CHANGE-ME>`. See [Processing nodes & features](/self-hosting/processing-nodes.mdx#nodeodx-nodes-for-photogrammetry). |
 | `Tools` | `{}` | Tool gating by tool id. See [Processing nodes & features](/self-hosting/processing-nodes.mdx#tool-gating). |
 
 **Nodes that users add:** organization administrators can store their own NodeODX nodes, and users can store a

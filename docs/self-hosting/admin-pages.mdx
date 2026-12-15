@@ -37,9 +37,10 @@ At the top are two cards:
 
 - **Usage and contact**: how this deployment is used and an optional contact address for the
   [update check](/self-hosting/update-check.mdx#declare-how-you-use-registry). **Save** stores them. It is
-  off, with its reason as a tooltip, when nothing changed, and it checks the e-mail address and the consent
-  before it sends.
-- **E-mail templates**: the build notification e-mail. Shown also when e-mail is off, without the test. See
+  off when nothing changed: point at it, focus it or tap it to read why. It checks the e-mail address and the
+  consent before it sends.
+- **E-mail templates**: the build notification and the task notification e-mails. Shown also when e-mail is
+  off, without the test. See
   [Edit the build notification template](/self-hosting/email.mdx#edit-the-build-notification-template).
   **Save** stores the text.
 
@@ -68,7 +69,7 @@ To change a setting:
    invalid nothing is copied: the page says how many fields it refuses and which, and moves the focus to the first one (also
    when its section is closed). In the full file a secret that is set is written as `<CHANGE-ME>`, and the toast lists them
    (**Copied the full file. Fill in: AppSettings:Smtp:Password.**). **Copy changes** never writes a secret that you did not type, and with
-   nothing edited it says **No setting is edited, so there is nothing to copy.**
+   nothing edited it says **No setting is edited, so there is nothing to copy. Copy full file gives every setting.**
 3. Put the keys you changed in `appsettings.json` (or set them as environment variables). The copied
    JSON has the shape that Registry reads: keys that the page only groups (**Update check**, **Cron
    Jobs**, **Cache Expiration** …) are direct keys of `AppSettings`, the nested sections (`Smtp`, `HubOptions`,
@@ -97,8 +98,10 @@ or a copied link shows the same list. The page shows as many tasks as fit the he
 Each row has the owner and the dataset of the task, and the same actions as the Tasks panel of a
 dataset (see [Tasks](/docs/hub-guide/processing/tasks)): open the log, download the result, retry,
 **Cancel** (the stop button) for a task that runs, and **Delete from history** (the trash button) for a
-finished task. Their confirmation windows are titled **Cancel Task** and **Delete Task**. Deleting a task
-also deletes its downloadable result.
+finished task. The dataset is a link: it opens the page of the dataset in a new tab, so the list stays
+where it is. The confirmation windows are titled **Cancel Task** and **Delete task** with the name of the
+tool, for example **Delete task “Export raster (GeoTIFF)”**. Deleting a task also deletes its downloadable
+result.
 
 Dataset builds also appear here, as **Build** tasks with their file path, owner and log. The background
 jobs that run them are in Hangfire.
