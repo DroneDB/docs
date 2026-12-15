@@ -15,6 +15,11 @@
 #   sign, 2 the side with the outside stairs, 3 the garden side).
 # - blocked: data = the showcase data is missing: 3D Tiles (.3tz), video / geo-video,
 #   geo-panorama.
+# - The CAD shots (map--cad-drawing, 3d-viewer--drawing, drawing--*) read the public dataset admin/cad of the
+#   local Registry, folder cadds/: floor_plan_m.dxf, utm32n_site_styled.dxf (+ .prj) and cube_colours.dxf
+#   (+ .prj). The first two are drawings of the DroneDB test data (vector/autocad); cube_colours is its
+#   cube.dxf (+ cube.prj) with the colour of each edge by axis (ACI 1 for X, 3 for Y, 5 for Z), because
+#   cube.dxf has only white lines. The dataset is not in the mirrored showcase datasets yet.
 
 # ---------------------------------------------------------------- map
 - id: viewing/map--zoom-opacity
@@ -116,6 +121,32 @@
   base: hub
   auth: none
   waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 2500 }
+  blocked: null
+
+- id: viewing/map--cad-drawing
+  type: screenshot
+  alt: A georeferenced CAD drawing on the map, with a half-opacity green hatch, a yellow text and a line
+  page: hub-guide/viewing/map
+  open: { org: admin, ds: cad, path: cadds/utm32n_site_styled.dxf, view: map }   # needs the CAD dataset (see the header)
+  base: local
+  auth: none
+  viewport: { width: 1100, height: 900 }   # with the crop, under the size limit
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 3000 }
+  actions:
+    - scroll: { selector: "[aria-label='Map'] canvas", y: -300 }   # zoom in three times at the centre: the texts
+    - wait: 1500                                                   # are 2 m high and show from about 3 px per metre
+    - scroll: { selector: "[aria-label='Map'] canvas", y: -300 }
+    - wait: 1500
+    - scroll: { selector: "[aria-label='Map'] canvas", y: -300 }
+    - wait: 1500
+    - scroll: { selector: "[aria-label='Map'] canvas", y: -300 }
+    - wait: 1500
+    - scroll: { selector: "[aria-label='Map'] canvas", y: -300 }
+    - wait: 1500
+    - drag: { from: [700, 800], to: [540, 501] }   # the green hatch and the text "TILE EDGE" at its left
+    - mouse: { move: [150, 650] }                  # off the features: no hover label
+    - wait: 3000
+  crop: "[aria-label='Map']"         # the basemap makes the whole page over the size limit
   blocked: null
 
 # ---------------------------------------------------------------- map views
@@ -465,6 +496,16 @@
   highlight: "[aria-label='Home']"
   blocked: null
 
+- id: viewing/3d-viewer--drawing
+  type: screenshot
+  alt: A 3D CAD drawing, a cube with red, green and blue edges, in the 3D viewer with the Local coordinates badge
+  page: hub-guide/viewing/3d-viewer
+  open: { org: admin, ds: cad, path: cadds/cube_colours.dxf, view: unified }   # needs the CAD dataset (see the header)
+  base: local
+  auth: none
+  waitFor: { selector: "#unified-viewer [aria-label='Home']", networkIdle: true, extraMs: 5000 }
+  blocked: null
+
 # ---------------------------------------------------------------- splats
 - id: viewing/splats--fly-cameras-quality
   type: clip
@@ -798,4 +839,62 @@
     - wait: "#pdfViewerDialog iframe"
     - wait: 3000
   crop: "#pdfViewerDialog"
+  blocked: null
+
+# ---------------------------------------------------------------- drawing viewer
+# The drawing viewer has no entry in HUB_VIEWS (src/lib/hub.mjs), so these shots give its route as a
+# url: /r/admin/cad/view/<base64 of the path>/drawing. floor_plan_m.dxf is local (no coordinate system) and
+# 1 unit is 1 m. In the dark view at 1440x900 it is fitted at about 18.06 px per metre with the origin at
+# x 268.4, y 863.4 (CSS pixels), so the clicks below land on the 11.43 m wall (10,20 to 21.43,20) and on the
+# 10 x 8 m room (36,28 to 46,36); the snapping puts each click on the exact point.
+- id: viewing/drawing--viewer
+  type: screenshot
+  alt: A floor plan in the drawing viewer, with the layer list, the Distance, Area and Snap tools and the cursor position
+  page: hub-guide/viewing/drawing
+  url: /r/admin/cad/view/Y2FkZHMvZmxvb3JfcGxhbl9tLmR4Zg==/drawing   # needs the CAD dataset (see the header)
+  base: local
+  auth: none
+  waitFor: { selector: "[aria-label='Snap to points']", networkIdle: true, extraMs: 2000 }
+  actions:
+    - mouse: { move: [880, 640] }
+    - wait: 500
+  blocked: null
+
+- id: viewing/drawing--measure
+  type: screenshot
+  alt: A distance of 11.43 m and an area of 80 m2 measured in the drawing viewer, with the snap marker on a corner
+  page: hub-guide/viewing/drawing
+  url: /r/admin/cad/view/Y2FkZHMvZmxvb3JfcGxhbl9tLmR4Zg==/drawing   # needs the CAD dataset (see the header)
+  base: local
+  auth: none
+  waitFor: { selector: "[aria-label='Snap to points']", networkIdle: true, extraMs: 2000 }
+  actions:
+    - click: "[aria-label='Measure a distance']"
+    - mouse: { click: [449, 502] }                 # the 11.43 m wall, end to end
+    - mouse: { click: [655, 502] }
+    - press: Enter
+    - click: "[aria-label='Measure an area']"
+    - mouse: { click: [919, 358] }                 # the 10 x 8 m room, corner by corner
+    - mouse: { click: [1099, 358] }
+    - mouse: { click: [1099, 213] }
+    - mouse: { click: [919, 213] }
+    - press: Enter
+    - click: "[aria-label='Measure a distance']"    # the marker shows while a tool is on
+    - mouse: { move: [813, 413] }                  # 3 px from the end of a wall: the click would land on it
+    - wait: 500
+  blocked: null
+
+- id: viewing/drawing--settings
+  type: screenshot
+  alt: The settings panel of the drawing viewer, with the Background choice and Export PNG and Export PDF
+  page: hub-guide/viewing/drawing
+  url: /r/admin/cad/view/Y2FkZHMvZmxvb3JfcGxhbl9tLmR4Zg==/drawing   # needs the CAD dataset (see the header)
+  base: local
+  auth: none
+  waitFor: { selector: "[aria-label='Snap to points']", networkIdle: true, extraMs: 2000 }
+  actions:
+    - click: "[aria-label='Drawing settings']"
+    - wait: "text=Export PDF"
+    - wait: 500
+  highlight: "[aria-label='Drawing settings']"
   blocked: null

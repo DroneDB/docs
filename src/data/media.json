@@ -1266,11 +1266,46 @@
     "alt": "A textured 3D model in the 3D model viewer",
     "youtubeId": null
   },
+  "viewing/3d-viewer--drawing": {
+    "type": "screenshot",
+    "width": 2880,
+    "height": 1800,
+    "alt": "A 3D CAD drawing, a cube with red, green and blue edges, in the 3D viewer with the Local coordinates badge",
+    "youtubeId": null
+  },
   "viewing/3d-viewer--point-cloud": {
     "type": "screenshot",
     "width": 2880,
     "height": 1800,
     "alt": "A point cloud on its basemap in the 3D viewer",
+    "youtubeId": null
+  },
+  "viewing/drawing--measure": {
+    "type": "screenshot",
+    "width": 2880,
+    "height": 1800,
+    "alt": "A distance of 11.43 m and an area of 80 m2 measured in the drawing viewer, with the snap marker on a corner",
+    "youtubeId": null
+  },
+  "viewing/drawing--settings": {
+    "type": "screenshot",
+    "width": 2880,
+    "height": 1800,
+    "alt": "The settings panel of the drawing viewer, with the Background choice and Export PNG and Export PDF",
+    "youtubeId": null
+  },
+  "viewing/drawing--viewer": {
+    "type": "screenshot",
+    "width": 2880,
+    "height": 1800,
+    "alt": "A floor plan in the drawing viewer, with the layer list, the Distance, Area and Snap tools and the cursor position",
+    "youtubeId": null
+  },
+  "viewing/map--cad-drawing": {
+    "type": "screenshot",
+    "width": 1320,
+    "height": 970,
+    "alt": "A georeferenced CAD drawing on the map, with a half-opacity green hatch, a yellow text and a line",
     "youtubeId": null
   },
   "viewing/map--custom-basemap": {
