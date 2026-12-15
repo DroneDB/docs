@@ -37,7 +37,7 @@ organization.
 bare ground. **DEM** (digital elevation model) is the general term.
 
 **DroneDB** — The open-source software under Hub: a library and the `ddb` command-line tool
-that index, read and convert drone data. See [Developers](/docs/developers).
+that index, read and convert drone data. See [Developers](/developers/index.mdx).
 
 **Embed** — A Hub view in another web page, with an `iframe`. See
 [Share links & embeds](/hub-guide/sharing/links-embeds.mdx).
@@ -91,11 +91,13 @@ overlapping photos. See [Photogrammetry](/hub-guide/processing/photogrammetry.md
 **Point cloud** — A set of 3D points, often millions, that samples the shape of the terrain and
 the objects on it.
 
-**Processing node** — A server that runs photogrammetry (NodeODX). Hub sends the photos to it
-and puts the results in the dataset.
+**Processing node** — A server that runs photogrammetry (NodeODX). Hub sends the photos to it and
+puts the results in the dataset. The server administrator sets up the nodes of the Hub, and an
+organization can add its own, such as a WebODM Lightning account. See
+[Processing nodes of an organization](/hub-guide/processing/processing-nodes.mdx).
 
 **Registry** — The DroneDB server software. Hub is its web interface. You can
-[host it yourself](/docs/self-hosting).
+[host it yourself](/self-hosting/index.mdx).
 
 **Sidecar file** — A file that belongs to another file and has the same base name, for example
 the `.mtl` file of an `.obj` model, or the `_measurements.geojson` file of an orthophoto.

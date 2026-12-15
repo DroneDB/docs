@@ -1,12 +1,12 @@
 [
   {
     "name": "GeoTIFF",
-    "extensions": [".tif", ".tiff"],
+    "extensions": [".tif", ".tiff", ".cog"],
     "category": "raster",
     "entryType": "GeoRaster",
     "view": "Map",
     "builds": "Cloud Optimized GeoTIFF (COG)",
-    "notes": "Orthophotos, elevation models (DSM, DTM), multispectral and thermal mosaics. A TIFF without a coordinate system is an Image."
+    "notes": "Orthophotos, elevation models (DSM, DTM), multispectral and thermal mosaics. A .cog is a GeoTIFF too. A TIFF without a coordinate system is an Image."
   },
   {
     "name": "JPEG 2000",
@@ -168,7 +168,7 @@
     "entryType": "Vector",
     "view": "Map",
     "builds": "GeoPackage, vector tiles (MVT)",
-    "notes": "Upload the .shx and .dbf files (and the .prj, .cpg) with the .shp; a build that misses one waits for it. A .shz is a zipped shapefile."
+    "notes": "Upload the .shx, .dbf, .prj and .cpg files with the .shp. A build without the .shx waits for it; without the .dbf the features have no attributes, and without the .prj DroneDB does not know the coordinate system. A .shz is a zipped shapefile."
   },
   {
     "name": "GeoPackage",
@@ -216,6 +216,15 @@
     "notes": ""
   },
   {
+    "name": "GML",
+    "extensions": [".gml"],
+    "category": "vector",
+    "entryType": "Vector",
+    "view": "Map",
+    "builds": "GeoPackage, vector tiles (MVT)",
+    "notes": "Upload the .xsd or .gfs schema with the same name next to it: it tells the fields and the geometries."
+  },
+  {
     "name": "DXF (CAD drawing)",
     "extensions": [".dxf"],
     "category": "vector",
@@ -235,7 +244,7 @@
   },
   {
     "name": "Photo",
-    "extensions": [".jpg", ".jpeg", ".png", ".webp", ".gif", ".dng", ".tif", ".tiff", ".jp2", ".j2k"],
+    "extensions": [".jpg", ".jpeg", ".png", ".webp", ".gif", ".dng", ".tif", ".tiff", ".cog", ".jp2", ".j2k"],
     "category": "image",
     "entryType": "GeoImage or Image",
     "view": "Photo viewer; map (GeoImage)",
@@ -244,7 +253,7 @@
   },
   {
     "name": "Panorama (360°)",
-    "extensions": [".jpg", ".jpeg", ".png", ".webp", ".gif", ".dng", ".tif", ".tiff", ".jp2", ".j2k"],
+    "extensions": [".jpg", ".jpeg", ".png", ".webp", ".gif", ".dng", ".tif", ".tiff", ".cog", ".jp2", ".j2k"],
     "category": "panorama",
     "entryType": "GeoPanorama or Panorama",
     "view": "Panorama viewer; map (GeoPanorama)",

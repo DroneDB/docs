@@ -152,7 +152,7 @@ curl -H "$AUTH" -X POST $DS/search -F query='*.tif' -F recursive=true
 A path that does not exist answers `200` with `[]`, like an empty folder.
 
 An entry has `path`, `hash`, `type` (a number: see
-[entry types](/docs/reference/formats#entry-types)), `properties`, `mtime`, `size` and, for a
+[entry types](/reference/formats.mdx#entry-types)), `properties`, `mtime`, `size` and, for a
 file with a location, `point_geom` and `polygon_geom`. A buildable entry also has its build
 state and `artifacts` (below).
 
@@ -258,7 +258,7 @@ artifact. `404`: it is not built, or has no artifact of that role.
 ### Builds that wait
 
 A build that misses a companion file (an `.obj` without its `.mtl` or a texture, a `.shp`
-without its `.shx` or `.dbf`) waits for the file. No timer retries it. When the file that the missing
+without its `.shx`) waits for the file. No timer retries it. When the file that the missing
 name stands for arrives (upload, push, move, copy or transfer), the build starts at once. The name is
 a dataset path, or a path relative to the folder of the entry, and letter case is ignored; a file of
 the same name in another folder does not release the build. Each entry has its own marker, so two
@@ -303,6 +303,9 @@ curl -H "$AUTH" -OJ $DS/tasks/$TASK/result   # the file, when the state is Succe
 `VARI` works on an RGB orthophoto. `NDVI` needs a near-infrared band: on an RGB orthophoto the
 request is refused with `400` and the reason. When a task fails, `state` is `Failed` and `error`
 says why, without server paths.
+
+A user runs at most 3 tasks at once (`MaxConcurrentTasksPerUser`). A task started above that limit still
+answers `202`: its state is `Waiting`, and it starts when another task of the user ends.
 
 Poll the status, or open `GET …/tasks/events`, a server-sent event stream that sends a `tasks`
 event when the task list of the dataset changes. Every tool and its parameters are on the

@@ -21,6 +21,7 @@ Thank you for your interest in DroneDB. You can help in several ways:
 | [DroneDB/DroneDB](https://github.com/DroneDB/DroneDB) | The C++ library (`libddb`) and the `ddb` command line |
 | [DroneDB/Registry](https://github.com/DroneDB/Registry) | The Registry server (.NET) |
 | [DroneDB/Hub](https://github.com/DroneDB/Hub) | The Hub web app (Vue), a submodule of Registry |
+| [DroneDB/ddb-tilers](https://github.com/DroneDB/ddb-tilers) | The builders and tilers of COG rasters and COPC point clouds that the library uses |
 | [DroneDB/bm3d](https://github.com/DroneDB/bm3d) | The bm3d 3D model builder and viewer |
 | [DroneDB/gdal-util](https://github.com/DroneDB/gdal-util) | The helper that reads user files with GDAL |
 | [DroneDB/metadata-util](https://github.com/DroneDB/metadata-util) | The helper that reads and writes image metadata |
@@ -29,10 +30,12 @@ Thank you for your interest in DroneDB. You can help in several ways:
 ## Build and test
 
 - DroneDB: [Building from source](/developers/building-from-source.mdx), including how to run the unit
-  and integration tests.
+  and integration tests. The `CONTRIBUTING.md` of the DroneDB repository has the code style and says when
+  to write a test: test a behaviour once, at the lowest layer that shows it, and add another input as a row
+  of an existing table.
 - The C API contract and its version rules: [DroneDB library](/developers/library.mdx#versions-and-abi).
 
 ## Get help
 
-- Read the [FAQ](/docs/reference/faq).
+- Read the [FAQ](/reference/faq.mdx).
 - Write to [support@dronedb.app](mailto:support@dronedb.app).

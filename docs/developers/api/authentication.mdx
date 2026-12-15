@@ -25,11 +25,13 @@ curl -X POST https://hub.dronedb.app/users/authenticate \
 
 `expires` is a time in Unix seconds. A token is valid for the number of days the Registry
 sets (7 by default, `TokenExpirationInDays` in the
-[configuration](/docs/self-hosting/configuration)).
+[configuration](/self-hosting/configuration.mdx)).
 
 Wrong credentials answer `401`. After 5 wrong passwords in a row, the account is locked for 5 minutes:
-every sign-in answers `429` with `Retry-After`, even with the right password. One client address can
-try 10 sign-ins per minute; more answer `429` with `Retry-After` and a ProblemDetails body. Failed HTTP Basic
+every sign-in answers `429` with `Retry-After`, even with the right password. A user name that is no account, or a
+deactivated one, is locked the same way, so the answers do not tell which accounts exist. One client address can
+try 10 sign-ins per minute; more answer `429` with `Retry-After` and a ProblemDetails body. Both `429` answers say
+how long to wait, for example `Too many sign-in attempts, try again in 5 minutes`. Failed HTTP Basic
 credentials (see below) count toward the same 10. A deactivated account cannot sign in. When the Registry checks
 users against LDAP, send the LDAP user name and password the same way. When the Registry uses an
 external authentication service, that service decides, and the form field `token` can replace
@@ -49,9 +51,13 @@ curl -H "Authorization: Bearer $TOKEN" https://hub.dronedb.app/orgs
 Send the header once. A request that sends `Authorization` more than once, even with one of them empty, answers
 `401` like a token that is no longer valid: none of its values is read. The sign-in and the sign-out ignore the header.
 
+A token that the server refuses (expired, ended by a password change, or signed by another server) answers `401`
+on every endpoint, also on one that anonymous callers can read, such as a public dataset: sign in again, or send no
+token to read as an anonymous user.
+
 The Hub web app keeps the token in a cookie (`jwtToken` by default, `AuthCookieName` in the
 configuration). A request with this cookie and no `Authorization` header is authenticated with
-the cookie.
+the cookie. A cookie with a token that the server refuses does not answer `401`: the request is anonymous.
 
 ## Refresh and sign out
 

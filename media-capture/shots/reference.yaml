@@ -2,12 +2,12 @@
 #
 # Demo inputs: none. Read-only shots of the public odm datasets with auth none.
 # The phone shots use a 390×844 viewport: the capture gives the page a screen of the same size,
-# and Hub picks its phone layout from the screen width (767 pixels or less).
+# and Hub picks its phone layout from the window width (less than 576 pixels).
 
 # ---------------------------------------------------------------- FAQ: phones and tablets
 - id: reference/faq--phone-dataset
   type: screenshot
-  alt: A dataset on a phone, with the Browser, Files, Properties, Map and Tasks tabs
+  alt: A dataset on a phone, with the Browser, Files, Properties and Map tabs at the bottom
   page: reference/faq
   url: /r/odm/brighton-beach
   base: hub

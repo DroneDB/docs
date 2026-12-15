@@ -4,7 +4,7 @@ description: "Manage users, roles, storage quotas, organizations and their membe
 ---
 
 These endpoints manage the accounts of a Registry. Most of them need an administrator. For the
-same tasks in the admin pages of Hub, see [Users, organizations & roles](/docs/self-hosting/users).
+same tasks in the admin pages of Hub, see [Users, organizations & roles](/self-hosting/users.mdx).
 To sign in and get a token, see [Authentication](/developers/api/authentication.mdx).
 
 The examples use a self-hosted Registry:
@@ -18,6 +18,7 @@ AUTH="Authorization: Bearer $ADMIN_TOKEN"
 
 | Request | Access | What it does |
 |---|---|---|
+| `GET /users/me` | Signed in | You: `userName`, `email`, `roles` and the slugs of the organizations you own or belong to |
 | `GET /users` | Admin | All users: `userName`, `email`, `roles`, `organizations` |
 | `GET /users/detailed` | Admin | All users with storage, organization and dataset counts |
 | `POST /users` | Admin | Create a user (JSON) |
@@ -160,6 +161,9 @@ These act on the signed-in user.
 | `PUT /orgs/{orgSlug}` | Admin member, owner or administrator | Change it (form fields). Only an administrator may change the owner. |
 | `DELETE /orgs/{orgSlug}` | Admin member, owner or administrator | Delete it **and all its datasets**. A member with Read/Write/Delete gets `403`, and so does the owner of the shared `public` organization (see below). |
 | `GET /orgs/{orgSlug}/locations` | Read access | `[{ "slug", "name", "bbox" }]`, one per dataset: `bbox` is `[minLon, minLat, maxLon, maxLat]` in WGS84, or `null` |
+| `GET /orgs/{orgSlug}/logo` | Read access | The logo image, `404` without one. Use the `logoUrl` of the organization: with its `v` the image can be kept, without it the server sends an `ETag` |
+| `PUT /orgs/{orgSlug}/logo` | Admin member, owner or administrator | Sets the logo: `multipart/form-data` with the field `file`, a PNG, JPEG, WebP or SVG of at most 256 KB (`413` when larger). An SVG is stored without scripts and external references. `200` with `{ "logoUrl" }` |
+| `DELETE /orgs/{orgSlug}/logo` | Admin member, owner or administrator | Removes the logo (`204`) |
 
 The `permissions` of an organization in these answers say what the caller can do there:
 `canRead`, `canWrite`, `canDelete`, `canAdmin` (Admin, the owner or an administrator: edit or delete
@@ -186,8 +190,9 @@ curl -X POST -H "$AUTH" $REG/orgs \
 | `isPublic` | Public: anyone, signed in or not, can read the organization and its public datasets, and `GET /orgs` lists it to every signed-in user |
 | `owner` | A user id. Only an administrator may set an owner other than the caller. |
 
-An organization has `slug`, `name`, `description`, `creationDate`, `owner`, `isPublic`,
-`datasetCount` and `lastModified`. `datasetCount` and `lastModified` are `null` for callers who
+An organization has `slug`, `name`, `description`, `creationDate`, `owner`, `isPublic`, `logoUrl`,
+`datasetCount` and `lastModified`. `logoUrl` is `/orgs/{orgSlug}/logo?v={version}`, relative to the server, or
+`null` when the organization has no logo: the version changes when the logo is replaced. `datasetCount` and `lastModified` are `null` for callers who
 are not the owner, a member or an administrator, and in `GET /orgs/public`. `/locations` hides
 unlisted datasets from those callers.
 
@@ -271,5 +276,5 @@ When the Registry signs users in through LDAP or an external authentication serv
 identities belong to that service. Local user management is then off (`userManagement: false`
 in `GET /sys/features`): users are not created, changed or deleted locally, passwords cannot be
 changed through the API (`403`), and roles and profile come from the service at each sign-in. See
-[LDAP / Active Directory](/docs/self-hosting/ldap) and the
-[configuration](/docs/self-hosting/configuration).
+[LDAP / Active Directory](/self-hosting/ldap.mdx) and the
+[configuration](/self-hosting/configuration.mdx).
