@@ -125,7 +125,7 @@ DroneDB has one version for the library, its C ABI and the release: the `version
 ```bash
 python3 scripts/check-abi.py exports --library build/libddb.so   # the exported symbols equal the manifest (or build/ddb.dll)
 python3 scripts/check-abi.py bump                                # vs the previous release tag: the matching version bump
-python3 scripts/check-abi.py tag --tag v2.16.4                   # a release tag equals package.json
+python3 scripts/check-abi.py tag --tag v2.17.0                   # a release tag equals package.json
 ```
 
 See [DroneDB library (C API)](/developers/library.mdx) for the contract itself.
@@ -212,7 +212,7 @@ The DroneDB build scripts attempt to download a precompiled Obj2Tiles binary aut
 ./scripts/download-obj2tiles.sh build
 ```
 
-The scripts download the release named in `scripts/obj2tiles-version` (v1.12.0 for DroneDB 2.16.4). They put the texture library of Obj2Tiles (`libktx`) in an `obj2tiles-ktx` folder next to the binary, because the DroneDB library links another `ktx` library with the same file name. Copy that folder with Obj2Tiles. DroneDB needs Obj2Tiles v1.10.0 or later.
+The scripts download the release named in `scripts/obj2tiles-version` (v1.12.0 for DroneDB 2.17.0). They put the texture library of Obj2Tiles (`libktx`) in an `obj2tiles-ktx` folder next to the binary, because the DroneDB library links another `ktx` library with the same file name. Copy that folder with Obj2Tiles. DroneDB needs Obj2Tiles v1.10.0 or later.
 
 If Obj2Tiles is unavailable, 3D Tiles generation is skipped as a best-effort artifact; bm3d output and other builds still complete normally.
 

@@ -9,14 +9,14 @@ This page is for integrators who load the library themselves. The `ddb` command 
 
 ## Versions and ABI
 
-The library, its C ABI and the release have **one version**, the `version` of DroneDB's `package.json` (2.16.4 for the current release). It is written into the generated header `ddb_version.h`:
+The library, its C ABI and the release have **one version**, the `version` of DroneDB's `package.json` (2.17.0 for the current release). It is written into the generated header `ddb_version.h`:
 
-| Macro | Value in 2.16.4 |
+| Macro | Value in 2.17.0 |
 |-------|----------------|
-| `DDB_VERSION_MAJOR`, `DDB_VERSION_MINOR`, `DDB_VERSION_PATCH`, `DDB_VERSION_STRING` | `2`, `16`, `4`, `"2.16.4"` |
-| `DDB_ABI_MAJOR`, `DDB_ABI_MINOR` | `2`, `16` (the major and minor of the version) |
+| `DDB_VERSION_MAJOR`, `DDB_VERSION_MINOR`, `DDB_VERSION_PATCH`, `DDB_VERSION_STRING` | `2`, `17`, `0`, `"2.17.0"` |
+| `DDB_ABI_MAJOR`, `DDB_ABI_MINOR` | `2`, `17` (the major and minor of the version) |
 
-The ABI follows semantic versioning: a removed or changed export needs a new major version, a new export at least a new minor. Within a major version the C ABI only grows, and the JSON outputs only gain fields. A host that needs an export or a field of a later minor version checks `DDBGetAbiVersion()` first (`DDBGetAbiVersion() >> 16` is the major, the low 16 bits are the minor, so 2.4 is `0x00020004` and 2.16 is `0x00020010`). A patch release (2.16.4) adds no export. What each ABI added:
+The ABI follows semantic versioning: a removed or changed export needs a new major version, a new export at least a new minor. Within a major version the C ABI only grows, and the JSON outputs only gain fields. A host that needs an export or a field of a later minor version checks `DDBGetAbiVersion()` first (`DDBGetAbiVersion() >> 16` is the major, the low 16 bits are the minor, so 2.4 is `0x00020004` and 2.17 is `0x00020011`). A patch release (2.16.4) adds no export. What each ABI added:
 
 | ABI | Release | Added |
 |-----|---------|-------|
@@ -34,6 +34,7 @@ The ABI follows semantic versioning: a removed or changed export needs a new maj
 | 2.14 | 2.14.0 | No export: the photo properties `cameraRollAxis`, `bandName` and `centralWavelength`, and a footprint that is what the corners of the photo see ([Output contract](#output-contract)) |
 | 2.15 | 2.15.0 | No export: `DDBBuildEx2` reports the phase `model` of a model build ([Builds](#builds)) |
 | 2.16 | 2.16.0 | No export: the rescans are cancellable ([Cancellation](#cancellation)), and the statistics count only the pixels that a raster shows fully opaque ([Raster statistics](#raster-statistics)) |
+| 2.17 | 2.17.0 | `DDBClipPointCloud` (133 in all): the points of a built point cloud inside or outside boxes, as a LAZ file ([Clip a point cloud](#clip-a-point-cloud)); the error reason `outputTooLarge` |
 
 Every release publishes, next to the `.deb` and the Windows zip:
 
@@ -112,6 +113,8 @@ Every export returns a `DDBErr`:
 
 A file that is there and readable but whose content is not what its name says (a text file named `x.jpg`, an empty `.png`) fails the thumbnail exports, `DDBGetRasterInfo` and `DDBGetRasterMetadata` with `DDBERR_EXCEPTION` and the reason `invalidContent` (since 2.16.2). The same call fails the same way until the file changes. The message names the file by its name, not by a path of the server. A file that cannot be read at all (missing, no permission) keeps its error, without a reason.
 
+`DDBClipPointCloud` (since 2.17.0) fails with `DDBERR_INVALIDARGS` and the reason `outputTooLarge` when its file would be larger than its `maxBytes` option ([Clip a point cloud](#clip-a-point-cloud)).
+
 After a failure, read `DDBGetLastError()` (the whole message, UTF-8) and `DDBGetLastErrorReason()` on the same thread, before any other call: the last error belongs to the calling thread and is cleared when a call starts. A failed call leaves its output pointers untouched or NULL; outputs are written only on success. `DDBERR_INVALIDARGS` and `DDBERR_RETRYABLE` are returned by the exports added in 2.0; the older exports keep the codes they returned in 1.x (`DDBERR_EXCEPTION` with the same reason), except for a refused entry path (below), a canceled token and a shutdown, and the raster queries of 2.4: a formula that does not exist, or a place without data, is `DDBERR_INVALIDARGS`.
 
 ## Entry paths
@@ -136,12 +139,13 @@ A cancel token stops the work of a call from another thread:
 3. `DDBCancel(token)` from any thread: the call stops at its next checkpoint and returns `DDBERR_CANCELED`;
 4. `DDBFreeCancelToken(token)` when the host no longer needs it.
 
-The `cancellable` list of `DDBGetCapabilities()` names the exports that honour a token. In 2.0.0 there were 29, in 2.4.0 42, and from 2.16.0 there are 51. `DDBBuildEx2`, `DDBGenerateContoursEx2` and `DDBBuildRasterStatistics` also stop when their progress callback returns non-zero:
+The `cancellable` list of `DDBGetCapabilities()` names the exports that honour a token. In 2.0.0 there were 29, in 2.4.0 42, in 2.16.0 51, and from 2.17.0 there are 52. `DDBBuildEx2`, `DDBGenerateContoursEx2`, `DDBBuildRasterStatistics` and `DDBClipPointCloud` also stop when their progress callback returns non-zero:
 
 - tiles, renders and thumbnails: `DDBTile`, `DDBMemoryTile`, `DDBMemoryTileEx`, `DDBMemoryTileEx2`, `DDBMemoryTileEx3`, `DDBMemoryTileFmt`, `DDBRenderRasterRegion`, `DDBRenderRasterRegionEx`, `DDBRenderRasterRegionEx2`, `DDBRenderRasterIndex`, `DDBRenderRasterIndexEx`, `DDBGenerateThumbnail`, `DDBGenerateMemoryThumbnail`, `DDBGenerateMemoryThumbnailEx`, `DDBGenerateMemoryThumbnailEx2`;
 - exports and builds: `DDBExportRaster`, `DDBExportRaster2`, `DDBExportRaster3`, `DDBBuild`, `DDBBuildEx`, `DDBBuildEx2`, `DDBBuildRasterStatistics`;
 - raster analysis: `DDBGetRasterMetadata`, `DDBGetRasterValueInfo`, `DDBGetRasterValueInfoEx`, `DDBGetRasterValueInfoEx2`, `DDBGetRasterPointValue`, `DDBGetRasterPointValueEx`, `DDBGetRasterPointValuePixelEx`, `DDBGetRasterAreaStats`, `DDBGetRasterAreaStatsEx`, `DDBGetRasterAreaStatsPixelEx`, `DDBGetRasterProfile`, `DDBGetRasterProfileEx`, `DDBCalculateVolume`, `DDBDetectStockpile`, `DDBDetectAllStockpiles`, `DDBGenerateContours`, `DDBGenerateContoursEx`, `DDBGenerateContoursEx2`, `DDBMaskBorders`, `DDBMaskBordersEx`;
 - Gaussian splats: `DDBExportSplatSpz`, `DDBExportSplatTrainingData`;
+- point clouds (since 2.17.0): `DDBClipPointCloud`;
 - deltas: `DDBComputeDeltaLocals`, `DDBApplyDelta`, `DDBApplyDeltaEx`;
 - the index (since 2.16.0): `DDBRescan`, `DDBRescanEx`, `DDBRescanEx2`;
 - the cache: `DDBCleanupCache`.
@@ -274,6 +278,40 @@ On success `output` is a JSON object, to free with `DDBFree`: `{"warnings": ["..
 | `DDBERR_BUSY` | Database contention |
 
 A failed or canceled call may leave a partial `outFolder`: delete it. The export is in the `cancellable` list of `DDBGetCapabilities()`.
+
+## Clip a point cloud
+
+`DDBClipPointCloud(ddbPath, entryPath, outputPath, optionsJson, progress, progressUserData, &output)` (since 2.17.0) writes the points of a built point cloud that are inside, or outside, a set of oriented boxes as a LAZ file. The Registry tools `pointcloud-clip-export` and `pointcloud-clip` ([Processing API](/developers/processing-api.mdx)) call it.
+
+- The source is the artifact `pointcloud.copc` of the entry, the file the viewer shows, so the boxes are in its coordinates. A legacy `pointcloud.ept` build does not count: the entry must be built again.
+- The file has every point of the COPC that the boxes keep, at full resolution, with the point format, scale, offset, CRS records, extra bytes and every field of each point as they are. It is a plain LAZ 1.4 file (no COPC records), whose header has the count, the returns and the bounds of the points written.
+- The call only reads and takes no build lock: it works while a build of the entry runs (a build replaces the COPC in one step). It is CPU and disk heavy: call it as a heavy task. Its threads come from the CPU pool (`cpuPoolSize` of `DDBConfigure`), and the file is the same whatever their number.
+- The file is written in a private folder next to `outputPath` (`.clip-stage-` and 16 characters; a walk of the dataset skips it) and moved to `outputPath` when it is whole. A failed or canceled call leaves no file and no folder, and keeps the file it was to replace. The output may be in the dataset: the call indexes nothing.
+- `progress` gets the fraction of the points of the COPC read and the phase `clipping`; a non-zero return stops the call.
+
+The members of `optionsJson` (any other member is refused):
+
+| Member | Value |
+|--------|-------|
+| `keep` | `"inside"` or `"outside"` (required): the points in the volume, or the points not in it |
+| `match` | `"any"` (in at least one box, the default) or `"all"` (in every box) |
+| `boxes` | 1 to 64 objects `{"center": [x, y, z], "axes": [[x, y, z], [x, y, z], [x, y, z]]}` (required): the centre of the box and its three edges as vectors with their full length, at right angles, in the coordinates of the COPC. For a Potree box with `e = matrixWorld.elements`: `axes` is `[[e0, e1, e2], [e4, e5, e6], [e8, e9, e10]]` and `center` is `[e12, e13, e14]`. A point is inside a box when `abs((p - c) . a) <= abs(a)^2 / 2` for each edge |
+| `overwrite` | `true` to replace an output that exists (default `false`) |
+| `maxBytes` | The most bytes the file may take, a whole number (default: no limit) |
+
+`output` is a JSON object, to free with `DDBFree`: `{"points": <points written>, "sourcePoints": <points of the COPC>, "bytes": <size of the file>}`.
+
+| Return | When |
+|--------|------|
+| `DDBERR_NONE` | Done |
+| `DDBERR_INVALIDARGS` | An argument is `NULL` or empty; an option is refused (also a box that is degenerate, not at right angles or not finite); the entry is not a point cloud; the output names no file, exists without `overwrite`, is the COPC itself or has no folder; no point is written (none matches, or for `outside` every point matches). These have no reason. A file larger than `maxBytes` has the reason `outputTooLarge`: the same call never succeeds with that limit |
+| `DDBERR_NOTFOUND` | The entry is not in the dataset, or its point cloud is not built |
+| `DDBERR_RETRYABLE` | The disk is full (reason `noSpaceOnDevice`) |
+| `DDBERR_EXCEPTION` | The COPC cannot be read |
+| `DDBERR_CANCELED` | The cancel token or the progress callback stopped it; nothing is written |
+| `DDBERR_BUSY` | Database contention |
+
+The call needs ddb-tilers 0.17.0 (`ddbtClipCopc`), which the DroneDB 2.17.0 packages include.
 
 ## Spectral indices of a raster
 
