@@ -140,7 +140,7 @@
     - wait: 2500
     - drag: { from: [960, 700], to: [700, 700] }   # the divider (1920x1200 clip viewport)
     - wait: 1000
-    - click: "[aria-label='View'] >> role=button[name='Save']"
+    - click: "[aria-label='View'] >> role=button[name='Save view']"
     - fill: { selector: "[role='dialog'] input", value: Park 1 and 2 }
     - click: "[role='dialog'] >> role=button[name='Save']"
     - wait: 2000
@@ -213,9 +213,9 @@
   url: /r/acme-surveys/sheffield-park/view/cGFyay0xLnRpZg==/map?add=cGFyay0yLnRpZg
   base: hub
   auth: demo
-  waitFor: { selector: "[aria-label='View'] >> role=button[name='Save']", networkIdle: true, extraMs: 2500 }
+  waitFor: { selector: "[aria-label='View'] >> role=button[name='Save view']", networkIdle: true, extraMs: 2500 }
   actions:
-    - click: "[aria-label='View'] >> role=button[name='Save']"
+    - click: "[aria-label='View'] >> role=button[name='Save view']"
     - wait: "[role='dialog'] input"
   highlight: null
   crop: "[role='dialog']"
@@ -223,7 +223,7 @@
 
 - id: viewing/map-views--view-bar
   type: screenshot
-  alt: The bar above the map of a saved view with its name, Unsaved changes after a change of opacity, Save and Save as new
+  alt: The bar above the map of a saved view with its name, Unsaved changes after a change of opacity, Save view and Save as new view
   page: hub-guide/viewing/map-views
   # Opens the view saved by the clip viewing/map-views--add-save from the tree, in the tab that opens
   url: /r/acme-surveys/sheffield-park
@@ -300,8 +300,8 @@
   auth: none
   waitFor: { selector: "[aria-label='Units']", networkIdle: true, extraMs: 5000 }
   actions:
-    - mouse: { dblclick: [640, 560] }              # fly to the shops by the road (the wheel does not zoom here)
-    - wait: 2500
+    # No double-click to fly closer: odm/waterbury has saved measurements, and a double-click on one opens its
+    # Measurement Properties. Orbit and tilt only (check at capture that the cloud fills the view)
     - drag: { from: [720, 600], to: [770, 565] }   # orbit and tilt a little: the cloud in 3D
     - wait: 2500
   highlight: "[aria-label='Units']"
@@ -335,7 +335,8 @@
     - wait: "[data-testid='clip-hint']"
     - mouse: { click: [720, 450] }   # places the box at the centre of the view
     - wait: "[data-testid='clip-export']"
-    - wait: 1500
+    - select: { selector: "[data-testid='clip-task']", value: HIGHLIGHT }   # the whole cloud stays visible behind the dialog
+    - wait: 2000
     - click: "[data-testid='clip-export']"
     - wait: "[data-testid='clip-export-note']"
     - wait: 800
@@ -448,7 +449,7 @@
   base: hub
   auth: none
   waitFor: { selector: "[aria-label='Home']", networkIdle: true, extraMs: 5000 }
-  highlight: "[aria-label='Measure distance']"
+  highlight: "[aria-label='Measure a distance']"
   blocked: data
 
 - id: viewing/3d-viewer--point-cloud

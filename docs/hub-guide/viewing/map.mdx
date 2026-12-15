@@ -15,7 +15,7 @@ requires: { access: read }
 
 ## When to use it
 
-Use the map to see the files of a dataset that have a position: orthophotos, elevation models, photos, videos, panoramas, vector files and georeferenced splats. There are two maps:
+Use the map to see the files of a dataset that have a position: orthophotos, elevation models, point clouds, photos, videos, panoramas, vector files and georeferenced splats. There are two maps:
 
 - The **Map** tab of a dataset shows every file with a position in the folder on show.
 - The map of one file opens in a new browser tab when you double-click a georaster or a vector file, or when you choose **Open Map** in its context menu.
@@ -31,7 +31,7 @@ Use the map to see the files of a dataset that have a position: orthophotos, ele
    Geotagged photos are blue dots. The line between them is the flight path, from the start flag to the finish flag.
 
    When the folder has nothing to show but one of its subfolders has files with a location, a chip at
-   the bottom of the map says so, for example **Photos are in images/**, with a **Show** button that opens
+   the bottom of the map says so, for example **Photos are in images**, with a **Show** button that opens
    that subfolder. This is how the root of a dataset points to its `images` folder.
 
    <Screenshot id="viewing/map--flight-shots" />
@@ -42,9 +42,9 @@ Use the map to see the files of a dataset that have a position: orthophotos, ele
 
 3. Click **Show direction and speed indicators** (top center) to draw each photo that records its camera direction as an arrow. The tooltip then also shows the speed.
 
-4. Drag the opacity slider at the bottom to see the basemap through a raster. On a phone or in a small embed the layer panel starts folded. With many layers, click the arrow beside **Layers (n)** to fold the panel to one line; it stays folded for the next maps you open on this computer. Long layer names are shortened in the middle, so two dates of one orthophoto can still be told apart. With more than one raster, a layer panel sets the opacity, the order and the eye (hide or show) of each one (see [Compare layers](/hub-guide/analyse/compare-layers.mdx)). On the map of one file, **Add layer** puts another georaster of the dataset on top of it (the picker greys out a file that cannot be a layer and says why: **Already on the map** or **Not a map layer**; a layer that lands outside the part of the map that you are looking at is announced with a notice that has a **Zoom to layer** button, and every layer row has a **Zoom to layer** button too), and **Save** in the bar above the map keeps the view (see [Map views & saved views](/hub-guide/viewing/map-views.mdx)). A raster whose build waits for its turn is in the layer panel as **Queued:** and its path, then as **Building 40 %:** and its path while it builds, with a **Zoom to layer** button to its footprint; it is drawn by itself when its build ends, without reloading the page. If the build fails, the row says **Build failed:** and its path; read why in the [Tasks tab](/hub-guide/processing/tasks.mdx).
+4. Drag the opacity slider at the bottom to see the basemap through a raster. On a phone or in a small embed the layer panel starts folded. With many layers, click the arrow beside **Layers (n)** to fold the panel to one line; it stays folded for the next maps you open on this computer. Long layer names are shortened in the middle, so two dates of one orthophoto can still be told apart. With more than one raster, a layer panel sets the opacity, the order and the eye (hide or show) of each one (see [Compare layers](/hub-guide/analyse/compare-layers.mdx)). On the map of one file, **Add layer** puts another georaster of the dataset on top of it (the picker greys out a file that cannot be a layer and says why: **Already on the map** or **Not a map layer**; a layer that lands outside the part of the map that you are looking at is announced with a notice that has a **Zoom to layer** button, and every layer row has a **Zoom to layer** button too), and **Save view** in the bar above the map keeps the view (see [Map views & saved views](/hub-guide/viewing/map-views.mdx)). A raster whose build waits for its turn is in the layer panel as **Queued:** and its path, then as **Building 40 %:** and its path while it builds, with a **Zoom to layer** button to its footprint; it is drawn by itself when its build ends, without reloading the page. If the build fails, the row says **Build failed:** and its path; read why in the [Tasks tab](/hub-guide/processing/tasks.mdx).
 
-5. Click the gear button (bottom left) to open **Map Settings**. Choose a **Basemap** and the **Measurement Units**.
+5. Click the gear button (bottom left) to open **Map Settings**. Choose a **Basemap** and the **Measurement units**.
 
 6. To use your own basemap, choose **Custom** as the basemap. Set the **Source type** (**XYZ tiles** or **WMS**) and the **URL**. For WMS, click **Fetch layers**, then choose the **Layer** and the **Tile size**. Click **Apply**. Hub loads one tile to check the source, then saves it to your account.
 
@@ -61,13 +61,15 @@ Use the map to see the files of a dataset that have a position: orthophotos, ele
 | Control | What it does | Default |
 |---|---|---|
 | **Basemap** | **Satellite**, **Hybrid**, **OpenStreetMap** or **Custom** (an XYZ or WMS source) | Satellite |
-| **Measurement Units** | **Metric** or **Imperial**, for measurements and speeds | Metric |
+| **Measurement units** | **Metric** or **Imperial**, for measurements and speeds | Metric |
 | **Show drone flight path** | The path through the timed photos, with start and finish flags | On |
 | **Show direction and speed indicators** | Photos as arrows; speed in the tooltip | Off |
-| **Reset View** (or the `H` key) | Zooms back to the first view of the files | — |
-| **Fullscreen** | The map fills the screen | — |
-| Scale bar (bottom left) | The length of the bar in metres and kilometres, or in feet and miles, as set by **Measurement Units**. The bottom panel stands above it | On |
-| **Rectangle Selection**, **Polygon Selection** (top left, **Map** tab only) | Select the files inside a shape in the file list. `Ctrl`+click selects one file | — |
+| **Reset View** (or the `H` key) | Zooms back to the first view of the files | - |
+| **Fullscreen** | The map fills the screen. The button then says **Exit fullscreen**; `Esc` also leaves | - |
+| **Copy link** (map of one file or of a saved view) | A link to the map, with the option **Viewer only** | - |
+| **Report** (users with write access) | Makes a [report](/hub-guide/measure/reports.mdx) of the measurements on the map | - |
+| Scale bar (bottom left) | The length of the bar in metres and kilometres, or in feet and miles, as set by **Measurement units**. The bottom panel stands above it | On |
+| **Rectangle Selection**, **Polygon Selection** (top left, **Map** tab only) | Select the files inside a shape in the file list. `Ctrl`+click selects one file | - |
 
 The basemap, the custom basemap, the flight path and the direction indicators are [preferences](/hub-guide/account/preferences.mdx): they follow your account.
 
@@ -80,7 +82,9 @@ Other items on the map:
 ## Limits & requirements
 
 - A file shows on the map only when it has a position. A drawing without a coordinate system opens in the [3D viewer](/hub-guide/viewing/3d-viewer.mdx) instead. A point cloud with no location says **Not on the map** and offers **Open in the 3D viewer**; its **Coordinates** property says that it has no location.
-- Rasters and vector files show after their build is done. See [Builds](/hub-guide/processing/builds.mdx).
+- On the map a point cloud is drawn from above, as tiles. Each point is a disc that is larger where the points are
+  far apart, so a sparse cloud shows no holes. To see it in 3D, open it in the [point cloud viewer](/hub-guide/viewing/point-cloud.mdx).
+- Rasters, point clouds and vector files show after their build is done. See [Builds](/hub-guide/processing/builds.mdx).
 - On a high-DPI screen the map draws at the pixel ratio of the screen, up to 2x, and follows it when you move the window to another screen. **Satellite** and **Hybrid** then load 2x tiles, so their labels are as sharp as the orthophoto. **OpenStreetMap** has no 2x tiles. A custom XYZ source gets 2x tiles when its URL has the `{r}` placeholder (Hub writes `@2x` in its place).
 
 ## Related
