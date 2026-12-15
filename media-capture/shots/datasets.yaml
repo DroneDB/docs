@@ -94,10 +94,11 @@
     - click: "[role='dialog'] button:has-text('Create')"
     # Open dataset after creation is off by default (and Create would save the choice to the
     # account's Preferences): the new dataset is opened from the list
+    - fill: { selector: "[aria-label='Search datasets']", value: Quarry }   # the list has more than one page
     - wait: "tr:has-text('Quarry survey 2026')"
     - wait: 1000
-    - click: "tr:has-text('Quarry survey 2026')"
-    - wait: "[aria-label='Files']"
+    - click: "tr:has-text('Quarry survey 2026') >> text=Quarry survey 2026"   # the name opens the dataset
+    - wait: "#explorer"                # the file area (an empty dataset has no file list)
     - wait: 1200
     - click: "[aria-label='Settings']"
     - wait: 2000
@@ -145,10 +146,10 @@
   base: local
   auth: admin
   waitFor:
-    selector: "role=button[name='Members']"
+    selector: "role=button[name='Manage members']"
     networkIdle: true
   actions:
-    - click: "role=button[name='Members']"
+    - click: "role=button[name='Manage members']"
     - wait: "text=Current Members"
   crop: "[role='dialog']"
   blocked: null
@@ -161,10 +162,10 @@
   base: local
   auth: admin
   waitFor:
-    selector: "role=button[name='Members']"
+    selector: "role=button[name='Manage members']"
     networkIdle: true
   actions:
-    - click: "role=button[name='Members']"
+    - click: "role=button[name='Manage members']"
     - wait: "text=Add Member"
     - fill: { selector: "role=textbox[name='User name']", value: jdoe }   # a made-up name; Add is not clicked
     - click: "[aria-labelledby='organization-members-dialog-permissions-label']"

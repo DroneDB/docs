@@ -34,8 +34,8 @@
     - press: Enter                   # opens the folder (Enter = double-click on a tile)
     - wait: 1500
     - click: "[role='tab']:has-text('Map')"
-    - wait: 3500
-    - mouse: { click: [1170, 672] }  # the marker of a photo where the map fits the flight: its popup
+    - wait: 6000
+    - mouse: { click: [1183, 614] }  # the marker of a photo where the map fits the flight (it fills the view): its popup
     - wait: 2500
     - click: "[aria-label='Map'] [aria-label='Close']"   # the popup stays open on another folder
     - click: "[role='tree'][aria-label='Folders'] >> text=odm_orthophoto"   # the orthophoto on the map
@@ -78,8 +78,8 @@
     - wait: 'text="DJI_0018.JPG"'
     - click: "[role='tab']:has-text('Map')"
     - wait: "[aria-label='Map'] canvas"
-    - wait: 3000
-    - mouse: { click: [874, 522] }   # the marker of DJI_0027.JPG, where the map fits the flight
+    - wait: 8000                     # the satellite tiles of the close fit
+    - mouse: { click: [885, 476] }   # the marker of DJI_0026.JPG, where the map fits the flight (it fills the view)
     - wait: "[aria-label='Copy coordinates']"
     - wait: 1500
   highlight: "[role='tab']:has-text('Map')"
@@ -236,7 +236,7 @@
   uploadKBps: 8000                   # the 70 MB take about 9 s, as on a fast connection
   waitFor: { selector: "[role='tree'][aria-label='Folders']", networkIdle: true, extraMs: 1000 }
   actions:
-    - setFiles: { selector: "[aria-label='Files']", files: [brighton-beach] }   # the file list is the drop zone
+    - setFiles: { selector: "#explorer", files: [brighton-beach] }   # the file area is the drop zone (an empty folder has no file list)
     - wait: "text=Upload Progress"
     - wait: "[role='dialog'] >> text=uploaded successfully"   # the upload is complete
     - wait: 1500
@@ -293,6 +293,8 @@
   waitFor: { selector: "[role='tree'][aria-label='Folders']", networkIdle: true, extraMs: 500 }
   actions:
     # Shoot right after upload--drag-drop, while the build of odm_orthophoto.tif runs
+    - click: "[role='option']:has-text('brighton-beach')"      # the dropped folder keeps its name
+    - press: Enter
     - click: "[role='option']:has-text('odm_orthophoto')"
     - press: Enter
     - wait: "[role='option']:has-text('odm_orthophoto.tif') .fa-spin"

@@ -2,7 +2,7 @@
   "account/account--change-password": {
     "type": "screenshot",
     "width": 788,
-    "height": 1028,
+    "height": 1036,
     "alt": "The Change Password window with the password rules",
     "youtubeId": null
   },
@@ -29,8 +29,8 @@
   },
   "account/build-notifications--setting": {
     "type": "screenshot",
-    "width": 1236,
-    "height": 1308,
+    "width": 1552,
+    "height": 1324,
     "alt": "The Notifications tab with Send build notifications open",
     "youtubeId": null
   },
@@ -50,71 +50,78 @@
   },
   "account/preferences--custom-basemap": {
     "type": "screenshot",
-    "width": 1236,
-    "height": 1308,
+    "width": 1552,
+    "height": 1324,
     "alt": "The Custom basemap fields with Source type, URL and Apply",
     "youtubeId": null
   },
   "account/preferences--files": {
     "type": "screenshot",
-    "width": 1236,
-    "height": 1308,
+    "width": 1552,
+    "height": 1324,
     "alt": "The Files tab of the User preferences",
     "youtubeId": null
   },
   "account/preferences--lists": {
     "type": "screenshot",
-    "width": 1236,
-    "height": 1308,
+    "width": 1552,
+    "height": 1324,
     "alt": "The Lists tab of the User preferences with the Datasets and Organizations groups",
     "youtubeId": null
   },
   "account/preferences--map": {
     "type": "screenshot",
-    "width": 1236,
-    "height": 1308,
+    "width": 1552,
+    "height": 1324,
     "alt": "The Map tab of the User preferences",
     "youtubeId": null
   },
   "account/preferences--stockpiles": {
     "type": "screenshot",
-    "width": 1236,
-    "height": 1308,
+    "width": 1552,
+    "height": 1324,
     "alt": "The Stockpiles tab with the materials, their density and price",
+    "youtubeId": null
+  },
+  "account/preferences--theme-menu": {
+    "type": "screenshot",
+    "width": 2880,
+    "height": 1800,
+    "alt": "The user menu with the Theme row and its System, Light and Dark buttons",
     "youtubeId": null
   },
   "account/preferences--units": {
     "type": "screenshot",
-    "width": 1236,
-    "height": 1308,
+    "width": 1552,
+    "height": 1324,
     "alt": "The User preferences window on the Units tab",
     "youtubeId": null
   },
   "account/preferences--viewers": {
     "type": "screenshot",
-    "width": 1236,
-    "height": 1308,
+    "width": 1552,
+    "height": 1324,
     "alt": "The Viewers tab with the splat settings and the lighting of the 3D viewers",
     "youtubeId": null
   },
   "analyse/area-statistics--area": {
     "type": "screenshot",
-    "width": 2448,
-    "height": 1530,
+    "width": 2160,
+    "height": 1350,
     "alt": "A rectangle drawn on a DSM with Area, and its minimum, maximum, mean, median, standard deviation and pixel count in the Raster Analysis panel",
     "youtubeId": null
   },
   "analyse/area-statistics--value-range": {
     "type": "screenshot",
-    "width": 2448,
-    "height": 1530,
-    "alt": "The value range of a DSM and the value of a point read with Inspect, kept in the panel with its latitude and longitude",
+    "width": 2160,
+    "height": 1350,
+    "alt": "The range of a DSM under Range, and the value of a point read with Inspect, kept in the Spot value card with its latitude and longitude",
     "youtubeId": null
   },
   "analyse/colormaps--bands": {
     "type": "screenshot",
-    "width": 1728,
-    "height": 1080,
+    "width": 1440,
+    "height": 900,
     "alt": "The Bands (R,G,B) selector of a multispectral orthophoto in the Plant Health panel",
     "youtubeId": null
   },
@@ -127,29 +134,29 @@
   },
   "analyse/colormaps--colormap-dropdown": {
     "type": "screenshot",
-    "width": 2880,
-    "height": 1800,
+    "width": 2160,
+    "height": 1350,
     "alt": "The colormaps of a single-band elevation raster in the Raster Analysis panel",
     "youtubeId": null
   },
   "analyse/colormaps--histogram": {
     "type": "screenshot",
-    "width": 512,
-    "height": 412,
+    "width": 520,
+    "height": 426,
     "alt": "The histogram of a raster with its two range handles",
     "youtubeId": null
   },
   "analyse/compare-layers--opacity-panel": {
     "type": "screenshot",
-    "width": 2448,
-    "height": 1530,
+    "width": 1928,
+    "height": 1206,
     "alt": "The layer opacity panel of the Map tab with two thermal mosaics",
     "youtubeId": null
   },
   "analyse/compare-layers--split": {
     "type": "screenshot",
-    "width": 2448,
-    "height": 1530,
+    "width": 1928,
+    "height": 1206,
     "alt": "Two thermal mosaics side by side on the map, with the divider between them",
     "youtubeId": null
   },
@@ -163,28 +170,28 @@
   "analyse/contours--dialog": {
     "type": "screenshot",
     "width": 968,
-    "height": 1348,
+    "height": 1388,
     "alt": "The Generate Contour Lines dialog",
     "youtubeId": null
   },
   "analyse/contours--generate": {
     "type": "clip",
-    "width": 1632,
-    "height": 1020,
+    "width": 1920,
+    "height": 1200,
     "alt": "Contour lines generated from a DSM every metre",
     "youtubeId": null
   },
   "analyse/contours--result": {
     "type": "screenshot",
-    "width": 1928,
-    "height": 1206,
+    "width": 1728,
+    "height": 1080,
     "alt": "Contour lines of a DSM on the map, coloured from low to high",
     "youtubeId": null
   },
   "analyse/elevation-profile--chart": {
     "type": "screenshot",
-    "width": 2880,
-    "height": 1800,
+    "width": 2160,
+    "height": 1350,
     "alt": "The value profile of a DSM along a line, with the chart in the panel",
     "youtubeId": null
   },
@@ -197,15 +204,15 @@
   },
   "analyse/elevation-profile--panel": {
     "type": "screenshot",
-    "width": 2448,
-    "height": 1530,
+    "width": 2160,
+    "height": 1350,
     "alt": "The Raster Analysis panel of a DSM with the Profile button",
     "youtubeId": null
   },
   "analyse/plant-health--formulas-dialog": {
     "type": "screenshot",
     "width": 1328,
-    "height": 1572,
+    "height": 1588,
     "alt": "The Vegetation index formulas dialog",
     "youtubeId": null
   },
@@ -218,22 +225,22 @@
   },
   "analyse/plant-health--ndvi": {
     "type": "screenshot",
-    "width": 1728,
-    "height": 1080,
+    "width": 1440,
+    "height": 900,
     "alt": "NDVI of a multispectral orthophoto with the Plant Health panel",
     "youtubeId": null
   },
   "analyse/plant-health--poster": {
     "type": "screenshot",
-    "width": 1714,
-    "height": 964,
+    "width": 1536,
+    "height": 864,
     "alt": "NDVI of a multispectral orthophoto on the map (poster of the live viewer)",
     "youtubeId": null
   },
   "analyse/stockpile--base-methods": {
     "type": "screenshot",
     "width": 1168,
-    "height": 1480,
+    "height": 1496,
     "alt": "The Base plane methods dialog of the stockpile panel",
     "youtubeId": null
   },
@@ -274,22 +281,22 @@
   },
   "analyse/stockpile--panel": {
     "type": "screenshot",
-    "width": 2448,
-    "height": 1530,
+    "width": 1928,
+    "height": 1206,
     "alt": "The Stockpile Volume panel open on a DSM",
     "youtubeId": null
   },
   "analyse/thermal--inspect": {
     "type": "screenshot",
-    "width": 1928,
-    "height": 1206,
+    "width": 1440,
+    "height": 900,
     "alt": "The value of a point of a thermal mosaic, read with Inspect",
     "youtubeId": null
   },
   "analyse/thermal--panel": {
     "type": "screenshot",
-    "width": 1928,
-    "height": 1206,
+    "width": 1440,
+    "height": 900,
     "alt": "A thermal mosaic with the Raster Analysis panel and a thermal colormap",
     "youtubeId": null
   },
@@ -311,14 +318,14 @@
     "type": "screenshot",
     "width": 2880,
     "height": 1800,
-    "alt": "The Organizations page with the organizations of the signed-in user, the search box and the sort control",
+    "alt": "The Organizations page with the table of the organizations of the signed-in user, the search box, Show all and the sort control",
     "youtubeId": null
   },
   "datasets/create--dialog": {
     "type": "screenshot",
-    "width": 956,
-    "height": 1028,
-    "alt": "The Create new dataset dialog with the name, visibility, slug and tagline",
+    "width": 1248,
+    "height": 1220,
+    "alt": "The Create dataset dialog with the name, visibility, slug and tagline",
     "youtubeId": null
   },
   "datasets/create--flow": {
@@ -339,48 +346,55 @@
     "type": "screenshot",
     "width": 1248,
     "height": 1668,
-    "alt": "The Dataset Settings window with tagline, thumbnail, readme, visibility, license and rescan",
+    "alt": "The Dataset Settings window with name, URL slug, tagline, visibility, license, thumbnail, readme and rescan",
     "youtubeId": null
   },
   "datasets/delete--dataset-confirm": {
     "type": "screenshot",
-    "width": 1016,
-    "height": 624,
+    "width": 892,
+    "height": 672,
     "alt": "The confirmation before a dataset is deleted, with the irreversible warning",
     "youtubeId": null
   },
   "datasets/delete--organization-confirm": {
     "type": "screenshot",
-    "width": 1168,
-    "height": 624,
+    "width": 1224,
+    "height": 924,
     "alt": "The confirmation before an organization and all its datasets are deleted",
     "youtubeId": null
   },
   "datasets/members--add": {
     "type": "screenshot",
-    "width": 1828,
-    "height": 1016,
+    "width": 1552,
+    "height": 1060,
     "alt": "A typed user name and the permission levels of a new member in the Manage Members window",
     "youtubeId": null
   },
   "datasets/members--create-organization": {
     "type": "screenshot",
-    "width": 788,
-    "height": 880,
-    "alt": "The Add New Organization dialog with name, description and Public",
+    "width": 1248,
+    "height": 1284,
+    "alt": "The Create organization dialog with name, URL (slug), description and Public",
     "youtubeId": null
   },
   "datasets/members--dialog": {
     "type": "screenshot",
-    "width": 1828,
-    "height": 1016,
+    "width": 1552,
+    "height": 1060,
     "alt": "The Manage Members window with the Add Member fields and the list of current members",
+    "youtubeId": null
+  },
+  "datasets/members--organization-logo": {
+    "type": "screenshot",
+    "width": 1248,
+    "height": 1280,
+    "alt": "The Edit organization dialog with the Logo field and its Upload logo button",
     "youtubeId": null
   },
   "files/archives--extract-dialog": {
     "type": "screenshot",
     "width": 908,
-    "height": 860,
+    "height": 908,
     "alt": "The Extract Archive window with the destination folder and the overwrite and delete options",
     "youtubeId": null
   },
@@ -436,7 +450,7 @@
   "files/copy-paste--conflict": {
     "type": "screenshot",
     "width": 1048,
-    "height": 632,
+    "height": 648,
     "alt": "The Paste Conflict window with Skip All, Overwrite All and Cancel",
     "youtubeId": null
   },
@@ -449,8 +463,8 @@
   },
   "files/copy-paste--copy-to-dataset": {
     "type": "screenshot",
-    "width": 1332,
-    "height": 1212,
+    "width": 1288,
+    "height": 1260,
     "alt": "The Copy to Another Dataset window of a dataset that the user can only read, with its note that the files stay",
     "youtubeId": null
   },
@@ -459,13 +473,6 @@
     "width": 1920,
     "height": 1200,
     "alt": "Copy a file with Ctrl+C, open another folder and paste it with Ctrl+V",
-    "youtubeId": null
-  },
-  "files/copy-paste--transfer": {
-    "type": "screenshot",
-    "width": 1148,
-    "height": 1212,
-    "alt": "The Transfer to Dataset window with the destination organization, dataset and path",
     "youtubeId": null
   },
   "files/download--build-downloads": {
@@ -479,7 +486,7 @@
     "type": "screenshot",
     "width": 2880,
     "height": 1800,
-    "alt": "The download button at the top of the page and its confirmation for the selected file",
+    "alt": "The download button at the top of the page with the number of selected files, and the question before two files download as a ZIP",
     "youtubeId": null
   },
   "files/edit-text--editor": {
@@ -493,13 +500,13 @@
     "type": "screenshot",
     "width": 2880,
     "height": 1800,
-    "alt": "A README in the Markdown viewer in edit mode, with the save button",
+    "alt": "A README in the Markdown editor, the source and the formatted page side by side, with the Save button",
     "youtubeId": null
   },
   "files/folders--delete-confirm": {
     "type": "screenshot",
-    "width": 876,
-    "height": 448,
+    "width": 736,
+    "height": 688,
     "alt": "The confirmation before a file is deleted",
     "youtubeId": null
   },
@@ -513,14 +520,14 @@
   "files/folders--rename-sidecars": {
     "type": "screenshot",
     "width": 668,
-    "height": 688,
+    "height": 704,
     "alt": "The Rename window with Also rename sidecar files and the measurements file that is renamed too",
     "youtubeId": null
   },
   "files/import--dataset-dialog": {
     "type": "screenshot",
-    "width": 1464,
-    "height": 1936,
+    "width": 1552,
+    "height": 1972,
     "alt": "The Import dataset window with a DroneDB Hub source verified, its file count and size",
     "youtubeId": null
   },
@@ -535,20 +542,20 @@
     "type": "screenshot",
     "width": 2880,
     "height": 1800,
-    "alt": "The detail panel of an orthophoto with its preview and its properties",
+    "alt": "The detail panel of an orthophoto with its preview and its properties in sections (File, Raster, Location)",
     "youtubeId": null
   },
   "files/properties--entry-type": {
     "type": "screenshot",
     "width": 1248,
-    "height": 1488,
+    "height": 1504,
     "alt": "The window that explains the GeoRaster entry type",
     "youtubeId": null
   },
   "files/rescan--confirm": {
     "type": "screenshot",
     "width": 1968,
-    "height": 816,
+    "height": 864,
     "alt": "The Rescan Dataset confirmation with its side effects",
     "youtubeId": null
   },
@@ -561,9 +568,9 @@
   },
   "get-started/first-dataset--create-dialog": {
     "type": "screenshot",
-    "width": 956,
-    "height": 1028,
-    "alt": "The Create new dataset window with a name, the slug made from it, the visibility and a tagline",
+    "width": 1248,
+    "height": 1220,
+    "alt": "The Create dataset window with a name, the slug made from it, the visibility and a tagline",
     "youtubeId": null
   },
   "get-started/first-dataset--empty-dataset": {
@@ -596,36 +603,43 @@
   },
   "get-started/share-first-map--embed": {
     "type": "screenshot",
-    "width": 988,
-    "height": 700,
+    "width": 1552,
+    "height": 780,
     "alt": "The Share / Embed window with Embed selected and the iframe code of the map",
     "youtubeId": null
   },
   "get-started/share-first-map--link": {
     "type": "screenshot",
-    "width": 988,
-    "height": 608,
+    "width": 1552,
+    "height": 752,
     "alt": "The share link of the orthophoto after the dataset became unlisted",
     "youtubeId": null
   },
   "get-started/share-first-map--private": {
     "type": "screenshot",
-    "width": 1924,
-    "height": 672,
+    "width": 1552,
+    "height": 720,
     "alt": "The Share / Embed window of a private dataset with the button that makes it Unlisted",
     "youtubeId": null
   },
   "get-started/share-first-map--settings": {
     "type": "screenshot",
     "width": 1248,
-    "height": 1728,
+    "height": 1848,
     "alt": "The Dataset Settings window with the Visibility list in the Sharing group",
+    "youtubeId": null
+  },
+  "get-started/share-first-map--visibility-menu": {
+    "type": "screenshot",
+    "width": 2880,
+    "height": 1800,
+    "alt": "The visibility of a private dataset after its name in the header, open on Private, Unlisted and Public",
     "youtubeId": null
   },
   "get-started/tour--dataset-map": {
     "type": "screenshot",
-    "width": 2160,
-    "height": 1350,
+    "width": 1728,
+    "height": 1080,
     "alt": "The Map tab of the images folder with the positions of the drone photos and the preview of one",
     "youtubeId": null
   },
@@ -645,15 +659,15 @@
   },
   "get-started/tour--ortho-map": {
     "type": "screenshot",
-    "width": 1728,
-    "height": 1080,
+    "width": 1440,
+    "height": 900,
     "alt": "The orthophoto of Brighton Beach on the map, with its saved measurements",
     "youtubeId": null
   },
   "get-started/tour--overview": {
     "type": "clip",
-    "width": 1920,
-    "height": 1200,
+    "width": 1632,
+    "height": 1020,
     "alt": "A tour of a public dataset on Hub, from the files to the map and the orthophoto",
     "youtubeId": null
   },
@@ -666,9 +680,16 @@
   },
   "get-started/tour--share": {
     "type": "screenshot",
-    "width": 988,
-    "height": 608,
+    "width": 1552,
+    "height": 752,
     "alt": "The Share / Embed window of an orthophoto with its share link",
+    "youtubeId": null
+  },
+  "get-started/upload--building": {
+    "type": "screenshot",
+    "width": 2880,
+    "height": 1800,
+    "alt": "Uploaded files in a dataset; the orthophoto shows a spinning icon while Hub builds it",
     "youtubeId": null
   },
   "get-started/upload--dialog": {
@@ -687,7 +708,7 @@
   },
   "get-started/upload--progress": {
     "type": "screenshot",
-    "width": 1148,
+    "width": 1284,
     "height": 1372,
     "alt": "The Upload Progress window with the files, the speed and the time left",
     "youtubeId": null
@@ -729,16 +750,16 @@
   },
   "measure/annotations--dialog": {
     "type": "screenshot",
-    "width": 780,
-    "height": 868,
-    "alt": "The Point Annotation dialog with a colour and a description",
+    "width": 1248,
+    "height": 1532,
+    "alt": "The New Point Annotation dialog with its name, reference, description, coordinates and the folded Appearance and Inspection parts",
     "youtubeId": null
   },
   "measure/annotations--fields": {
     "type": "screenshot",
     "width": 1248,
     "height": 1668,
-    "alt": "The Details tab of a point annotation with the Inspection fields - reference, category, severity, status, assignee, due date and Include in reports",
+    "alt": "The Details tab of a point annotation with the Inspection fields - category, severity, status, due date, assignee and Include in reports",
     "youtubeId": null
   },
   "measure/annotations--photos": {
@@ -752,20 +773,20 @@
     "type": "screenshot",
     "width": 1000,
     "height": 560,
-    "alt": "A point annotation on the map with its coordinates and description",
+    "alt": "A point annotation on the map with its callout, which shows its description",
     "youtubeId": null
   },
   "measure/map--area": {
     "type": "screenshot",
-    "width": 2160,
-    "height": 1350,
+    "width": 1440,
+    "height": 900,
     "alt": "An area drawn on an orthophoto, with its size in the polygon",
     "youtubeId": null
   },
   "measure/map--export": {
     "type": "screenshot",
-    "width": 2160,
-    "height": 1350,
+    "width": 1440,
+    "height": 900,
     "alt": "The second row of the measure toolbar with Export Measurements as GeoJSON and Export Measurements as CSV",
     "youtubeId": null
   },
@@ -778,22 +799,22 @@
   },
   "measure/map--list": {
     "type": "screenshot",
-    "width": 788,
-    "height": 816,
-    "alt": "The Measurements list with a group and the ungrouped measurements",
+    "width": 1552,
+    "height": 1028,
+    "alt": "The Measurements list with a group, the measurements selected and the bar of the selection",
     "youtubeId": null
   },
   "measure/map--properties": {
     "type": "screenshot",
-    "width": 780,
-    "height": 1156,
+    "width": 1248,
+    "height": 1332,
     "alt": "The properties of a measurement - name, description, colours, line width and group",
     "youtubeId": null
   },
   "measure/map--toolbar": {
     "type": "screenshot",
-    "width": 2160,
-    "height": 1350,
+    "width": 1440,
+    "height": 900,
     "alt": "The measure toolbar on an orthophoto with its two saved measurements",
     "youtubeId": null
   },
@@ -821,7 +842,7 @@
   "measure/reports--editor": {
     "type": "screenshot",
     "width": 1552,
-    "height": 1204,
+    "height": 1228,
     "alt": "The new report form filled in, with the name, the measurement files, the view and the closed More options group",
     "youtubeId": null
   },
@@ -835,7 +856,7 @@
   "measure/reports--publish": {
     "type": "screenshot",
     "width": 1472,
-    "height": 440,
+    "height": 464,
     "alt": "The question Replace reports/beach-inspection with the date, asked when the PDF is published again",
     "youtubeId": null
   },
@@ -870,14 +891,14 @@
   "processing/align-raster--dialog": {
     "type": "screenshot",
     "width": 1248,
-    "height": 1560,
+    "height": 1576,
     "alt": "The Align GeoTIFF to Reference window with a reference selected",
     "youtubeId": null
   },
   "processing/align-raster--validated": {
     "type": "screenshot",
     "width": 1248,
-    "height": 1660,
+    "height": 1668,
     "alt": "The alignment check says Compatible with the overlap and the ground resolution",
     "youtubeId": null
   },
@@ -885,13 +906,13 @@
     "type": "screenshot",
     "width": 2880,
     "height": 720,
-    "alt": "File browser with a failed build badge on broken.laz and a Waiting for files badge on house.obj",
+    "alt": "File browser with a failed build badge on broken.obj and a Waiting for files badge on house.obj",
     "youtubeId": null
   },
   "processing/builds--details-panel": {
     "type": "screenshot",
-    "width": 684,
-    "height": 1612,
+    "width": 662,
+    "height": 1606,
     "alt": "Details panel of an OBJ whose build waits for its .mtl file",
     "youtubeId": null
   },
@@ -905,28 +926,28 @@
   "processing/builds--rebuild": {
     "type": "screenshot",
     "width": 1272,
-    "height": 736,
+    "height": 784,
     "alt": "The Rebuild File window with the Rebuild Anyway button",
     "youtubeId": null
   },
   "processing/export-raster--formula": {
     "type": "screenshot",
-    "width": 1728,
-    "height": 1080,
+    "width": 1440,
+    "height": 900,
     "alt": "NDVI with a colormap in the Plant Health panel, ready to export",
     "youtubeId": null
   },
   "processing/export-raster--panel": {
     "type": "screenshot",
-    "width": 1728,
-    "height": 1080,
-    "alt": "The Plant Health panel with its Export button",
+    "width": 1440,
+    "height": 900,
+    "alt": "The Plant Health panel with its Export menu open, the export of the whole file and Export visible extent",
     "youtubeId": null
   },
   "processing/mask-borders--before-after": {
     "type": "screenshot",
-    "width": 1928,
-    "height": 1206,
+    "width": 1440,
+    "height": 900,
     "alt": "An orthophoto with a black border next to its masked copy, whose border is transparent, side by side on the map",
     "youtubeId": null
   },
@@ -940,7 +961,7 @@
   "processing/merge-multispectral--dialog": {
     "type": "screenshot",
     "width": 1848,
-    "height": 1344,
+    "height": 1644,
     "alt": "The Merge Multispectral Bands window with the band order, the check and the preview",
     "youtubeId": null
   },
@@ -953,7 +974,7 @@
   },
   "processing/photogrammetry--dialog": {
     "type": "screenshot",
-    "width": 1712,
+    "width": 1552,
     "height": 1668,
     "alt": "The Run Photogrammetry window with the processing profile list open",
     "youtubeId": null
@@ -988,8 +1009,8 @@
   },
   "processing/tasks--log": {
     "type": "screenshot",
-    "width": 1584,
-    "height": 668,
+    "width": 2608,
+    "height": 772,
     "alt": "The log window of a failed build, with Auto-scroll (Auto-refresh shows only while a task runs)",
     "youtubeId": null
   },
@@ -1004,7 +1025,7 @@
     "type": "screenshot",
     "width": 780,
     "height": 1688,
-    "alt": "A dataset on a phone, with the Browser, Files, Properties, Map and Tasks tabs",
+    "alt": "A dataset on a phone, with the Browser, Files, Properties and Map tabs at the bottom",
     "youtubeId": null
   },
   "reference/faq--phone-map": {
@@ -1044,7 +1065,7 @@
   },
   "self-hosting/email--preview": {
     "type": "screenshot",
-    "width": 1532,
+    "width": 1388,
     "height": 1290,
     "alt": "The preview of the build notification with three sample builds",
     "youtubeId": null
@@ -1058,8 +1079,8 @@
   },
   "self-hosting/email--templates": {
     "type": "screenshot",
-    "width": 1584,
-    "height": 1354,
+    "width": 1440,
+    "height": 1390,
     "alt": "The E-mail templates card with the subject, the body and the placeholders",
     "youtubeId": null
   },
@@ -1072,22 +1093,22 @@
   },
   "self-hosting/update-check--usage-card": {
     "type": "screenshot",
-    "width": 1584,
-    "height": 918,
+    "width": 1440,
+    "height": 966,
     "alt": "The Usage and contact card with the usage question and the optional contact address",
     "youtubeId": null
   },
   "self-hosting/users--add": {
     "type": "screenshot",
-    "width": 788,
-    "height": 1216,
+    "width": 960,
+    "height": 1436,
     "alt": "The Add User dialog with user name, e-mail, password rules and roles",
     "youtubeId": null
   },
   "self-hosting/users--delete": {
     "type": "screenshot",
-    "width": 1500,
-    "height": 764,
+    "width": 1524,
+    "height": 1144,
     "alt": "The Delete User dialog with the successor and the warning that all data will be deleted",
     "youtubeId": null
   },
@@ -1121,29 +1142,29 @@
   },
   "sharing/links-embeds--copy-link": {
     "type": "screenshot",
-    "width": 1928,
-    "height": 1206,
+    "width": 1440,
+    "height": 900,
     "alt": "The Copy link panel of the map, with the link of a saved view and the Viewer only box checked",
     "youtubeId": null
   },
   "sharing/links-embeds--embed-code": {
     "type": "screenshot",
-    "width": 988,
-    "height": 700,
+    "width": 1552,
+    "height": 780,
     "alt": "The Share / Embed window in Embed mode with the iframe code",
     "youtubeId": null
   },
   "sharing/links-embeds--embed-poster": {
     "type": "screenshot",
-    "width": 2040,
-    "height": 1360,
+    "width": 1440,
+    "height": 960,
     "alt": "The orthophoto of odm/brighton-beach in the embedded Hub map",
     "youtubeId": null
   },
   "sharing/links-embeds--link": {
     "type": "screenshot",
-    "width": 1732,
-    "height": 716,
+    "width": 1552,
+    "height": 752,
     "alt": "The Share / Embed window in Link mode with the Share link and its copy button",
     "youtubeId": null
   },
@@ -1163,21 +1184,21 @@
   },
   "sharing/ogc--wfs-vector": {
     "type": "screenshot",
-    "width": 988,
+    "width": 1552,
     "height": 820,
     "alt": "The Share window of a KMZ in WFS mode with the GetCapabilities and GetFeature URLs",
     "youtubeId": null
   },
   "sharing/qgis--share-dialog": {
     "type": "screenshot",
-    "width": 1504,
-    "height": 768,
+    "width": 1552,
+    "height": 816,
     "alt": "The Share window in QGIS mode with the QGIS steps and the QGIS URL",
     "youtubeId": null
   },
   "sharing/qgis--tms": {
     "type": "screenshot",
-    "width": 988,
+    "width": 1552,
     "height": 608,
     "alt": "The Share window in TMS mode with the tile URL",
     "youtubeId": null
@@ -1189,17 +1210,24 @@
     "alt": "The STAC collection of odm/brighton-beach as JSON",
     "youtubeId": null
   },
+  "sharing/visibility--header-menu": {
+    "type": "screenshot",
+    "width": 2880,
+    "height": 1800,
+    "alt": "The visibility tag after the name of a private dataset in the header, with its menu of Private, Unlisted and Public",
+    "youtubeId": null
+  },
   "sharing/visibility--make-unlisted": {
     "type": "screenshot",
-    "width": 1924,
-    "height": 672,
+    "width": 1552,
+    "height": 720,
     "alt": "The Share window of a file in a private dataset, which says the dataset is Private and offers Make the dataset Unlisted...",
     "youtubeId": null
   },
   "sharing/visibility--make-unlisted-confirm": {
     "type": "screenshot",
     "width": 2064,
-    "height": 544,
+    "height": 560,
     "alt": "The question before a private dataset becomes Unlisted, which names the dataset and says that anyone with a link can open every file in it",
     "youtubeId": null
   },
@@ -1248,35 +1276,35 @@
   "viewing/map--custom-basemap": {
     "type": "screenshot",
     "width": 848,
-    "height": 1084,
+    "height": 1204,
     "alt": "Map Settings with the Custom basemap and its editor",
     "youtubeId": null
   },
   "viewing/map--embed": {
     "type": "screenshot",
-    "width": 1440,
-    "height": 900,
+    "width": 1280,
+    "height": 708,
     "alt": "The odm/zoo orthophoto on the map",
     "youtubeId": null
   },
   "viewing/map--flight-shots": {
     "type": "screenshot",
-    "width": 2160,
-    "height": 1350,
+    "width": 1928,
+    "height": 1206,
     "alt": "The Map tab of a dataset with geotagged photos and the flight path",
     "youtubeId": null
   },
   "viewing/map--photo-popup": {
     "type": "screenshot",
-    "width": 2160,
-    "height": 1350,
+    "width": 1728,
+    "height": 1080,
     "alt": "The popup of a photo on the map, with its preview, coordinates and footprint",
     "youtubeId": null
   },
   "viewing/map--vector-features": {
     "type": "screenshot",
-    "width": 2880,
-    "height": 1800,
+    "width": 1728,
+    "height": 1080,
     "alt": "A KMZ file of vector features on the map",
     "youtubeId": null
   },
@@ -1303,22 +1331,22 @@
   },
   "viewing/map-views--layers": {
     "type": "screenshot",
-    "width": 1728,
-    "height": 1080,
+    "width": 1440,
+    "height": 900,
     "alt": "The map with two thermal mosaics, one over the other, and the layer panel with the eye, opacity and order of each layer",
     "youtubeId": null
   },
   "viewing/map-views--picker": {
     "type": "screenshot",
     "width": 2352,
-    "height": 1108,
+    "height": 1124,
     "alt": "The Add layer window with the georasters of a dataset",
     "youtubeId": null
   },
   "viewing/map-views--save-prompt": {
     "type": "screenshot",
-    "width": 668,
-    "height": 592,
+    "width": 848,
+    "height": 608,
     "alt": "The Save view window, which asks for the name of the view",
     "youtubeId": null
   },
@@ -1331,9 +1359,9 @@
   },
   "viewing/map-views--view-bar": {
     "type": "screenshot",
-    "width": 2160,
-    "height": 1350,
-    "alt": "The bar above the map of a saved view with its name, Unsaved changes after a change of opacity, Save and Save as new",
+    "width": 1728,
+    "height": 1080,
+    "alt": "The bar above the map of a saved view with its name, Unsaved changes after a change of opacity, Save view and Save as new view",
     "youtubeId": null
   },
   "viewing/markdown-pdf--pdf": {
@@ -1378,6 +1406,13 @@
     "alt": "The point cloud coloured by elevation, from the Attribute list of the Scene section",
     "youtubeId": null
   },
+  "viewing/point-cloud--clip-export": {
+    "type": "screenshot",
+    "width": 1248,
+    "height": 1224,
+    "alt": "The dialog Export clipped points of the point cloud viewer, saving the points inside the clip boxes as a new file of the dataset",
+    "youtubeId": null
+  },
   "viewing/point-cloud--embed": {
     "type": "screenshot",
     "width": 2880,
@@ -1401,15 +1436,15 @@
   },
   "viewing/point-cloud--overview": {
     "type": "screenshot",
-    "width": 1440,
-    "height": 900,
+    "width": 2880,
+    "height": 1800,
     "alt": "A point cloud in the point cloud viewer, with the Units selector at the top left",
     "youtubeId": null
   },
   "viewing/splat-downloads--about-panel": {
     "type": "screenshot",
     "width": 818,
-    "height": 704,
+    "height": 908,
     "alt": "The downloads at the bottom of the About this splat panel",
     "youtubeId": null
   },
@@ -1423,7 +1458,7 @@
   "viewing/splat-downloads--training-export": {
     "type": "screenshot",
     "width": 1288,
-    "height": 1204,
+    "height": 1236,
     "alt": "The Export Splat Training Data dialog with its options",
     "youtubeId": null
   },
@@ -1464,8 +1499,8 @@
   },
   "viewing/splats--settings": {
     "type": "screenshot",
-    "width": 608,
-    "height": 1608,
+    "width": 624,
+    "height": 1460,
     "alt": "The View settings of the splat viewer with the up axis, quality, point size and calibration",
     "youtubeId": null
   },
@@ -1478,8 +1513,8 @@
   },
   "viewing/splats-georeferenced--map-footprint": {
     "type": "screenshot",
-    "width": 2448,
-    "height": 1530,
+    "width": 1728,
+    "height": 1080,
     "alt": "The footprint of a georeferenced splat on the Map tab of its dataset",
     "youtubeId": null
   }

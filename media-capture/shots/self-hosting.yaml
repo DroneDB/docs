@@ -59,7 +59,7 @@
     - wait: "#add-user-dialog-username"
     - fill: { selector: "#add-user-dialog-username", value: surveyor }
     - fill: { selector: "#add-user-dialog-email", value: surveyor@example.com }
-    - fill: { selector: "#add-user-dialog-password", value: survey2026 }   # shows the rules of the password policy
+    - fill: { selector: "#add-user-dialog-new", value: survey2026 }   # shows the rules of the password policy
   highlight: null
   crop: "#addUserDialog"
   blocked: null

@@ -45,7 +45,9 @@
   open: { org: odm, ds: zoo, path: odm_orthophoto/odm_orthophoto.tif, view: map }
   base: hub
   auth: none
+  viewport: { width: 1280, height: 800 }   # with the crop, under the size limit
   waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 2000 }
+  crop: "[aria-label='Map']"         # the orthophoto fills the map: the whole page is over the size limit
   blocked: null
 
 - id: viewing/map--flight-shots
@@ -80,8 +82,8 @@
     - wait: 'text="DJI_0018.JPG"'
     - click: "[role='tab']:has-text('Map')"
     - wait: "[aria-label='Map'] canvas"
-    - wait: 3000
-    - mouse: { click: [874, 522] }   # the marker of DJI_0027.JPG, where the map fits the flight
+    - wait: 8000                     # the satellite tiles of the close fit
+    - mouse: { click: [885, 476] }   # the marker of DJI_0026.JPG, where the map fits the flight (it fills the view)
     - wait: "[aria-label='Copy coordinates']"
     - wait: 2000
   highlight: "[aria-label='Copy coordinates']"
@@ -324,7 +326,7 @@
 
 - id: viewing/point-cloud--clip-export
   type: screenshot
-  alt: The dialog Export clipped points over a clip box of the point cloud viewer, saving the points inside as a new file of the dataset
+  alt: The dialog Export clipped points of the point cloud viewer, saving the points inside the clip boxes as a new file of the dataset
   page: hub-guide/viewing/point-cloud
   open: { org: acme-surveys, ds: report-demo, path: odm_georeferencing/odm_georeferenced_model.laz, view: pointcloud }
   base: hub
@@ -341,7 +343,7 @@
     - wait: "[data-testid='clip-export-note']"
     - wait: 800
   highlight: null
-  crop: null
+  crop: "[role='dialog']"           # the window covers the cloud, which is in the middle of the view
   blocked: null
 
 - id: viewing/point-cloud--attribute
@@ -357,7 +359,7 @@
     - wait: "#menu_scene"
     - click: "#menu_tools"           # folds Tools (open by default), so Scene has the room
     - click: "#menu_scene"
-    - click: 'text="odm_georeferenced_model.laz"'
+    - click: ".jstree-anchor:text-is('odm_georeferenced_model.laz')"
     - wait: "#optMaterial-button"    # a jQuery UI list over a hidden <select>: open it, pick the item
     - click: "#optMaterial-button"
     - click: "#optMaterial-menu [role='option']:text-is('elevation')"

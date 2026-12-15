@@ -203,10 +203,10 @@
   auth: demo
   waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 2000 }
   actions:
-    - click: "[aria-label='View'] >> role=button[name='Save']"
+    - click: "role=button[name='Save view']"
     - fill: { selector: "[role='dialog'] input", value: Shared orthophoto }
     - click: "[role='dialog'] >> role=button[name='Save']"
-    - wait: "[aria-label='View'] >> text=Shared orthophoto"
+    - wait: "role=button[name='Save as new view']"   # shows once the view is saved
     - wait: 1500
     - click: "role=button[name='Copy link']"
     - wait: "text=Viewer only"

@@ -95,7 +95,7 @@
   page: hub-guide/measure/map
   open: { org: odm, ds: brighton-beach, path: odm_orthophoto/odm_orthophoto.tif, view: map }
   base: hub
-  auth: none
+  auth: admin                        # the list offers edits to a writer of the dataset only
   waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
   actions:
     - click: "[aria-label='Measurement List']"
@@ -112,7 +112,7 @@
   page: hub-guide/measure/map
   open: { org: odm, ds: brighton-beach, path: odm_orthophoto/odm_orthophoto.tif, view: map }
   base: hub
-  auth: none
+  auth: admin                        # the list offers edits to a writer of the dataset only
   waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
   actions:
     - click: "[aria-label='Measurement List']"
@@ -122,7 +122,7 @@
     - fill: { selector: "#mg-name", value: North beach }
     - click: "text=Create"
     - wait: 500
-    - click: "[data-testid='measurement-select-all']"           # the bar of the selection shows
+    - wait: "[data-testid='measurement-selection-bar']"         # the new group keeps its rows selected: the bar shows
   highlight: "[data-testid='measurement-selection-bar']"
   crop: "[role='dialog']"
   blocked: null

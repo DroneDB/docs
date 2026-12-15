@@ -318,10 +318,10 @@
   auth: demo
   viewport: { width: 1440, height: 1300 }   # the whole window, down to Import, without its scroll bar
   waitFor:
-    selector: "role=button[name='Import Dataset']"
+    selector: "role=button[name='Import dataset']"
     networkIdle: true
   actions:
-    - click: "role=button[name='Import Dataset']"
+    - click: "role=button[name='Import dataset']"
     - click: "[aria-labelledby='import-dataset-dialog-source-label']"
     - click: "text=DroneDB Registry / Hub"
     - fill: { selector: "#import-dataset-dialog-registry-url", value: "https://hub.dronedb.app" }
