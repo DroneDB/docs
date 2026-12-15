@@ -78,6 +78,14 @@ The lighting is a preference. You can also set it under **3D viewer lighting** o
 
 To put a drawing on the map, [set its coordinate system](/hub-guide/files/coordinate-system.mdx).
 
+## CAD drawings in the 3D viewer
+
+**Open in 3D** in the context menu of a drawing opens it here. It is the default view of a drawing without a coordinate system that has Z values, and it is offered for every drawing without one. The drawing has the colours of its lines and hatches. White and black lines are drawn in the colour that reads on the dark background. A 3D drawing is drawn at the heights of its points, and the camera frames them. A 2D drawing stays flat. Texts are not drawn as text here: for them, use the [drawing viewer](/hub-guide/viewing/drawing.mdx).
+
+A drawing that was built before Hub kept the colours has one colour here until you [rescan](/hub-guide/files/rescan.mdx) it.
+
+<Screenshot id="viewing/3d-viewer--drawing" />
+
 ## Limits & requirements
 
 - The file opens after its build is done. A model needs its 3D Tiles, which the build makes next to the model. See [Builds](/hub-guide/processing/builds.mdx).
@@ -85,6 +93,7 @@ To put a drawing on the map, [set its coordinate system](/hub-guide/files/coordi
 - The zoom has limits: you cannot zoom out to where the scene is lost, and the model does not
   disappear when you zoom in close to it.
 - Measurements of a 3D model or a 3D Tiles file can be saved with **Save**; those of a point cloud, a georaster or a vector file go when you close the page. To save 3D measurements of a point cloud, use the [point cloud viewer](/hub-guide/viewing/point-cloud.mdx).
+- The drawing viewer, not this one, is the default for a drawing without Z values.
 - Gaussian splats open in the [splat viewer](/hub-guide/viewing/splats.mdx), not here.
 
 ## Related
@@ -92,6 +101,7 @@ To put a drawing on the map, [set its coordinate system](/hub-guide/files/coordi
 - [Measurements in 3D](/hub-guide/measure/3d.mdx)
 - [3D model viewer](/hub-guide/viewing/3d-model.mdx)
 - [Point cloud viewer](/hub-guide/viewing/point-cloud.mdx)
+- [Drawing viewer (DXF, DWG)](/hub-guide/viewing/drawing.mdx)
 - [Download files](/hub-guide/files/download.mdx): the 3D Tiles of a model as a ZIP
 
 <ForDevelopers cli="ddb 3dtiles model.obj ./3dtiles" api="/docs/developers/cli/cookbook" apiLabel="CLI cookbook">

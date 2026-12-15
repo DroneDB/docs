@@ -229,17 +229,17 @@
     "extensions": [".dxf"],
     "category": "vector",
     "entryType": "Vector",
-    "view": "Map, or the 3D viewer without a coordinate system",
-    "builds": "GeoPackage, vector tiles (MVT)",
-    "notes": "The coordinate system comes from a .prj next to it, from the drawing, or (DXF only) from coordinates that fit longitude and latitude. Set one in Hub with Set Coordinate System."
+    "view": "Map, or the drawing viewer without a coordinate system (the 3D viewer for a drawing with Z values)",
+    "builds": "GeoPackage, vector tiles (MVT), with the style of each feature",
+    "notes": "The coordinate system comes from a .prj next to it, from the drawing, or from coordinates that fit longitude and latitude in an ASCII DXF that names no unit. A drawing in mm, m, ft or another unit, and a binary DXF, is local. Set a coordinate system in Hub with Set Coordinate System. The drawing viewer does not show a binary DXF."
   },
   {
     "name": "DWG (CAD drawing)",
     "extensions": [".dwg"],
     "category": "vector",
     "entryType": "Vector",
-    "view": "Map, or the 3D viewer without a coordinate system",
-    "builds": "GeoPackage, vector tiles (MVT)",
+    "view": "Map, or the drawing viewer without a coordinate system (the 3D viewer for a drawing with Z values)",
+    "builds": "GeoPackage, vector tiles (MVT), with the style of each feature; the DXF that the converter made, which the drawing viewer opens",
     "notes": "DWG R13 to R2018, converted to DXF with LibreDWG. 3D solids are not converted. Coordinate system as for DXF, except the longitude and latitude rule."
   },
   {

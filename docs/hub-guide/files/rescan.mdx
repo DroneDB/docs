@@ -17,6 +17,8 @@ Rescan a dataset after a DroneDB upgrade that reads more from some files, or whe
 metadata of files looks wrong: a missing GPS position, a wrong time, a missing thumbnail, a
 file with the wrong entry type.
 
+A CAD drawing (DXF or DWG) that was indexed by an older DroneDB needs a rescan, not a rebuild, to get what a newer one reads: the right place when it is a plan in metres that was put on the globe (it becomes local), the flag that it has Z values, and, for the map and the 3D viewer, the colours and the text sizes of the drawing. A rebuild alone leaves the position as it was. See [Set a coordinate system (CAD)](/hub-guide/files/coordinate-system.mdx#a-drawing-in-the-wrong-place).
+
 Rescan only the files that look wrong when you can: the rest of the dataset stays open, and it
 takes the time of those files only. Rescan the whole dataset after an upgrade.
 

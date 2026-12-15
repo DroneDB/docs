@@ -14,8 +14,8 @@ requires: { access: write, data: A DWG or DXF drawing }
 ## When to use it
 
 Most CAD drawings do not say which coordinate system their coordinates are in. Without one, Hub
-cannot place the drawing on the map. It shows the drawing in the 3D viewer, in local drawing
-coordinates. If you know the coordinate system of the drawing, set it once, and Hub places the
+cannot place the drawing on the map. It shows the drawing in the [drawing viewer](/hub-guide/viewing/drawing.mdx), in local drawing
+coordinates (in the [3D viewer](/hub-guide/viewing/3d-viewer.mdx) when it has Z values). If you know the coordinate system of the drawing, set it once, and Hub places the
 drawing on the map.
 
 ## Steps
@@ -47,16 +47,30 @@ it used.
 |---|---|
 | A `.prj` file with the same name next to the drawing (`site.dwg` and `site.prj`) | `… (from the .prj file)` |
 | The geographic location that AutoCAD or Civil 3D stored in the drawing | `… (stored in the drawing)` |
-| A DXF only: coordinates that fit longitude and latitude | `WGS84 (EPSG:4326), assumed` |
+| A DXF only: coordinates that fit longitude and latitude, see below | `WGS84 (EPSG:4326), assumed` |
 | None of these | `None: local drawing coordinates` and the units of the drawing |
+
+A DXF is read as longitude and latitude only when it is an ASCII DXF, its extent fits in -180 to 180 and
+-90 to 90, and its units are not set: the file has no `$INSUNITS` value, or the value 0 (unitless) or 1
+(inches), which is what GIS exports write. A DXF that names another unit (millimetres, centimetres, metres, feet
+and so on) is local, because the numbers of a plan in metres are not degrees, even when they are small. A binary DXF without a `.prj` is local too: DroneDB does not read its header. A
+DWG is never read as longitude and latitude.
+
+## A drawing in the wrong place
+
+A drawing that was placed on the globe before this rule, for example a floor plan in metres over Africa, is repaired in one of two ways:
+
+- **Rescan** the drawing (right-click it and choose **Tools** › **Rescan**). DroneDB reads it again with the rule above, and Hub builds it again. Do not use **Rebuild**: it does not read the file again, so the position stays as it was. See [Rescan files or a dataset](/hub-guide/files/rescan.mdx).
+- Or choose **Tools** › **Set Coordinate System** and **Local drawing coordinates (not placed on the map)**. This writes a `.prj` file next to the drawing and builds it again.
+
+A `.prj` file next to the drawing, or the location that AutoCAD or Civil 3D stored in it, always places the drawing, whatever its units.
 
 ## What happens
 
 - **Apply** writes `<drawing name>.prj` next to the drawing. Other GIS software reads this file too.
   An upload of a `.prj` file with the same name does the same.
 - To use the coordinate system of the drawing again, delete the `.prj` file.
-- A drawing in local coordinates opens in the [3D viewer](/hub-guide/viewing/3d-viewer.mdx) without a globe,
-  with its units, for example **Local coordinates (m)**.
+- A drawing in local coordinates opens in the [drawing viewer](/hub-guide/viewing/drawing.mdx), with its units. A drawing with Z values opens in the [3D viewer](/hub-guide/viewing/3d-viewer.mdx) without a globe, with a badge such as **Local coordinates (m)**. **Open in 3D** is offered for every local drawing.
 
 ## Limits & requirements
 
@@ -73,6 +87,7 @@ it used.
 ## Related
 
 - [File properties & entry types](/hub-guide/files/properties.mdx)
+- [Drawing viewer (DXF, DWG)](/hub-guide/viewing/drawing.mdx)
 - [3D viewer (unified)](/hub-guide/viewing/3d-viewer.mdx)
 - [Supported formats & entry types](/docs/reference/formats)
 

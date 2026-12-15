@@ -533,12 +533,35 @@ DroneDB looks for the coordinate system of a DXF or DWG in this order:
    local coordinate system (for example `LOCAL_CS["Drawing"]`) keeps the drawing off the map.
 2. The coordinate system that AutoCAD or Civil 3D stored in the drawing (the `GEODATA` object),
    including a drawing placed on a local grid.
-3. DXF only: coordinates that fit in longitude and latitude are read as WGS84 (EPSG:4326).
+3. DXF only: coordinates that fit in longitude and latitude (-180 to 180 and -90 to 90) are read as WGS84
+   (EPSG:4326), when the DXF is an ASCII file and its `$INSUNITS` is absent, `0` or `1`. A DXF in another unit
+   (millimetres, metres, feet...) and every binary DXF (DroneDB does not read its header) stay local, as a DWG
+   does.
 
 When none applies, the drawing has no geolocation. DroneDB builds it in its own coordinates, it
-is not on the map, and the OGC services do not publish it. Hub opens it in the 3D viewer. To set
+is not on the map, and the OGC services do not publish it. Hub opens it in the drawing viewer, or in the 3D viewer when it has Z values. To set
 the coordinate system later, write the `.prj` (or use **Set Coordinate System** in Hub) and
 build again.
+
+### Style, Z values and the DXF of a drawing
+
+Since DroneDB 2.18 a build of a DXF or DWG keeps the style of each feature:
+
+- The GeoPackage has a text column `OGR_STYLE`, the GDAL style string (`PEN`, `BRUSH` and `LABEL` with
+  the colour, the text, its angle and its height). It is empty when GDAL gives no style. Every tile of the
+  vector tiles of a drawing with a coordinate system has the attribute `OGR_STYLE`, and the TileJSON
+  lists it among its fields. The tile size limit of a drawing is 2,000,000 bytes, four times that of
+  other vectors, because the style makes a tile of texts up to 2.1 times larger. A KML or a GeoJSON has
+  no style column.
+- The index of every drawing has `vector.is3d`, true when the Z values of its features are not all equal.
+  A drawing with a coordinate system has `vector.crs.metresPerUnit`, the linear unit of its coordinate system
+  in metres (111320 for a geographic one), which a client needs to draw a text at its size on the ground.
+- A DWG build keeps the DXF that `dwg2dxf` made as the file artifact `vector.dxf`, at `vec/drawing.dxf`
+  (`image/vnd.dxf`, no download name). A build that fails or is canceled leaves no file. A DXF build has none.
+
+A drawing indexed or built by an older version has none of this until `ddb rescan -e dwg,dxf` reads it
+again: a DWG gets `vec/drawing.dxf` also from a rebuild, but only a rescan applies the coordinate system
+rule above and sets `vector.is3d` and `vector.crs.metresPerUnit`.
 
 ## Gaussian splats
 

@@ -1,0 +1,86 @@
+---
+title: "Drawing viewer (DXF, DWG)"
+description: "Look at a CAD drawing in 2D with its layers, colours and texts, measure distances and areas in drawing units, and export the view as PNG or PDF."
+hub_feature: [route:DrawingViewer, menu:open-drawing, menu:open-in-3d]
+requires: { access: read, data: "A DXF or DWG drawing" }
+---
+
+<Screenshot id="viewing/drawing--viewer" />
+
+<Requires />
+
+<TryLive hint="Sign in, upload a DXF or DWG drawing to a dataset of your own and right-click it." />
+
+## When to use it
+
+Use the drawing viewer to look at a plan the way you do in CAD software: a dark background, the colours of the layers, filled hatches, texts and dimensions. It shows the drawing in its own units and has tools to measure it. A drawing without a coordinate system opens here. A drawing that has one opens on the [map](/hub-guide/viewing/map.mdx), and the viewer is one click away.
+
+## Steps
+
+<Steps>
+
+1. Right-click a drawing and choose **Open Drawing**. A double-click opens the default viewer of the drawing (see [Which viewer opens a drawing](#which-viewer-opens-a-drawing)). The viewer opens in a new browser tab, and the loading bar says what it does: the font, the download, the reading of the drawing.
+
+2. Drag to pan. Turn the mouse wheel, or pinch on a touch screen, to zoom. The keys `+` and `-` zoom and the arrow keys pan. **Home** (bottom left) fits the drawing to the window again, **Fullscreen** fills the screen and **Controls** lists these gestures.
+
+3. Click the layers button (top right) to open the list of layers. Each layer has a colour swatch and a check box: clear it to hide the layer. On a screen narrower than 600 pixels the list starts closed.
+
+4. The cursor position shows at the bottom right, as **X**, **Y** and the unit of the drawing (for example **m**), or **units** when the drawing does not name one.
+
+5. Click **Distance** (top left), then click the points of a line in the drawing: the viewer shows each segment and the total. Click **Area** and click the corners of a polygon: it shows the area and the perimeter. Press `Enter`, double-click or click **Done** to finish. Press `Esc` or click **Cancel** to drop the shape you are drawing. **Clear** removes all measurements.
+
+   <Screenshot id="viewing/drawing--measure" />
+
+6. Click the settings button (bottom right) to change the **Background** or to **Export PNG** or **Export PDF**.
+
+   <Screenshot id="viewing/drawing--settings" />
+
+</Steps>
+
+## Options
+
+| Control | What it does | Default |
+|---|---|---|
+| **Distance**, **Area** | Measure a length or an area in the units of the drawing (square units for an area) | - |
+| **Snap** | A click within a few pixels of an end point, a vertex or a centre uses that point, and a marker shows it. It snaps to the end points of lines, the vertices of polylines and the centres of circles and arcs, also inside blocks | On |
+| **Background** | **Dark** or **Light**. White and black lines and texts of the drawing are drawn in the colour that reads on the background. The choice is saved to your account | Dark |
+| **Export PNG** | Saves the view as it is: its size, the background, the layers that are shown and the measurements. File `<drawing name>-drawing.png` | - |
+| **Export PDF** | Saves one landscape A4 page with the same image fitted to it, the file name and the date. File `<drawing name>-drawing.pdf`. The page is fitted, not printed to a scale | - |
+
+A hidden layer is not in an export. Measurements are not saved in the dataset: they go when you close the page.
+
+## Which viewer opens a drawing
+
+| Drawing | Opens by default in | Also offers |
+|---|---|---|
+| Without a coordinate system, 2D | **Open Drawing** | **Open in 3D** |
+| Without a coordinate system, with Z values (a 3D drawing) | **Open in 3D**, the [3D viewer](/hub-guide/viewing/3d-viewer.mdx) with the drawing at its heights | **Open Drawing** |
+| With a coordinate system | The [map](/hub-guide/viewing/map.mdx) | **Open Drawing** |
+
+A drawing that was indexed before Hub knew the Z values counts as 2D until you [rescan](/hub-guide/files/rescan.mdx) it. To say where a drawing is, see [Set a coordinate system (CAD)](/hub-guide/files/coordinate-system.mdx).
+
+## Limits & requirements
+
+- The viewer shows the drawing as 2D lines, hatches and texts in **model space** only. Paper space, layouts and viewports are not shown.
+- It draws all lines thin and continuous: line weights and linetypes are not shown.
+- Texts use one font (Noto Sans), not the fonts that the drawing names. Chinese, Japanese and Korean texts are not shown. A DXF in an old code page (`ANSI_1252` and others, named by `$DWGCODEPAGE`) shows its accented letters.
+- A drawing of more than 100 MiB is not downloaded. The viewer says **This drawing is too large to open here** and offers the other viewers of the file.
+- A binary DXF is not shown. The viewer says why and offers the other viewers.
+- A DWG opens through the DXF that its build makes, so the build must be done. A DWG built before this viewer existed shows **Rebuild Needed**: click **Rebuild** once. A server without the DWG converter cannot read a DWG: see [Set a coordinate system (CAD)](/hub-guide/files/coordinate-system.mdx#limits--requirements).
+- A DXF opens as it is, whatever the state of its build.
+- The viewer needs a browser with WebGL.
+- Measurements are in drawing units. If the drawing does not name its unit, the viewer says **units**. It does not print to a scale and does not edit the drawing.
+
+## Related
+
+- [Set a coordinate system (CAD)](/hub-guide/files/coordinate-system.mdx)
+- [Map viewer](/hub-guide/viewing/map.mdx): how a drawing with a coordinate system is drawn
+- [3D viewer](/hub-guide/viewing/3d-viewer.mdx)
+- [Rescan files or a dataset](/hub-guide/files/rescan.mdx)
+- [Supported formats](/docs/reference/formats)
+
+<ForDevelopers api="/docs/developers/api/workflows">
+
+The viewer is dxf-viewer, in a Web Worker, with its own copy of three.js in a route chunk that no other viewer loads. A DXF is read from the original file. For a DWG the build keeps the DXF that the converter made as the file artifact `vector.dxf` (`vec/drawing.dxf`, `image/vnd.dxf`): a build made before DroneDB 2.18 has none until the file is built again.
+
+</ForDevelopers>

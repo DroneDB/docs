@@ -95,9 +95,22 @@ Other items on the map:
 - **Geotagged videos** open a popup with **Play video**. See [Videos](/hub-guide/viewing/videos.mdx).
 - **Georeferenced splats** show as a point, then as their ground footprint after the build. Double-click one to open it. See [Georeferenced splats](/hub-guide/viewing/splats-georeferenced.mdx).
 
+## CAD drawings
+
+A DXF or DWG drawing with a coordinate system is on the map, drawn as the CAD program draws it:
+
+- Lines have the colour of their layer or entity, and hatches are filled with their colour at half opacity.
+- Texts are text, not dots. Each text is drawn once, also when it crosses a tile, and texts that overlap are all drawn. A text has the height it has on the ground, so it grows as you zoom in and is hidden when it would be less than 4 pixels high. It keeps its angle and its anchor.
+- White and black lines and texts are drawn white with a dark halo, so they read on a dark or a light basemap.
+- **Feature Properties** does not list the internal style attribute.
+
+<Screenshot id="viewing/map--cad-drawing" />
+
+A drawing that was built before Hub kept these styles is drawn in one colour, with its texts as points, until you [rescan](/hub-guide/files/rescan.mdx) it. The rescan also gives a text the size that it has on the ground. To look at the drawing as it is in the CAD program, with its own units and tools to measure, choose **Open Drawing** in its context menu: see the [drawing viewer](/hub-guide/viewing/drawing.mdx).
+
 ## Limits & requirements
 
-- A file shows on the map only when it has a position. A drawing without a coordinate system opens in the [3D viewer](/hub-guide/viewing/3d-viewer.mdx) instead. A point cloud with no location says **Not on the map** and offers **Open in the 3D viewer**; its **Coordinates** property says that it has no location.
+- A file shows on the map only when it has a position. A drawing without a coordinate system opens in the [drawing viewer](/hub-guide/viewing/drawing.mdx) instead (in the [3D viewer](/hub-guide/viewing/3d-viewer.mdx) when it has Z values). A point cloud with no location says **Not on the map** and offers **Open in the 3D viewer**; its **Coordinates** property says that it has no location.
 - On the map a point cloud is drawn from above, as tiles. Each point is a disc that is larger where the points are
   far apart, so a sparse cloud shows no holes. To see it in 3D, open it in the [point cloud viewer](/hub-guide/viewing/point-cloud.mdx).
 - Rasters, point clouds and vector files show after their build is done. See [Builds](/hub-guide/processing/builds.mdx).
