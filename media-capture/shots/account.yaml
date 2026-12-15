@@ -11,7 +11,7 @@
 # set docsdemo's "Send build notifications" to All (PATCH /users/preferences {"notifications":{"builds":"all"}}),
 # then, as docsdemo, in acme-surveys/builds: upload house.obj with content the server has not seen (one more
 # comment line: a wait for files is told once per file content, also after a reset deleted the dataset), and
-# build broken.laz and orthophoto.tif again (POST .../build, force=true); wait for the digest
+# build broken.obj and orthophoto.tif again (POST .../build, force=true); wait for the digest
 # (BuildNotifications.DigestMinutes: 1 minute on the local Registry). The newest message to docsdemo is the shot.
 # The MailHog web UI is http://localhost:5181 (DDB_DOCS_MAIL_PORT), not a Registry page: the runner must accept
 # an absolute `url`.

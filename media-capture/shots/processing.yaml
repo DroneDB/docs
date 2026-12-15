@@ -3,7 +3,7 @@
 # Demo inputs that reset-demo.mjs must create in the organization acme-surveys (private, owner docsdemo):
 #   builds          (dataset)  orthophoto.tif           a copy of odm/brighton-beach odm_orthophoto/odm_orthophoto.tif (built)
 #                              house.obj                an OBJ uploaded WITHOUT its house.mtl (build "Waiting for files")
-#                              broken.laz               a LAZ cut after 300 KB (build "Failed")
+#                              broken.obj               an OBJ with a face that names a missing vertex (build "Failed")
 #   photogrammetry  (dataset)  images/*.JPG             the 18 images of odm/brighton-beach images/
 #   multispectral   (dataset)  bands/IMG_0180_1.tif … bands/IMG_0180_5.tif
 #                                                       the five band files of one capture of odx/micasense images/
@@ -28,14 +28,14 @@
 
 - id: processing/builds--badges
   type: screenshot
-  alt: File browser with a failed build badge on broken.laz and a Waiting for files badge on house.obj
+  alt: File browser with a failed build badge on broken.obj and a Waiting for files badge on house.obj
   page: hub-guide/processing/builds
   url: /r/acme-surveys/builds
   base: hub
   auth: demo
   waitFor:
     # the tile of a failed build shows its file icon as soon as its thumbnail does not load
-    selector: "[role='option']:has-text('broken.laz') i.icon-file"   # the file icon; no name to select it by
+    selector: "[role='option']:has-text('broken.obj') i.icon-file"   # the file icon; no name to select it by
     networkIdle: true
     extraMs: 1000
   actions: []                           # the reason of a badge is a browser tooltip (title): not in a screenshot

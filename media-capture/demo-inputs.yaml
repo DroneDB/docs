@@ -174,11 +174,11 @@ datasets:
       # An OBJ without its material file (it names odm_textured_model_geo.mtl): "Waiting for files"
       - dest: house.obj
         from: odm/brighton-beach/odm_texturing/odm_textured_model_geo.obj
-      # A LAZ cut after 300 KB: its header indexes, its build fails (a file that is not a LAZ at
-      # all is refused by the upload)
-      - dest: broken.laz
-        from: odm/brighton-beach/odm_georeferencing/odm_georeferenced_model.laz
-        bytes: 300000
+      # An OBJ whose face names a vertex that the file does not have: it uploads and indexes, and its
+      # build fails ("vertex index 999 does not refer to an element of the file"). A damaged LAZ is
+      # refused by the upload: its chunk table is checked when the file is added
+      - dest: broken.obj
+        text: "v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 999\n"
 
   # Processing: the 18 images of Brighton Beach for photogrammetry
   - slug: photogrammetry
