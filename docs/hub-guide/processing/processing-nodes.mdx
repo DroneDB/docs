@@ -37,8 +37,8 @@ and the button goes away.
 2. To use WebODM Lightning, click **Add** on its card. The **Add WebODM Lightning** dialog opens and says
    **The address of WebODM Lightning is fixed.** Click **Where to get a token**, get a token for your account
    and paste it in **Token**. For another NodeODX, click **Add node**. In **Add a processing node**, type a
-   **Title**, keep **Custom node** in **Provider**, type the **URL** of the node, and its **Token** if it needs
-   one. The title must be new in the organization.
+   **Name**, keep **Custom node** in **Provider**, type the **URL** of the node, and its **Token** if it needs
+   one. The name must be new in the organization.
 
 3. Read the line under the form: **Everyone in this organization can run jobs with this token, using its credits and
    its concurrency limit.** The organization pays for the jobs, with the account of the token.
@@ -49,13 +49,13 @@ and the button goes away.
 
 5. Members with write access now see the node in **Processing node** when they
    [run photogrammetry](/hub-guide/processing/photogrammetry.mdx). A badge says **Organization**, and the host shows
-   next to the title.
+   next to the name.
 
 </Steps>
 
 ## States
 
-Each node shows one state next to its title. Under a node that is not verified, a line says why.
+Each node shows one state next to its name. Under a node that is not verified, a line says why.
 
 | State | What it means | Can it run a task? |
 |---|---|---|
@@ -110,7 +110,7 @@ administrator. A node that is verified has no button there.
 
 ## Edit and remove
 
-- **Edit** opens **Edit …** with the title of the node: change the **Title**, the **Provider**, the **URL** or the
+- **Edit** opens **Edit …** with the name of the node: change the **Name**, the **Provider**, the **URL** or the
   **Token**, then click **Save**. The URL and token fields are always empty: Hub never shows the address or the
   token of a saved node, not to you and not to anybody. The URL field says **Now …** with the host of the node:
   leave it empty to keep the address. Leave the token empty to keep the token, or tick **Remove the stored token**.
@@ -163,7 +163,7 @@ If you are an administrator of two organizations, you can copy a node without ty
 **Processing nodes** dialog of the organization that gets the node, click **Import from another
 organization**. The button shows only when one of your other organizations has a node that you can copy. In
 **Import a processing node**, select the **Organization to copy from** and the **Node**, and change the
-**Title in …** if you need to. The line under the form says: **Everyone in** the new organization **can run
+**Name in …** if you need to. The line under the form says: **Everyone in** the new organization **can run
 jobs with this token, using the credits and the concurrency limit of its account, the same as in** the first one.
 Click **Import node**. The token is copied by the server and you never see it.
 

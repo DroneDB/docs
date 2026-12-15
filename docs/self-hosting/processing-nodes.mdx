@@ -159,7 +159,7 @@ task that waits in the queue when you change a key fails when it starts, with th
 Registry ships one preset, **WebODM Lightning** (`webodm-lightning`), the hosted NodeODX service of the
 WebODM project at `https://spark1.webodm.net`. A preset is only a form with the URL filled in and locked: it
 is not a node. An administrator of an organization adds it with the token of the account of the organization,
-and each user gets a token for their own account at [webodm.net/register](https://webodm.net/register). Set
+and each user gets a token for their own account at [webodm.net/register](https://webodm.net/register?utm_source=dronedb-docs&utm_medium=referral&utm_campaign=webodm-lightning). Set
 `DisableBuiltInPresets` to `true` to remove it, for example on a server that must not send images to a
 service outside your network. To allow this service and no other host for the nodes of organizations, set
 `NodeAllowedHosts` to `["spark1.webodm.net"]`.
@@ -255,9 +255,10 @@ tool id. A tool that is not listed is enabled for everyone.
 }
 ```
 
-Tool ids: `build`, `raster-export`, `raster-contours`, `bulk-download`, `align-raster`, `archive-extract`,
-`merge-multispectral`, `rescan-index`, `import-file`, `import-dataset`, `splat-spz-export`,
-`splat-training-export`, `photogrammetry`.
+Tool ids: `build`, `raster-export`, `raster-contours`, `photogrammetry`, `bulk-download`,
+`merge-multispectral`, `align-raster`, `mask-borders`, `rescan-index`, `rescan-entries`, `archive-extract`,
+`splat-training-export`, `splat-spz-export`, `pointcloud-clip-export`, `pointcloud-clip`, `import-dataset`,
+`import-file`.
 
 ### States
 
