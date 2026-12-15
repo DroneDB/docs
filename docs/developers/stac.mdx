@@ -3,9 +3,10 @@ title: "STAC API"
 description: "Find datasets and files of a Registry with the SpatioTemporal Asset Catalog (STAC) API: endpoints, search, paging and client tools."
 ---
 
-Registry implements the [STAC API](https://stacspec.org/) (STAC 1.1.0). Each dataset is a STAC
-**collection**, and each georeferenced file in it is a STAC **item** with links to the file and
-its thumbnail. STAC tools can then find and read the data without knowing DroneDB.
+Registry implements the [STAC API](https://stacspec.org/) 1.0.0 (core, collections, OGC API – Features and item
+search), with STAC 1.1.0 documents. Each dataset is a STAC **collection**, and each georeferenced file in it is a STAC
+**item** with links to the file and its thumbnail. STAC tools can then find and read the data without knowing
+DroneDB.
 
 For a Hub user's view of the catalog, see [STAC catalog](/docs/hub-guide/sharing/stac).
 
@@ -15,17 +16,37 @@ For a Hub user's view of the catalog, see [STAC catalog](/docs/hub-guide/sharing
 |---|---|
 | `GET /stac` | The landing page (root catalog), with links to the conformance, the collections and the search |
 | `GET /stac/conformance` | The conformance classes |
-| `GET /stac/collections` | The collections that you can read. `limit` (default 10, at most 100) and `offset` |
+| `GET /stac/collections` | The collections that you can read, a page at a time. `limit` (default 10, at most 100) and `offset` |
 | `GET /stac/collections/{orgSlug}/{dsSlug}` | The collection of a dataset |
-| `GET /stac/collections/{orgSlug}/{dsSlug}/items` | The items of a dataset. `bbox`, `datetime`, `limit` (default 10, at most 10000) and `offset` |
-| `GET /stac/collections/{orgSlug}/{dsSlug}/items/{featureId}` | One item |
-| `GET /stac/search`, `POST /stac/search` | A search across collections: `bbox`, `intersects`, `datetime`, `collections`, `ids`, `limit` |
+| `GET /stac/collections/{orgSlug}/{dsSlug}/items` | The items of a dataset, a page at a time. `bbox`, `datetime`, `limit` (default 10, at most 10000) and `offset` |
+| `GET /stac/collections/{orgSlug}/{dsSlug}/items/{featureId}` | One item. `featureId` is the id of the item |
+| `GET /stac/search`, `POST /stac/search` | A search across collections: `bbox`, `intersects`, `datetime`, `collections`, `ids`, `limit` (default 10, at most 10000) and `token` |
 | `GET /orgs/{orgSlug}/ds/{dsSlug}/stac` | The collection of a dataset in static-catalog style: a different object from `/stac/collections/{orgSlug}/{dsSlug}`. Its `self` link is this URL and it has a `rel=item` link to each item, but no `items` link |
-| `GET /orgs/{orgSlug}/ds/{dsSlug}/stac/{pathBase64}` | One item of that catalog: `pathBase64` is the Base64 path of the file |
+| `GET /orgs/{orgSlug}/ds/{dsSlug}/stac/{pathBase64}` | One item of that catalog: `pathBase64` is the Base64 of the path of the file, standard or URL-safe. A value that is not Base64 answers `400` |
 
-The id of a collection is `organization/dataset`, for example `odm/brighton-beach`. Private
-datasets are in the answers only for users who can read them: send a token
-([Authentication](/developers/api/authentication.mdx)).
+The id of a collection is `organization/dataset`, for example `odm/brighton-beach`. The id of an item is the
+URL-safe Base64 of the path of its file, without padding. Private datasets are in the answers only for users who can
+read them: send a bearer token ([Authentication](/developers/api/authentication.mdx)). The STAC API does not take
+HTTP Basic credentials.
+
+`/stac/collections` and a search without `collections` list the datasets that you can read, but not the unlisted
+datasets of an organization that you are not a member of. The URL of an unlisted dataset still opens its collection,
+and a search that names it in `collections` finds its items. A collection, an item or an id of one segment
+(`/stac/collections/{id}`) that does not exist answers `404`.
+
+## Parameters
+
+| Parameter | Value |
+|---|---|
+| `bbox` | 4 or 6 numbers, comma-separated in a GET, an array in a POST: `minlon,minlat,maxlon,maxlat` (or with a minimum and maximum height), in WGS 84 |
+| `intersects` | A GeoJSON geometry. A search takes `bbox` or `intersects`, not both |
+| `datetime` | An RFC 3339 date and time (`2024-05-01T10:00:00Z`), or an interval `start/end` where one end can be open (`..` or empty) |
+| `limit` | A positive integer. A larger value than the maximum is served as the maximum |
+| `offset` | The position of the first result of the page, from 0 |
+| `collections`, `ids` | Collection ids and item ids, comma-separated in a GET, arrays in a POST |
+| `token` | The position of the next page of a search, from its `next` link |
+
+A value that is not valid answers `400`.
 
 ## Examples
 
@@ -43,8 +64,16 @@ curl -X POST https://hub.dronedb.app/stac/search \
      -d '{"collections": ["odm/brighton-beach"], "bbox": [-92.0, 46.84, -91.99, 46.85], "limit": 10}'
 ```
 
-An item collection has `numberMatched` and `numberReturned`. A search page has a `next` link
-(with a `token`) while there are more results: follow it to read the next page.
+The pages:
+
+- `/stac/collections` has `numberMatched`, `numberReturned`, a `next` link while there are more collections and a
+  `prev` link after the first page.
+- The items of a collection have `numberMatched`, `numberReturned` and a `next` link (with `offset`) while there are
+  more items.
+- A search has `numberReturned` and a `next` link (with a `token`) while there are more results. A search by `ids`
+  returns all its items in one page.
+
+Follow `next` to read the next page.
 
 An item has the footprint of the file as its geometry, and assets with the download URL of the
 file (`roles: ["data"]`) and of its thumbnail (`roles: ["thumbnail"]`).
