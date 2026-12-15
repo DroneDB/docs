@@ -1,7 +1,7 @@
 ---
 title: Preferences
-description: The User preferences window — units and currency, map, files, lists, viewers and stockpile materials — saved to your account.
-hub_feature: [prefs:units, prefs:map, prefs:files, prefs:lists, prefs:viewers, prefs:stockpiles]
+description: The User preferences window — units and currency, map, files, lists, viewers and stockpile materials — saved to your account, and the light or dark theme.
+hub_feature: [prefs:units, prefs:map, prefs:files, prefs:lists, prefs:viewers, prefs:stockpiles, prefs:appearance]
 datasets: []
 requires: { access: none }
 ---
@@ -12,7 +12,7 @@ requires: { access: none }
 
 Set how the Hub shows things to you: metric or imperial units, the default basemap, the default file view,
 the quality of splats, the detail of 3D models and more. Your preferences belong to your account. They are the same on every device and
-browser where you sign in.
+browser where you sign in. The theme is the exception: it stays on the device where you choose it (see [Appearance](#appearance)).
 
 ## Steps
 
@@ -34,7 +34,7 @@ browser where you sign in.
 back, after you confirm.
 
 A link to any Hub page with `?preferences=<tab>` at the end opens the window on that tab, for example
-`?preferences=map`. The tab names are `units`, `map`, `files`, `lists`, `viewers`, `stockpiles` and
+`?preferences=map`. The tab names are `units`, `map`, `files`, `lists`, `viewers`, `stockpiles`, `appearance` and
 `notifications`.
 
 ## Units
@@ -127,6 +127,25 @@ material, whether it is shown, its density and its price per tonne. **Add materi
 
 <Screenshot id="account/preferences--stockpiles" />
 
+## Appearance
+
+| Setting | Values | Default |
+|---|---|---|
+| **Theme** | **System** (the light or dark setting of your device), **Light**, **Dark** | **System** |
+
+The theme is kept on this device and browser only, not with your account. It changes at once, also in the other
+tabs of the Hub that are open.
+
+You do not need this window to change it:
+
+- **Signed in:** the user menu has a **Theme** row with three buttons, **System**, **Light** and **Dark**. A click
+  changes the theme and leaves the menu open. With the keyboard, go to the row with the arrow keys and press
+  **Left** or **Right** (or **Enter**) to change it.
+- **Not signed in:** the button at the top right, next to **Sign In**, shows the theme in force. Click it and
+  choose **System**, **Light** or **Dark**.
+
+An embedded view always follows the setting of the device.
+
 ## Notifications
 
 The e-mails about your builds (**Send build notifications**) and about your tasks (**Send task notifications**: **None**, **Failed only** or
@@ -134,7 +153,8 @@ The e-mails about your builds (**Send build notifications**) and about your task
 
 ## Limits & requirements
 
-- You must be signed in. **Preferences** is in the user menu only then.
+- You must be signed in. **Preferences** is in the user menu only then. The theme is the exception: anyone can
+  change it, from the button at the top right.
 
 ## Related
 
