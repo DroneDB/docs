@@ -30,8 +30,8 @@ for the temperatures or elevations themselves, download the original file or use
 2. Click **Plant Health** (a raster with two bands or more) or **Raster Analysis** (a raster with one
    band: a DEM, a thermal mosaic) in the layer controls.
 
-3. Set the view: a **Preset**, a **Formula**, the **Bands (R,G,B)**, the **Colormap**, the **Stretch** or the
-   **Rescale** range. See [Plant health](/hub-guide/analyse/plant-health.mdx) and
+3. Set the view: a **Preset**, a **Formula**, the **Bands (R,G,B)**, the **Colors**, the **Stretch** or the
+   **Range**. See [Plant health](/hub-guide/analyse/plant-health.mdx) and
    [Colormaps, bands & histogram](/hub-guide/analyse/colormaps.mdx) for each control.
 
    <Screenshot id="processing/export-raster--formula" />
@@ -56,9 +56,9 @@ note says "The bands scaled to 8 bits, not the values." Either way the file is 8
 
 | Your settings | The exported GeoTIFF |
 |---|---|
-| A **Formula** (an index, or the unit of a thermal raster) | An 8-bit picture (red, green, blue and transparency) painted with the **Colormap** and the **Rescale** range. It does not hold the index or the temperature values. |
-| A **Colormap** on a single band, no formula: a raster with one band, such as a DEM, or one band that you selected | The same kind of picture: 8-bit red, green, blue and transparency, painted with the **Colormap** over the **Rescale** range, or over the default stretch of the raster (its lowest to its highest value) when there is none. Pixels with no value are transparent. This is what **Raster Analysis** exports for an elevation model. |
-| **Bands (R,G,B)**, no formula | The bands you selected, as 8-bit values scaled to the **Rescale** range, with no colormap (several bands have no colormap). |
+| A **Formula** (an index, or the unit of a thermal raster) | An 8-bit picture (red, green, blue and transparency) painted with the **Colors** over the **Range**. It does not hold the index or the temperature values. |
+| A colormap (**Colors**) on a single band, no formula: a raster with one band, such as a DEM, or one band that you selected | The same kind of picture: 8-bit red, green, blue and transparency, painted with the **Colors** over the **Range**, or over the default stretch of the raster (its lowest to its highest value) when there is none. Pixels with no value are transparent. This is what **Raster Analysis** exports for an elevation model. |
+| **Bands (R,G,B)**, no formula | The bands you selected, as 8-bit values scaled to the **Range**, with no colormap (several bands have no colormap). |
 
 What the raster does not show stays transparent in the file: the pixels with no value, and those that
 its transparency or its mask hides, such as the area around the footprint of an orthophoto. A styled image
