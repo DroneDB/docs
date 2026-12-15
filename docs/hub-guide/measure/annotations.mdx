@@ -16,7 +16,7 @@ requires: { access: read }
 ## When to use it
 
 Use a point annotation to mark a place on the map: a defect, a ground control point, a tree to
-check. The annotation has a colour and a description, and it shows the coordinates of the point.
+check. The annotation has a name, a description and a colour, and a callout on the map shows them.
 It is a measurement, so you save, list and export it with the other
 [measurements on the map](/hub-guide/measure/map.mdx).
 
@@ -32,17 +32,18 @@ inspection fields (category, severity, status, who must act and by when) and pho
 
 2. Click **Point Annotation** in the measure toolbar. Click the point on the map.
 
-3. In the **Point Annotation** dialog, select a **Color** and type a **Description**. Click
-   **Save**. **Discard** removes the point.
+3. The **New Point Annotation** dialog opens. Type a **Name** and a **Description**. Open
+   **Appearance** to choose the **Color**. Click **Save**. **Discard**, the close button or `Esc`
+   removes the point.
 
    <Screenshot id="measure/annotations--dialog" />
 
-4. The label of the point shows its coordinates and the description. To add more points, click
-   on the map again. Press `Esc` to stop.
+4. The callout of the point shows its name and its description. A point with neither shows its
+   coordinates. To add more points, click on the map again. Press `Esc` to stop.
 
-5. To fill the inspection fields and to add photos, double-click the point. The window has two
-   tabs: **Details** and **Photos**. See [Inspection fields](#inspection-fields) and
-   [Photos](#photos).
+5. The dialog has two tabs: **Details** and **Photos**. To fill the inspection fields and to add
+   photos later, double-click the point, or click **Edit annotation** on its callout. See
+   [Inspection fields](#inspection-fields) and [Photos](#photos).
 
    <Screenshot id="measure/annotations--fields" />
 
@@ -52,21 +53,34 @@ inspection fields (category, severity, status, who must act and by when) and pho
 
 ## Options
 
-| Option | What it does |
-|---|---|
-| **Color** | The colour of the point and of its label. |
-| **Description** | Free text that shows in the label. |
-| Name | Double-click the point to open its properties: a name, which shows as the title of the label, and a group. |
+The **Details** tab of the dialog has these fields:
 
-The label of a saved point has three buttons:
+| Field | What it does |
+|---|---|
+| **Name** | The title of the callout. |
+| **Reference** | Next to the name. See [References](#references). |
+| **Description** | Text in Markdown. The callout shows it, with its links and its formatting. |
+| **Coordinates** | The latitude and the longitude of the point in decimal degrees, with the same position in degrees, minutes and seconds under the field. Type or paste other coordinates, in either format, to move the point. The button next to the field copies them. |
+| **Group** | The group of the point. **New** makes a group, as in the [measurement list](/hub-guide/measure/map.mdx). |
+| **Color** | In **Appearance**: the colour of the point and of its callout. |
+
+The callout of a saved point has these buttons:
 
 | Button | What it does |
 |---|---|
-| **Edit annotation** | Opens the **Point Annotation** dialog again. |
-| **Copy coordinates** | Copies `latitude, longitude` in decimal degrees. |
-| **Delete point** | Asks first, then removes the point from the map. Save to remove it from the dataset. The **Delete** button of the **Point Annotation** dialog asks the same question. |
+| **Move point** | Drag it to put the point in another place. |
+| **Edit annotation** | Opens the dialog of the point again. |
+| **Copy coordinates** | Copies `latitude, longitude` in decimal degrees. Its tooltip shows them. |
+| **Delete point** | Asks first, then removes the point from the map. Save to remove it from the dataset. The **Delete** button of the dialog asks the same question. |
 
-The coordinates are WGS84, in degrees, minutes and seconds and in decimal degrees (6 decimals).
+### Callouts
+
+The callouts of all the points show at the start. Click **Always Show Point Callouts** in the second
+row of the measure toolbar to show a callout only while the pointer is over its point, or after a
+tap on it. Click it again to show them all. This is the **Always show the callouts of point
+annotations** switch in the **Map** tab of the [preferences](/hub-guide/account/preferences.mdx),
+so it follows your account. Callouts move so that they do not cover each other or the controls of the
+map. Click a callout to bring it to the front.
 
 ### References
 
@@ -78,7 +92,7 @@ A reference does not change when you add, delete or reorder other annotations. A
 is not used again after you delete its annotation: with `1`, `2` and `3`, delete `2`, and the next
 annotation is `4`. But if you delete the annotation with the highest number, the next annotation gets that
 number again: delete `3`, and the next annotation is `3`. You can type another reference: 1 to 8 letters, digits
-or dashes. Hub refuses one that another annotation of the file has: **Reference 12 is already
+or dashes. An empty **Reference** field says **Auto**: Hub gives the number when you save. Hub refuses one that another annotation of the file has: **Reference 12 is already
 used**. If another person took your number before you saved, Hub gives you the next one and tells
 you: **Reference 12 was taken; the item is now 13**.
 
@@ -88,12 +102,11 @@ file, or when you save a report that reads it.
 
 ### Inspection fields
 
-The **Inspection** group of the **Details** tab has these fields. They are the same for 2D and 3D
+The **Inspection** part of the **Details** tab has these fields. They are the same for 2D and 3D
 annotations.
 
 | Field | What it does |
 |---|---|
-| **Reference** | See [References](#references). Empty, it says **Assigned when saved**. |
 | **Category** | What the annotation is: for example **Defect** or **Safety**. |
 | **Severity** | How bad it is. It shows when the organization has severities. |
 | **Status** | Where it is in the work: for example **Open** or **Resolved**. |
@@ -132,7 +145,7 @@ change them.
 
 ## Limits & requirements
 
-- On the card of a saved point, a user without write access has only **Copy coordinates**.
+- On the callout of a saved point, a user without write access has only **Copy coordinates**.
 - Anyone who can open the map can add points. Only users with write access to the dataset can
   save them.
 - Point annotations are saved in the same file as the other measurements of the map. See

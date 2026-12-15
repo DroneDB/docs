@@ -129,7 +129,7 @@
 
 - id: measure/annotations--dialog
   type: screenshot
-  alt: The Point Annotation dialog with a colour and a description
+  alt: The New Point Annotation dialog with its name, reference, description, coordinates and the folded Appearance and Inspection parts
   page: hub-guide/measure/annotations
   open: { org: odm, ds: brighton-beach, path: odm_orthophoto/odm_orthophoto.tif, view: map }
   base: hub
@@ -138,15 +138,15 @@
   actions:
     - click: "[aria-label='Point Annotation']"
     - mouse: { click: [720, 450] }
-    - wait: "#pa-description"
-    - fill: { selector: "#pa-description", value: Erosion at the foot of the dune }
+    - wait: "#mp-description"
+    - fill: { selector: "#mp-description", value: Erosion at the foot of the dune }
   highlight: null
   crop: "[role='dialog']"
   blocked: null
 
 - id: measure/annotations--popup
   type: screenshot
-  alt: A point annotation on the map with its coordinates and description
+  alt: A point annotation on the map with its callout, which shows its description
   page: hub-guide/measure/annotations
   open: { org: odm, ds: brighton-beach, path: odm_orthophoto/odm_orthophoto.tif, view: map }
   base: hub
@@ -155,9 +155,9 @@
   actions:
     - click: "[aria-label='Point Annotation']"
     - mouse: { click: [720, 450] }
-    - wait: "#pa-description"
-    - fill: { selector: "#pa-description", value: Erosion at the foot of the dune }
-    - click: "[role='dialog'] >> text=Save"
+    - wait: "#mp-description"
+    - fill: { selector: "#mp-description", value: Erosion at the foot of the dune }
+    - click: "[role='dialog'] >> role=button[name='Save']"
     - press: Escape
     - wait: 500
   highlight: null
@@ -220,15 +220,15 @@
   open: { org: odm, ds: brighton-beach, path: odm_georeferencing/odm_georeferenced_model.laz, view: unified }
   base: hub
   auth: none
-  waitFor: { selector: "[aria-label='Measure area']", networkIdle: true, extraMs: 5000 }
+  waitFor: { selector: "[aria-label='Measure an area']", networkIdle: true, extraMs: 5000 }
   actions:
-    - click: "[aria-label='Measure area']"
+    - click: "[aria-label='Measure an area']"
     - mouse: { click: [620, 420] }
     - mouse: { click: [820, 400] }
     - mouse: { click: [840, 560] }
     - mouse: { click: [640, 580], button: right }   # a right click ends the shape
     - wait: 1000
-  highlight: "[aria-label='Measure area']"
+  highlight: "[aria-label='Measure an area']"
   crop: null
   blocked: null
 
@@ -320,7 +320,7 @@
     - wait: 2000
     - click: "[aria-label='Pins']"
     - click: "text=Add a pin"
-    - mouse: { click: [1200, 490] }  # the Villa Global sign (the Pins window covers the entrance)
+    - mouse: { click: [1200, 490] }  # the Villa Global sign (the Pins window hides while the pin is placed)
     - fill: { selector: "[aria-label='Name of pin 1']", value: Reception }
     - fill: { selector: "textarea", value: "**Reception** under the Villa Global sign." }
     - fill: { selector: "input[type='url']", value: "https://example.org/reception" }
@@ -340,7 +340,7 @@
 
 - id: measure/annotations--fields
   type: screenshot
-  alt: The Details tab of a point annotation with the Inspection fields - reference, category, severity, status, assignee, due date and Include in reports
+  alt: The Details tab of a point annotation with the Inspection fields - category, severity, status, due date, assignee and Include in reports
   page: hub-guide/measure/annotations
   open: { org: odm, ds: brighton-beach, path: odm_orthophoto/odm_orthophoto.tif, view: map }
   base: hub

@@ -41,7 +41,7 @@ turns the measurements into a page and a PDF.
    <Screenshot id="measure/map--area" />
 
 4. Double-click a measurement to open its properties. Give it a name, a reference and a description,
-   or put it in a group. To put it in a new group, click **New group** next to **Group**, type a name,
+   or put it in a group. To put it in a new group, click **New** next to **Group**, type a name,
    choose a colour and click **Create**. The Hub makes the group when you click **Save**, and not
    if you click **Cancel**. Open **Appearance** to change its colours, its line width and its fill
    opacity, and **Inspection** to set its category, severity, status, due date and assignee. Add photos in
@@ -55,7 +55,8 @@ turns the measurements into a page and a PDF.
    reference, then the other measurements by name. Type in the search box to find a measurement by
    name or by reference, and use the **Type**, **Category** and **Status** filters to show fewer rows.
    Click **New group** to make a group with a name and a colour. The eye button of a group hides or
-   shows its measurements. The buttons of a row show when you point at it and also when you move the
+   shows its measurements, **Rename group** renames it, and **Delete group and its measurements**
+   deletes it with what it holds, after one question. The buttons of a row show when you point at it and also when you move the
    keyboard focus to it with `Tab`. A line under the list says **Saved in** and the path of the file
    that holds the measurements. When an elevation model is on the map, a stockpile has one more
    button, which opens [Stockpile Volume](/hub-guide/analyse/stockpile.mdx) on that pile.
@@ -70,7 +71,8 @@ turns the measurements into a page and a PDF.
    - **Export** downloads only them, as GeoJSON or CSV.
    - **Delete** deletes them, after one question.
 
-   **New group** makes a group of the selected measurements. You can also drag measurements onto a
+   With a selection, the button reads **New group from 2 measurements** (the number of rows you
+   selected) and makes a group of them. You can also drag measurements onto a
    group, or onto **Ungrouped**: drag a selected row to move all the selected rows.
 
    <Screenshot id="measure/map--list" />
@@ -132,6 +134,7 @@ measurements.
 | **Edit/Move Measurements** | Drag a point to move it. `Shift`+drag moves the whole measurement. Double-click opens the properties. `Ctrl+Z` undoes. `Esc` exits. |
 | **Stop Measuring** | Cancels the current tool (`Esc`), and the shape you were drawing. |
 | **Measurement List** | Opens the list of measurements and groups. |
+| **Always Show Point Callouts** | Shows the callouts of all the point annotations, or only the callout of the point under the pointer. On at the start. See [Callouts](/hub-guide/measure/annotations.mdx#callouts). |
 | **Show References** | Draws the reference of each annotation next to it, or hides it. On at the start. |
 | **Save Measurements** | Makes the saved file the same as the map. With nothing left on the map, it removes the saved measurements; for a user without delete access, the file stays with none of the map's measurements. |
 | **Clear All Measurements** | Removes all measurements from the map. The saved file does not change until you save again. |
@@ -160,7 +163,7 @@ measures 100 m at 0° and at 70°.
 | Length | m up to 100 m, then km | ft |
 | Area | m² below 1 ha, ha below 100 km², then km² | ft² below 1 acre, then acres |
 
-To change the units, click **Map Settings** on the map and select **Measurement Units**:
+To change the units, click **Map Settings** on the map and select **Measurement units**:
 **Metric** or **Imperial**. If there are measurements on the map, the **Change Units** dialog asks
 first. Click **Convert** to show all measurements in the new units. If you can write the dataset,
 Hub then saves them in the new units; if you can only read it, nothing is saved. The units
@@ -190,10 +193,12 @@ Other properties of the measurements follow in more columns.
 
 ### Coordinates of a point
 
-The label of a point shows its position in WGS84 in two formats: degrees, minutes and seconds,
-and decimal degrees (6 decimals). In the **Measurement List**, a point shows a globe in place of
-its coordinates: point at the globe to see them in the two formats. The properties of a point have
-a button that copies the coordinates as `latitude, longitude`.
+Hub writes the position of a point in WGS84 in two formats: decimal degrees (6 decimals) and
+degrees, minutes and seconds. The callout of a point with no name and no description shows its
+decimal degrees; point at them to see the other format. In the **Measurement List**, a point shows a globe in place of
+its coordinates: point at the globe to see them in the two formats. The **Coordinates** field of the
+properties of a point has a button that copies them as `latitude, longitude`. Type or paste other
+coordinates in the field to move the point.
 
 ## Limits & requirements
 
