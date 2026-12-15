@@ -3,7 +3,8 @@
 # Demo inputs that reset-demo.mjs must create in the organization acme-surveys (private, owner docsdemo):
 #   share-demo      (dataset, visibility PRIVATE)  orthophoto.tif   a copy of odm/brighton-beach
 #                                                                   odm_orthophoto/odm_orthophoto.tif (built)
-#   The visibility shots must never click "Make Unlisted" (the confirmation) or change the visibility:
+#   The visibility shots must never click "Make Unlisted" (the confirmation), pick a visibility in the menu of the
+#   header, or change the visibility otherwise:
 #   reset-demo.mjs sets share-demo back to PRIVATE before each run anyway.
 #
 # The QGIS shots marked `desktop: qgis` show the QGIS desktop program, not a Hub page: the Playwright runner
@@ -31,6 +32,23 @@
     - wait: "role=option[name='Unlisted']"
   highlight: "div:has(> [aria-labelledby='settings-visibility-label'])"   # the whole list, arrow included
   crop: "#settings"
+  blocked: null
+
+- id: sharing/visibility--header-menu
+  type: screenshot
+  alt: The visibility tag after the name of a private dataset in the header, with its menu of Private, Unlisted and Public
+  page: hub-guide/sharing/visibility
+  url: /r/acme-surveys/share-demo
+  base: hub
+  auth: demo
+  waitFor:
+    selector: "[aria-label^='Visibility:']"
+    networkIdle: true
+  actions:
+    - click: "[aria-label^='Visibility:']"   # opens the menu only: never click a visibility in it
+    - wait: "text=Anyone with the link can see and download the data"
+  highlight: "[aria-label^='Visibility:']"
+  crop: null
   blocked: null
 
 - id: sharing/visibility--make-unlisted

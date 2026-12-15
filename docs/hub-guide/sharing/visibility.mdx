@@ -33,15 +33,30 @@ Members of the organization can always open its datasets. What they can change d
 
 <Steps>
 
-1. Open the dataset.
+1. Open the dataset. The header shows its visibility as a tag after its name, for example **Private**.
 
-2. Click **Settings** (the wrench button in the header). The **Dataset Settings** window opens.
+2. Click the tag. The menu lists **Private**, **Unlisted** and **Public**, each with what it means. A check marks
+   the visibility the dataset has.
 
-3. Under **Sharing**, select the **Visibility**: **Public**, **Unlisted** or **Private**. The line under the
+   <Screenshot id="sharing/visibility--header-menu" />
+
+3. Click another visibility. Hub asks first, for example **Make the dataset Public?**, and says what changes.
+   Click **Make Public** (or **Make Unlisted**, **Make Private**). A notice says that the dataset is now
+   **Public**.
+
+</Steps>
+
+You can also change it in the settings of the dataset:
+
+<Steps>
+
+1. Click **Settings** (the wrench button in the header). The **Dataset Settings** window opens.
+
+2. Under **Sharing**, select the **Visibility**: **Public**, **Unlisted** or **Private**. The line under the
    list says what the choice means.
 
-4. Click **Save**. Nothing changes until you save: **Cancel** closes the window and keeps the visibility the
-   dataset has.
+3. Click **Save**. Hub asks the same question before it saves a new visibility. Nothing changes until you
+   save: **Cancel** closes the window and keeps the visibility the dataset has.
 
 </Steps>
 
@@ -62,7 +77,8 @@ set the visibility back to **Private** in the settings.
 
 ## Limits & requirements
 
-- You need write access to change the visibility. Readers see the setting, but cannot change it.
+- You need write access to change the visibility. Others see the tag in the header, but it is not a button
+  for them, and they have no **Settings**.
 - A link to an unlisted dataset works for anyone who has it. Treat it like a password: when you set the
   dataset back to **Private**, old links stop working.
 - Someone who may not open a private dataset or organization and opens its address sees **Sign in to open this
