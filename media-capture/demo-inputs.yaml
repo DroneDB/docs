@@ -11,7 +11,8 @@
 #                                  folder (ends with /). Downloads are cached in
 #                                  $DDB_DOCS_HOME/demo-inputs-cache.
 #   file: <path>                   a local file under the demo inputs root (DDB_DOCS_INPUTS, default
-#                                  /mnt/data/datasets), or an absolute path
+#                                  /mnt/data/datasets), or an absolute path; a glob in the file name
+#                                  takes every match (`dest` is then a folder)
 #   text: <content>                a small text file written by the script
 #   zip: [ <entries> ]             a ZIP made by the script; each entry is a from/file/text source
 #                                  with `as`, its path in the archive (a folder for a glob)
@@ -179,6 +180,26 @@ datasets:
       # refused by the upload: its chunk table is checked when the file is added
       - dest: broken.obj
         text: "v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 999\n"
+
+  # Viewing: a model exported in blocks, as DJI Terra exports a mesh (terra_obj/metadata.xml and
+  # terra_obj/BlockN/BlockN.obj). The blocks are the textured model of odm/brighton-beach cut in a 2 by 2
+  # grid, and the metadata.xml gives its UTM zone and the offset of ODM's coords.txt (EPSG:32615,
+  # 576705,5188170), so the blocks fit together on the Earth. How they are made: the header of
+  # shots/viewing.yaml. The metadata.xml is uploaded last, as the Hub uploads a DJI Terra folder.
+  - slug: terra-blocks
+    name: Model in blocks
+    visibility: private
+    files:
+      - dest: terra_obj/Block0/
+        file: docs-generated/terra-blocks/terra_obj/Block0/*
+      - dest: terra_obj/Block1/
+        file: docs-generated/terra-blocks/terra_obj/Block1/*
+      - dest: terra_obj/Block2/
+        file: docs-generated/terra-blocks/terra_obj/Block2/*
+      - dest: terra_obj/Block3/
+        file: docs-generated/terra-blocks/terra_obj/Block3/*
+      - dest: terra_obj/metadata.xml
+        file: docs-generated/terra-blocks/terra_obj/metadata.xml
 
   # Processing: the 18 images of Brighton Beach for photogrammetry
   - slug: photogrammetry

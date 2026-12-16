@@ -80,27 +80,9 @@ To put a drawing on the map, [set its coordinate system](/hub-guide/files/coordi
 
 ## Models exported in blocks
 
-DJI Terra and ContextCapture export a large mesh as a folder with a `metadata.xml` and one folder per
-block, for example `terra_obj/metadata.xml` and `terra_obj/Block0/Block0.obj`. Upload the whole folder.
-Each block is built as a model, and the `metadata.xml` places every block on the Earth.
-
-To open the whole model:
-
-1. Open the folder of the `metadata.xml` (`terra_obj`) and select nothing.
-2. In the details panel, click **Open complete 3D model**.
-
-When every block is built, the `metadata.xml` shows the icon of the whole model, and a double-click on it
-opens the whole model too. When you open one block in the model viewer, a message says which model it is
-part of, with **Open complete 3D model**.
-
-The whole model is one layer. A block that is not built yet is left out, and a message names it: open the
-model again when its build is done.
-
-**Save** keeps the measurements of the whole model in the `measurements.geojson` of the folder
-(`terra_obj/measurements.geojson`).
-
-A folder uploaded before DroneDB 2.18 does not open as one model until you
-[rescan](/hub-guide/files/rescan.mdx) the folder. The blocks are then built again.
+DJI Terra and ContextCapture export a large mesh in blocks, with a `metadata.xml` that places them. The
+3D viewer opens all the blocks as one model: see
+[Models exported in blocks](/hub-guide/viewing/models-in-blocks.mdx).
 
 ## CAD drawings in the 3D viewer
 

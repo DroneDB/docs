@@ -20,6 +20,11 @@
 #   (+ .prj). The first two are drawings of the DroneDB test data (vector/autocad); cube_colours is its
 #   cube.dxf (+ cube.prj) with the colour of each edge by axis (ACI 1 for X, 3 for Y, 5 for Z), because
 #   cube.dxf has only white lines. The dataset is not in the mirrored showcase datasets yet.
+# - The model in blocks shots (models-in-blocks--*) read the demo dataset acme-surveys/terra-blocks
+#   (demo-inputs.yaml): the textured model of odm/brighton-beach cut in a 2 by 2 grid of blocks with
+#   a DJI Terra metadata.xml, made by docs-generated/terra-blocks/split_blocks.py under the inputs
+#   root (python3 split_blocks.py <odm_textured_model_geo.obj> <its .mtl> <out>/terra_obj). They need
+#   the four blocks built, and a Registry with DroneDB 2.18 or later.
 
 # ---------------------------------------------------------------- map
 - id: viewing/map--zoom-opacity
@@ -504,6 +509,41 @@
   base: local
   auth: none
   waitFor: { selector: "#unified-viewer [aria-label='Home']", networkIdle: true, extraMs: 5000 }
+  blocked: null
+
+# ---------------------------------------------------------------- models in blocks
+- id: viewing/models-in-blocks--complete-model
+  type: screenshot
+  alt: The four blocks of a model exported in blocks, as one textured model on the globe in the 3D viewer
+  page: hub-guide/viewing/models-in-blocks
+  open: { org: acme-surveys, ds: terra-blocks, path: terra_obj, view: unified }   # needs the blocks built (see the header)
+  base: local
+  auth: demo
+  waitFor: { selector: "#unified-viewer [aria-label='Home']", networkIdle: true, extraMs: 6000 }
+  actions:
+    - scroll: { selector: "#unified-viewer canvas", y: -500 }   # closer: the site fills the view
+    - wait: 6000
+  blocked: null
+
+- id: viewing/models-in-blocks--panel
+  type: screenshot
+  alt: The folder of a model exported in blocks, with Open complete 3D model in the details panel
+  page: hub-guide/viewing/models-in-blocks
+  url: /r/acme-surveys/terra-blocks/files/terra_obj
+  base: local
+  auth: demo
+  waitFor: { selector: "role=button[name='Open complete 3D model']", networkIdle: true, extraMs: 1500 }
+  highlight: "role=button[name='Open complete 3D model']"
+  blocked: null
+
+- id: viewing/models-in-blocks--block-notice
+  type: screenshot
+  alt: One block in the 3D model viewer, with the message that it is one of the four blocks of terra_obj
+  page: hub-guide/viewing/models-in-blocks
+  open: { org: acme-surveys, ds: terra-blocks, path: terra_obj/Block0/Block0.obj, view: model }
+  base: local
+  auth: demo
+  highlight: "role=button[name='Open complete 3D model']"
   blocked: null
 
 # ---------------------------------------------------------------- splats

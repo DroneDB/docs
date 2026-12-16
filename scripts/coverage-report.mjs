@@ -198,9 +198,11 @@ function registryActions() {
   for (const obj of actions) {
     const id = /\bid:\s*'([^']+)'/.exec(obj)?.[1];
     const surfaces = /\bsurfaces:\s*\[([^\]]*)\]/.exec(obj)?.[1];
+    if (!id || surfaces === undefined) throw new Error(`${file}: an action without id or surfaces: the coverage report needs an update`);
+    // The toolbar's and the detail panel's own (Grid, List, Open complete 3D model...): their label may come from a constant
+    if (!/'(menu|background)'/.test(surfaces)) continue;
     const label = labelOf(obj);
-    if (!id || surfaces === undefined || !label) throw new Error(`${file}: an action without id, surfaces or label: the coverage report needs an update`);
-    if (!/'(menu|background)'/.test(surfaces)) continue; // the toolbar's own (Grid, List, Thumbnails...)
+    if (!label) throw new Error(`${file}: the menu action ${id} has no label: the coverage report needs an update`);
     items.push({key: `action:${id}`, label, what: `action ${id} (${file})`});
   }
   return items;

@@ -286,6 +286,14 @@ async function resolveWhole(src) {
   }
   if (src.file !== undefined) {
     const local = inputPath(src.file);
+    if (/[*?[]/.test(path.basename(local))) {
+      // A glob in the file name, as with from: every matching file of the folder, by name
+      const dir = path.dirname(local);
+      const re = globRegExp(path.basename(local));
+      const names = fs.existsSync(dir) ? fs.readdirSync(dir).filter(n => re.test(n)).sort() : [];
+      if (!names.length) throw new Error(`no input file matches ${local} (set DDB_DOCS_INPUTS)`);
+      return names.map(n => ({name: n, local: path.join(dir, n), origin: path.join(dir, n)}));
+    }
     if (!fs.existsSync(local)) throw new Error(`missing input file ${local} (set DDB_DOCS_INPUTS)`);
     return [{name: path.basename(local), local, origin: local}];
   }

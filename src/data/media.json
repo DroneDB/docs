@@ -1413,6 +1413,27 @@
     "alt": "The README.md of odm/langley in the Markdown viewer",
     "youtubeId": null
   },
+  "viewing/models-in-blocks--block-notice": {
+    "type": "screenshot",
+    "width": 2880,
+    "height": 1800,
+    "alt": "One block in the 3D model viewer, with the message that it is one of the four blocks of terra_obj",
+    "youtubeId": null
+  },
+  "viewing/models-in-blocks--complete-model": {
+    "type": "screenshot",
+    "width": 2880,
+    "height": 1800,
+    "alt": "The four blocks of a model exported in blocks, as one textured model on the globe in the 3D viewer",
+    "youtubeId": null
+  },
+  "viewing/models-in-blocks--panel": {
+    "type": "screenshot",
+    "width": 2880,
+    "height": 1800,
+    "alt": "The folder of a model exported in blocks, with Open complete 3D model in the details panel",
+    "youtubeId": null
+  },
   "viewing/panoramas--drag-look": {
     "type": "clip",
     "width": 1920,

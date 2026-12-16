@@ -42,6 +42,7 @@ const sidebars = {
       'hub-guide/viewing/point-cloud',
       'hub-guide/viewing/3d-model',
       'hub-guide/viewing/3d-viewer',
+      'hub-guide/viewing/models-in-blocks',
       'hub-guide/viewing/drawing',
       'hub-guide/viewing/splats',
       'hub-guide/viewing/splats-georeferenced',
