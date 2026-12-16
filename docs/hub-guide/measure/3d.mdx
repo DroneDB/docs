@@ -18,7 +18,7 @@ requires: { access: read, data: "A point cloud, or a file the 3D viewer opens" }
 Measure in 3D when the height matters: the height of a building, the slope of a roof, the
 distance between two points at different heights. The point cloud viewer has the most tools and
 saves its measurements in the dataset. The 3D viewer measures points, distances and areas on
-any data it shows, and saves them for a 3D model or a 3D Tiles file.
+any data it shows, and saves them for a 3D model, a 3D Tiles file or a model exported in blocks.
 
 ## Steps
 
@@ -78,8 +78,9 @@ any data it shows, and saves them for a 3D model or a 3D Tiles file.
 
 3. Click **Clear measurements** to remove them.
 
-4. For a 3D model or a 3D Tiles file, click **Save** at the top left to save the measurements in the
-   dataset. They show again the next time you open the file in the 3D viewer. A point cloud, a georaster or
+4. For a 3D model, a 3D Tiles file or the complete model of a
+   [model exported in blocks](/hub-guide/viewing/3d-viewer.mdx#models-exported-in-blocks), click **Save** at the top
+   left to save the measurements in the dataset. They show again the next time you open it in the 3D viewer. A point cloud, a georaster or
    a vector file opened in the 3D viewer has no **Save**: its measurements go when you close the page.
 
 </Steps>
@@ -108,7 +109,7 @@ any data it shows, and saves them for a 3D model or a 3D Tiles file.
 | **Measure a distance** | A line through two or more points, with the length of each segment. |
 | **Measure an area** | A polygon and its area. |
 | **Clear measurements** | Removes all measurements. |
-| **Save** | For a 3D model or a 3D Tiles file. Makes the saved file the same as the viewer; after **Clear measurements**, it removes the saved ones. It is off, and its tooltip says why, while the saved measurements are read, when they could not be read (a notice offers **Reload**) and when some cannot be placed. |
+| **Save** | For a 3D model, a 3D Tiles file or a model exported in blocks. Makes the saved file the same as the viewer; after **Clear measurements**, it removes the saved ones. It is off, and its tooltip says why, while the saved measurements are read, when they could not be read (a notice offers **Reload**) and when some cannot be placed. |
 | **Delete saved measurements** | In the menu beside **Save** (the three dots). Deletes the saved measurements of this viewer from the dataset. |
 
 The 3D viewer writes lengths and areas in the units of your
@@ -127,6 +128,9 @@ change at once.
   file on the map; with a folder, several files or layers on the map, it saves in the `measurements.geojson` of the folder.
   Each view saves and deletes only its own measurements; the other view's measurements and groups stay
   in the file.
+- The 3D viewer saves the measurements of a 3D model or a 3D Tiles file next to it, with `_measurements.geojson` in
+  place of the extension. It saves those of the complete model of a model exported in blocks in the
+  `measurements.geojson` of its folder (`terra_obj/measurements.geojson`).
 - The file is in format 3.0. A file in an older format opens as it is and is upgraded the next
   time you save. Opening a file never changes it. A Hub page that you opened before Hub was
   updated cannot save a 3.0 file: it says that the file is of a newer format. Reload the page, then
