@@ -683,8 +683,13 @@ holds a usable georeference (`<stem>` is the name of the splat without its exten
 | 3 | `reference_lla.json` | The folder of the splat |
 | 4 | `coords.txt` | The folder of the splat (ODM's file) |
 | 5 | `odm_georeferencing/coords.txt` | The folder of the splat (a splat at the root of an ODM project) |
-| 6 | `reference_lla.json`, `opensfm/reference_lla.json` | The folder above the splat |
-| 7 | `odm_georeferencing/coords.txt` | The folder above the splat |
+| 6 | `metadata.xml` | The folder of the splat (a model exported in blocks) |
+| 7 | `reference_lla.json`, `opensfm/reference_lla.json` | The folder above the splat |
+| 8 | `odm_georeferencing/coords.txt` | The folder above the splat |
+| 9 | `metadata.xml` | The folder above the splat (DJI Terra: `terra_obj/metadata.xml` for `terra_obj/Block0/Block0.obj`) |
+
+In a dataset, DroneDB does not look above the root of the dataset: a file at the root takes no
+georeference from the folder above it (DroneDB 2.18).
 
 A sidecar gives the frame in one of two ways.
 
@@ -708,6 +713,18 @@ WGS84 UTM 32N
 683240.5 5047920.25
 ```
 
+The `metadata.xml` of a model exported in blocks (DJI Terra, ContextCapture) is a `<ModelMetadata>`
+with the CRS in `<SRS>` (an EPSG code, a WKT or a PROJ string) and the offset in `<SRSOrigin>`
+(DroneDB 2.18). Any other `metadata.xml` is skipped:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<ModelMetadata version="1">
+    <SRS>EPSG:32631</SRS>
+    <SRSOrigin>372222.716,5740746.155,114.287</SRSOrigin>
+</ModelMetadata>
+```
+
 **A point of the Earth** (`<stem>.geo.json`, `georef.json` or `reference_lla.json` with a
 latitude and a longitude). The frame is the local East-North-Up plane at that point.
 `latitude` can also be `lat`; `longitude` can be `lon` or `lng`; `altitude` can be `alt` or
@@ -725,7 +742,8 @@ DroneDB reads the sidecar when it indexes the splat, and an add of the sidecar a
 georeferences the splats it is for. After you edit the sidecar, rescan the file you changed
 (`ddb rescan path/to/coords.txt`) or the splat: the rescan of the sidecar re-reads the splats and
 models it places and lists them with `U` (DroneDB 2.16.2; before, only a rescan of the splat or the
-model did).
+model did). The entry of a splat or a model that a sidecar places has `georefSource` among its
+properties: the dataset path of that sidecar (DroneDB 2.18).
 
 A georeferenced splat:
 

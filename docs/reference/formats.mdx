@@ -39,6 +39,11 @@ the model to build them again.
 
 <FormatTable category="model" />
 
+A model exported in blocks, as DJI Terra and ContextCapture export a large mesh, is one folder with a
+`metadata.xml` and one folder per block (`terra_obj/metadata.xml`, `terra_obj/Block0/Block0.obj`, ...).
+DroneDB builds each block, and the `metadata.xml` places every block on the Earth. The 3D viewer opens the
+blocks together as one model: see [Models exported in blocks](/hub-guide/viewing/3d-viewer.mdx#models-exported-in-blocks).
+
 ## Gaussian splats
 
 <FormatTable category="splat" />
@@ -89,7 +94,7 @@ misses a required companion file waits. It starts when the missing file arrives.
 | `.shp` | `.dbf` (the attributes), `.prj` (the coordinate system), `.cpg` | No |
 | `.dxf`, `.dwg` | `.prj` with the same name: the coordinate system of the drawing | No |
 | `.gml` | `.xsd` (the application schema) or `.gfs` (the GDAL feature schema) with the same name: the fields and geometries | No |
-| 3D model, Gaussian splat | `<name>.geo.json`, `georef.json`, `reference_lla.json` or ODM's `coords.txt`: the georeference | No |
+| 3D model, Gaussian splat | `<name>.geo.json`, `georef.json`, `reference_lla.json`, ODM's `coords.txt` or the `metadata.xml` of a model exported in blocks: the georeference | No |
 | Gaussian splat | `<name>_cameras.json`: saved camera views, pins and measurements | No |
 
 The companion files of a vector file can arrive after it, for example when a shapefile is uploaded one

@@ -78,6 +78,27 @@ The lighting is a preference. You can also set it under **3D viewer lighting** o
 
 To put a drawing on the map, [set its coordinate system](/hub-guide/files/coordinate-system.mdx).
 
+## Models exported in blocks
+
+DJI Terra and ContextCapture export a large mesh as a folder with a `metadata.xml` and one folder per
+block, for example `terra_obj/metadata.xml` and `terra_obj/Block0/Block0.obj`. Upload the whole folder.
+Each block is built as a model, and the `metadata.xml` places every block on the Earth.
+
+To open the whole model:
+
+1. Open the folder of the `metadata.xml` (`terra_obj`) and select nothing.
+2. In the details panel, click **Open complete 3D model**.
+
+When every block is built, the `metadata.xml` shows the icon of the whole model, and a double-click on it
+opens the whole model too. When you open one block in the model viewer, a message says which model it is
+part of, with **Open complete 3D model**.
+
+The whole model is one layer. A block that is not built yet is left out, and a message names it: open the
+model again when its build is done.
+
+A folder uploaded before DroneDB 2.18 does not open as one model until you
+[rescan](/hub-guide/files/rescan.mdx) the folder. The blocks are then built again.
+
 ## CAD drawings in the 3D viewer
 
 **Open in 3D** in the context menu of a drawing opens it here. It is the default view of a drawing without a coordinate system that has Z values, and it is offered for every drawing without one. The drawing has the colours of its lines and hatches. White and black lines are drawn in the colour that reads on the dark background. A 3D drawing is drawn at the heights of its points, and the camera frames them. A 2D drawing stays flat. Texts are not drawn as text here: for them, use the [drawing viewer](/hub-guide/viewing/drawing.mdx).
