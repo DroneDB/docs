@@ -1,0 +1,84 @@
+---
+title: "Compare layers (split / swipe)"
+description: "Show two or more rasters of a folder side by side on the Map tab, drag the dividers between them, and set the opacity and the order of each layer."
+hub_feature: [map:split-compare, map:layer-opacity-panel]
+datasets: [odx/hat-creek]
+requires: { access: read, data: "Two or more georasters in the same folder" }
+---
+
+<Clip id="analyse/compare-layers--swipe" />
+
+<Requires />
+
+<TryLive org="odx" ds="hat-creek"
+         hint="Open the Map tab. It shows the two thermal mosaics of 24 and 25 August 2018." />
+
+## When to use it
+
+Compare two rasters of the same place to see what changed: two flights on different dates, an
+orthophoto and its elevation model, a raster before and after processing. Split the map into
+bands, one raster in each, and drag the dividers to swipe between them. Or keep the rasters on top
+of each other and change their opacity.
+
+## Steps
+
+<Steps>
+
+1. Open the dataset and go to the folder with the rasters. Click the **Map** tab. The map shows
+   all the files of the folder that have a location.
+
+2. With two or more rasters, the layer opacity panel shows at the bottom. Its header, **Layers (n)**,
+   folds it and opens it again; Hub keeps your choice on this device. Drag the slider of a
+   layer to change its opacity. Use the eye of a layer to hide it and show it again, and **Move
+   layer up** and **Move layer down** to change which raster is on top.
+
+   <Screenshot id="analyse/compare-layers--opacity-panel" />
+
+3. Click **Compare georasters side by side** at the top of the map. Each raster gets its own
+   band, with its name at the top.
+
+4. Drag a divider to the left or to the right to move the edge between two rasters. You can also Tab to a
+   divider and press the Left and Right arrow keys (5 % a step, 1 % with `Shift`), or `Home` and `End`. Use
+   **Move left** and **Move right** on the name of a raster to change the order of the bands.
+
+   <Screenshot id="analyse/compare-layers--split" />
+
+5. Click **Compare georasters side by side** again to put the rasters back on top of each other.
+
+</Steps>
+
+## Options
+
+| Control | What it does |
+|---|---|
+| Opacity slider | The opacity of one raster, from 0% to 100%. With one raster on the map, there is one slider. |
+| Eye | Hides a layer or shows it again. Its opacity stays the same. |
+| **Move layer up** / **Move layer down** | Changes the order of the rasters. |
+| **Zoom to layer** | Moves the map to the extent of one raster. |
+| **Add layer** | On the map of one file: adds another georaster of the dataset as a layer, up to 12 in all. **Remove layer** takes it off. See [Map views & saved views](/hub-guide/viewing/map-views.mdx). |
+| **Plant Health** | Opens [Plant health](/hub-guide/analyse/plant-health.mdx) for a raster with two or more bands. |
+| **Compare georasters side by side** | Splits the map into one band for each raster, with equal widths. |
+| Divider | Drag it, or focus it and use the arrow keys, to change the width of the bands next to it. A band is never narrower than 5 %. |
+| **Move left** / **Move right** | Moves a raster one band to the left or to the right. The widths of the bands stay. |
+| **Compare to another georaster** | Shows when the map has only one raster. On the **Map** tab it opens the raster in its own map, in a new tab, with the file picker to select a second raster. See [Map views & saved views](/hub-guide/viewing/map-views.mdx). |
+
+## Limits & requirements
+
+- The map of the **Map** tab splits any number of rasters of the folder. In a [map view](/hub-guide/viewing/map-views.mdx),
+  which holds up to 12 layers, the side-by-side split takes up to 6. To step through more layers,
+  or through flights by date, use the [timeline](/hub-guide/viewing/map-views.mdx#timeline) of the view.
+
+- The compare button shows on the **Map** tab of a dataset, when the map shows a raster.
+- The map compares the rasters of the folder on show. To compare rasters from different folders,
+  to save the comparison or to share it as a link, use the [map of a file](/hub-guide/viewing/map-views.mdx).
+- **Raster Analysis** and **Stockpile Volume** work with several rasters on the map. With two or
+  more elevation models, a selector sets the one they work on: **Raster** in **Raster Analysis**, **Model** in
+  **Stockpile Volume**. A click on either one while the map is split turns split compare off and
+  opens the tool. An opaque raster on
+  top hides the colours of **Raster Analysis** on the raster below it: hide it with its eye.
+
+## Related
+
+- [Map views & saved views](/hub-guide/viewing/map-views.mdx)
+- [Colormaps, bands & histogram](/hub-guide/analyse/colormaps.mdx)
+- [Map viewer](/hub-guide/viewing/map.mdx)

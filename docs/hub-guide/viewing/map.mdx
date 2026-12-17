@@ -1,0 +1,131 @@
+---
+title: "Map viewer"
+description: "Basemaps, layers, opacity, flight shots, photo popups, vector features and splat footprints on the map."
+hub_feature: [route:MapViewer, menu:open-map]
+datasets: [odm/zoo, odm/vector]
+requires: { access: read }
+---
+
+<Clip id="viewing/map--zoom-opacity" />
+
+<Requires />
+
+<TryLive org="odm" ds="zoo" path="odm_orthophoto/odm_orthophoto.tif" view="map"
+         hint="Zoom in, then drag the opacity slider at the bottom." />
+
+## When to use it
+
+Use the map to see the files of a dataset that have a position: orthophotos, elevation models, point clouds, photos, videos, panoramas, vector files and georeferenced splats. There are two maps:
+
+- The **Map** tab of a dataset shows every file with a position in the folder on show.
+- The map of one file opens in a new browser tab when you double-click a georaster or a vector file, or when you choose **Open Map** in its context menu.
+
+<LiveEmbed org="odm" ds="zoo" path="odm_orthophoto/odm_orthophoto.tif" view="map" poster="viewing/map--embed" />
+
+## Steps
+
+<Steps>
+
+1. Open a dataset and click the **Map** tab. Hub draws the files of the folder on show. The map opens filling the view with them, so a drone survey is as large as the map allows, not a small patch.
+
+   Geotagged photos are blue dots. The line between them is the flight path, from the start flag to the finish flag.
+
+   When the folder has nothing to show but one of its subfolders has files with a location, a chip at
+   the bottom of the map says so, for example **Photos are in images**, with a **Show** button that opens
+   that subfolder. This is how the root of a dataset points to its `images` folder.
+
+   <Screenshot id="viewing/map--flight-shots" />
+
+2. Hold the pointer on a photo to see its name. Click it to open its popup: a preview, **Open in new tab**, **Download** and **Copy coordinates**. The popup grows with the window, from 20 to 40 rem wide, and its preview is sharp on a high-DPI screen. Hub also draws the ground footprint of the photo: the ground that its four corners see. A photo has no footprint when a corner looks less than 10 degrees below the horizon, or when the photo has no height above the ground. Photos that were indexed before DroneDB 2.14.0 keep the old footprint until you [rescan the dataset](/hub-guide/files/rescan.mdx).
+
+   <Screenshot id="viewing/map--photo-popup" />
+
+3. Click **Show direction and speed indicators** (top center) to draw each photo that records its camera direction as an arrow. The tooltip then also shows the speed.
+
+4. Drag the opacity slider at the bottom to see the basemap through a raster. On a phone or in a small embed the layer panel starts folded. With many layers, click the arrow beside **Layers (n)** to fold the panel to one line; it stays folded for the next maps you open on this computer. Long layer names are shortened in the middle, so two dates of one orthophoto can still be told apart. With more than one raster, a layer panel sets the opacity, the order and the eye (hide or show) of each one (see [Compare layers](/hub-guide/analyse/compare-layers.mdx)). On the map of one file, **Add layer** puts another georaster of the dataset on top of it (the picker greys out a file that cannot be a layer and says why: **Already on the map** or **Not a map layer**; a layer that lands outside the part of the map that you are looking at is announced with a notice that has a **Zoom to layer** button, and every layer row has a **Zoom to layer** button too), and **Save view** in the bar above the map keeps the view (see [Map views & saved views](/hub-guide/viewing/map-views.mdx)). A raster whose build waits for its turn is in the layer panel as **Queued:** and its path, then as **Building 40 %:** and its path while it builds, with a **Zoom to layer** button to its footprint; it is drawn by itself when its build ends, without reloading the page. If the build fails, the row says **Build failed:** and its path; read why in the [Tasks tab](/hub-guide/processing/tasks.mdx).
+
+5. Click the gear button (bottom left) to open **Map Settings**. Choose a **Basemap** and the **Measurement units**.
+
+6. To use your own basemap, choose **Custom** as the basemap. Set the **Source type** (**XYZ tiles** or **WMS**) and the **URL**. For WMS, click **Fetch layers**, then choose the **Layer** and the **Tile size**. Click **Apply**. Hub loads one tile to check the source, then saves it to your account.
+
+   <Screenshot id="viewing/map--custom-basemap" />
+
+7. Hold the pointer on a vector feature to see its name. Double-click the feature to open **Feature Properties**, a table of its attributes. GeoJSON, KML/KMZ, GeoPackage, Shapefile, GPX tracks and DXF/DWG drawings with a coordinate system all show this way.
+
+   <Screenshot id="viewing/map--vector-features" />
+
+</Steps>
+
+## Options
+
+| Control | What it does | Default |
+|---|---|---|
+| **Basemap** | **Satellite**, **Hybrid**, **OpenStreetMap** or **Custom** (an XYZ or WMS source) | Satellite |
+| **Measurement units** | **Metric** or **Imperial**, for measurements and speeds | Metric |
+| **Show drone flight path** | The path through the timed photos, with start and finish flags | On |
+| **Show direction and speed indicators** | Photos as arrows; speed in the tooltip | Off |
+| **Reset View** (or the `H` key) | Zooms back to the first view of the files | - |
+| **Fullscreen** | The map fills the screen. The button then says **Exit fullscreen**; `Esc` also leaves | - |
+| **Copy link** (map of one file or of a saved view) | A link to the map, with the option **Viewer only** | - |
+| **Report** (users with write access) | Makes a [report](/hub-guide/measure/reports.mdx) of the measurements on the map | - |
+| **Save map image** | Downloads the map as a PNG picture. See [Save a map image](#save-a-map-image) | - |
+| Scale bar (bottom left) | The length of the bar in metres and kilometres, or in feet and miles, as set by **Measurement units**. The bottom panel stands above it | On |
+| **Rectangle Selection**, **Polygon Selection** (top left, **Map** tab only) | Select the files inside a shape in the file list. `Ctrl`+click selects one file | - |
+
+The basemap, the custom basemap, the flight path and the direction indicators are [preferences](/hub-guide/account/preferences.mdx): they follow your account.
+
+### Save a map image
+
+**Save map image** in the map toolbar downloads the map as it is on the screen, as a PNG file for a
+report or a message. The picture shows the same area, rotation and visible layers, and the labels of
+the measurements that are on the map. It adds a scale bar in your units, a north arrow that follows
+the rotation, the date of the day and the attribution of the basemap. It is twice the size of the
+map, with its longest side at most 4096 px. The file is named after the saved view, or the dataset,
+with the date: `<view or dataset name>_<date>.png`.
+
+With the [timeline](/hub-guide/viewing/map-views.mdx) on, the picture shows the current layer and its
+date. If the provider of the basemap does not allow export, Hub saves the picture without the
+basemap and tells you. The button is off while split compare is on (its title says why), is not on a
+map in **Viewer only** mode or on a map narrower than a phone's, and shows progress while the picture
+is made.
+
+Other items on the map:
+
+- **Panoramas** are a separate marker. Click one to open the [panorama viewer](/hub-guide/viewing/panoramas.mdx).
+- **Geotagged videos** open a popup with **Play video**. See [Videos](/hub-guide/viewing/videos.mdx).
+- **Georeferenced splats** show as a point, then as their ground footprint after the build. Double-click one to open it. See [Georeferenced splats](/hub-guide/viewing/splats-georeferenced.mdx).
+
+## CAD drawings
+
+A DXF or DWG drawing with a coordinate system is on the map, drawn as the CAD program draws it:
+
+- Lines have the colour of their layer or entity, and hatches are filled with their colour at half opacity.
+- Texts are text, not dots. Each text is drawn once, also when it crosses a tile, and texts that overlap are all drawn. A text has the height it has on the ground, so it grows as you zoom in and is hidden when it would be less than 4 pixels high. It keeps its angle and its anchor.
+- White and black lines and texts are drawn white with a dark halo, so they read on a dark or a light basemap.
+- **Feature Properties** does not list the internal style attribute.
+
+<Screenshot id="viewing/map--cad-drawing" />
+
+A drawing that was built before Hub kept these styles is drawn in one colour, with its texts as points, until you [rescan](/hub-guide/files/rescan.mdx) it. The rescan also gives a text the size that it has on the ground. To look at the drawing as it is in the CAD program, with its own units and tools to measure, choose **Open Drawing** in its context menu: see the [drawing viewer](/hub-guide/viewing/drawing.mdx).
+
+## Limits & requirements
+
+- A file shows on the map only when it has a position. A drawing without a coordinate system opens in the [drawing viewer](/hub-guide/viewing/drawing.mdx) instead (in the [3D viewer](/hub-guide/viewing/3d-viewer.mdx) when it has Z values). A point cloud with no location says **Not on the map** and offers **Open in the 3D viewer**; its **Coordinates** property says that it has no location.
+- On the map a point cloud is drawn from above, as tiles. Each point is a disc that is larger where the points are
+  far apart, so a sparse cloud shows no holes. To see it in 3D, open it in the [point cloud viewer](/hub-guide/viewing/point-cloud.mdx).
+- Rasters, point clouds and vector files show after their build is done. See [Builds](/hub-guide/processing/builds.mdx).
+- On a high-DPI screen the map draws at the pixel ratio of the screen, up to 2x, and follows it when you move the window to another screen. **Satellite** and **Hybrid** then load 2x tiles, so their labels are as sharp as the orthophoto. **OpenStreetMap** has no 2x tiles. A custom XYZ source gets 2x tiles when its URL has the `{r}` placeholder (Hub writes `@2x` in its place).
+
+## Related
+
+- [Measurements on the map](/hub-guide/measure/map.mdx)
+- [Colormaps, bands & histogram](/hub-guide/analyse/colormaps.mdx)
+- [Map views & saved views](/hub-guide/viewing/map-views.mdx)
+- [Compare layers](/hub-guide/analyse/compare-layers.mdx)
+- [Preferences](/hub-guide/account/preferences.mdx)
+
+<ForDevelopers api="/docs/developers/ogc">
+
+The tiles that the map draws are also available as XYZ, WMS and WMTS services for other GIS tools.
+
+</ForDevelopers>

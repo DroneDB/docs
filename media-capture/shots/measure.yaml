@@ -1,0 +1,496 @@
+# Shots of the Measure & annotate pages (docs/hub-guide/measure/).
+#
+# Demo inputs (reset-demo.mjs) for the shots with `auth: demo`, in the org acme-surveys:
+# - dataset `sheffield-park`: the two orthophotos of odm/sheffield-park-1 and odm/sheffield-park-2
+#   (odm_orthophoto/odm_orthophoto.tif of each) as `park-1.tif` and `park-2.tif`, built, with no
+#   measurements file. The analyse shots use the same dataset.
+# - dataset `splats`: a copy of odx/splats `Willa Global Poland.ply` (built) with its
+#   `Willa Global Poland_cameras.json` (camera views and up axis; no pins, no scale, no
+#   measurements), copied on the server.
+#
+# Map canvases: the coordinates of `mouse` actions are CSS pixels of the default 1440x900
+# viewport, on the orthophoto as the map fits it on open. A later pass checks them on screen.
+# OpenLayers ends a line when the last point is clicked again and a polygon when the first
+# point is clicked again, so no double click is needed.
+
+- id: measure/map--length-area-save
+  type: clip
+  alt: A length and an area measured on an orthophoto, then saved in the dataset
+  page: hub-guide/measure/map
+  open: { org: acme-surveys, ds: sheffield-park, path: park-1.tif, view: map }
+  base: hub
+  auth: demo
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Measure Length']"
+    - mouse: { click: [560, 420] }
+    - mouse: { click: [760, 380] }
+    - mouse: { click: [760, 380] }
+    - wait: 800
+    - click: "[aria-label='Measure Area']"
+    - mouse: { click: [820, 480] }
+    - mouse: { click: [960, 470] }
+    - mouse: { click: [940, 600] }
+    - mouse: { click: [820, 480] }
+    - wait: 800
+    - click: "[aria-label='Save Measurements']"
+    - wait: 2000
+  highlight: null
+  crop: null
+  maxSeconds: 25
+  blocked: null
+  youtubeId: null
+
+- id: measure/map--toolbar
+  type: screenshot
+  alt: The measure toolbar on an orthophoto with its two saved measurements
+  page: hub-guide/measure/map
+  open: { org: odm, ds: brighton-beach, path: odm_orthophoto/odm_orthophoto.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions: []
+  highlight: "[aria-label='Measure Tools']"
+  crop: null
+  blocked: null
+
+- id: measure/map--export
+  type: screenshot
+  alt: The second row of the measure toolbar with Export Measurements as GeoJSON and Export Measurements as CSV
+  page: hub-guide/measure/map
+  open: { org: odm, ds: brighton-beach, path: odm_orthophoto/odm_orthophoto.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Export Measurements as CSV']", networkIdle: true, extraMs: 1500 }   # shows once the saved measurements are on the map
+  actions:
+    - hover: "[aria-label='Export Measurements as CSV']"   # its tooltip names the CSV
+  highlight: "[aria-label='Export Measurements as CSV']"
+  crop: null
+  blocked: null
+
+- id: measure/map--area
+  type: screenshot
+  alt: An area drawn on an orthophoto, with its size in the polygon
+  page: hub-guide/measure/map
+  open: { org: odm, ds: brighton-beach, path: odm_orthophoto/odm_orthophoto.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Measure Area']"
+    - mouse: { click: [640, 380] }
+    - mouse: { click: [820, 360] }
+    - mouse: { click: [860, 540] }
+    - mouse: { dblclick: [660, 560] }   # a double click on the last corner finishes the polygon
+    - wait: 500
+    - press: Escape                      # stops the tool: its drawing hint follows the pointer
+    - wait: 800
+  highlight: "[aria-label='Measure Area']"
+  crop: null
+  blocked: null
+
+- id: measure/map--properties
+  type: screenshot
+  alt: The properties of a measurement - name, description, colours, line width and group
+  page: hub-guide/measure/map
+  open: { org: odm, ds: brighton-beach, path: odm_orthophoto/odm_orthophoto.tif, view: map }
+  base: hub
+  auth: admin                        # the list offers edits to a writer of the dataset only
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Measurement List']"
+    - click: "[aria-label='Edit']"            # the first row: opens the properties dialog
+    - fill: { selector: "#mp-name", value: Beach access }
+    - fill: { selector: "#mp-description", value: Width of the access path at high tide }
+  highlight: null
+  crop: "[role='dialog']"
+  blocked: null
+
+- id: measure/map--list
+  type: screenshot
+  alt: The Measurements list with a group, the measurements selected and the bar of the selection
+  page: hub-guide/measure/map
+  open: { org: odm, ds: brighton-beach, path: odm_orthophoto/odm_orthophoto.tif, view: map }
+  base: hub
+  auth: admin                        # the list offers edits to a writer of the dataset only
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Measurement List']"
+    - click: "[data-testid='measurement-row-check'] >> nth=0"   # two rows selected: New group takes them
+    - click: "[data-testid='measurement-row-check'] >> nth=1"
+    - click: "[data-testid='measurement-new-group']"
+    - fill: { selector: "#mg-name", value: North beach }
+    - click: "text=Create"
+    - wait: 500
+    - wait: "[data-testid='measurement-selection-bar']"         # the new group keeps its rows selected: the bar shows
+  highlight: "[data-testid='measurement-selection-bar']"
+  crop: "[role='dialog']"
+  blocked: null
+
+- id: measure/annotations--dialog
+  type: screenshot
+  alt: The New Point Annotation dialog with its name, reference, description, coordinates and the folded Appearance and Inspection parts
+  page: hub-guide/measure/annotations
+  open: { org: odm, ds: brighton-beach, path: odm_orthophoto/odm_orthophoto.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Point Annotation']"
+    - mouse: { click: [720, 450] }
+    - wait: "#mp-description"
+    - fill: { selector: "#mp-description", value: Erosion at the foot of the dune }
+  highlight: null
+  crop: "[role='dialog']"
+  blocked: null
+
+- id: measure/annotations--popup
+  type: screenshot
+  alt: A point annotation on the map with its callout, which shows its description
+  page: hub-guide/measure/annotations
+  open: { org: odm, ds: brighton-beach, path: odm_orthophoto/odm_orthophoto.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Point Annotation']"
+    - mouse: { click: [720, 450] }
+    - wait: "#mp-description"
+    - fill: { selector: "#mp-description", value: Erosion at the foot of the dune }
+    - click: "[role='dialog'] >> role=button[name='Save']"
+    - press: Escape
+    - wait: 500
+  highlight: null
+  crop: { x: 470, y: 250, width: 500, height: 280 }
+  blocked: null
+
+- id: measure/3d--pointcloud-distance
+  type: clip
+  alt: A distance measured on a point cloud
+  page: hub-guide/measure/3d
+  open: { org: odm, ds: brighton-beach, path: odm_georeferencing/odm_georeferenced_model.laz, view: pointcloud }
+  base: hub
+  auth: none
+  waitFor: { selector: "#potree_render_area canvas", networkIdle: true, extraMs: 4000 }
+  actions:
+    - click: "#potree_render_area [aria-label='Menu']"
+    - click: "img[title='Distance measurement']"
+    - mouse: { click: [1000, 640] }   # two points of the road (1920x1200 clip viewport)
+    - mouse: { click: [1080, 800] }
+    - mouse: { click: [1080, 800], button: right }   # Potree ends a measurement on right click
+    - wait: 1500
+  highlight: null
+  crop: null
+  maxSeconds: 20
+  blocked: null
+  youtubeId: null
+
+- id: measure/3d--pointcloud-tools
+  type: screenshot
+  alt: The Tools section of the point cloud viewer menu, with the measurement tools
+  page: hub-guide/measure/3d
+  open: { org: odm, ds: brighton-beach, path: odm_georeferencing/odm_georeferenced_model.laz, view: pointcloud }
+  base: hub
+  auth: none
+  waitFor: { selector: "#potree_render_area canvas", networkIdle: true, extraMs: 4000 }
+  actions:
+    - click: "#potree_render_area [aria-label='Menu']"
+    - wait: 800
+  highlight: "img[title='Distance measurement']"
+  crop: null
+  blocked: null
+
+- id: measure/3d--pointcloud-saved
+  type: screenshot
+  alt: The saved measurements of a point cloud and the Units selector
+  page: hub-guide/measure/3d
+  open: { org: odm, ds: brighton-beach, path: odm_georeferencing/odm_georeferenced_model.laz, view: pointcloud }
+  base: hub
+  auth: none
+  waitFor: { selector: "#potree_render_area canvas", networkIdle: true, extraMs: 5000 }
+  actions: []
+  highlight: "[aria-label='Units']"
+  crop: null
+  blocked: null
+
+- id: measure/3d--unified-area
+  type: screenshot
+  alt: An area measured on a point cloud in the 3D viewer
+  page: hub-guide/measure/3d
+  open: { org: odm, ds: brighton-beach, path: odm_georeferencing/odm_georeferenced_model.laz, view: unified }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Measure an area']", networkIdle: true, extraMs: 5000 }
+  actions:
+    - click: "[aria-label='Measure an area']"
+    - mouse: { click: [620, 420] }
+    - mouse: { click: [820, 400] }
+    - mouse: { click: [840, 560] }
+    - mouse: { click: [640, 580], button: right }   # a right click ends the shape
+    - wait: 1000
+  highlight: "[aria-label='Measure an area']"
+  crop: null
+  blocked: null
+
+- id: measure/splat--distance-height-pin
+  type: clip
+  alt: A distance and a height measured on a splat, then a pin added and saved
+  page: hub-guide/measure/splat
+  open: { org: acme-surveys, ds: splats, path: "Willa Global Poland.ply", view: splat }
+  base: hub
+  auth: demo
+  waitFor: { selector: "[aria-label='Measure a distance']", networkIdle: true, extraMs: 4000 }
+  actions:
+    # the splat quality must be High (README): the pipeline sets the Quality preference before the run.
+    # Camera view 2 (the side with the outside stairs) stops the tour that starts on open; the
+    # clip is 1920x1200, so its points are those of the 1440x900 shots times 4/3
+    - press: Digit2
+    - wait: 2000
+    - click: "[aria-label='Measure a distance']"
+    - mouse: { click: [800, 693] }
+    - mouse: { click: [1147, 693] }
+    - press: Enter
+    - click: "[aria-label='Measure a height']"
+    - mouse: { click: [980, 560] }    # the downpipe: from the eaves to the ground
+    - mouse: { click: [980, 990] }
+    - wait: 800
+    - click: "[aria-label='Pins']"
+    - click: "text=Add a pin"
+    - mouse: { click: [1240, 600] }   # the outside stairs
+    - fill: { selector: "[aria-label='Name of pin 1']", value: Outside stairs }
+    - fill: { selector: "textarea", value: "**Fire escape** from the upper floors." }
+    - click: "#splat-pins >> role=button[name=/^Save( \\*)?$/]"   # "Save *" with changes; "text=Save" also matches "saved", and "Save the current view" is a button too
+    - wait: 1500
+  highlight: null
+  crop: null
+  maxSeconds: 40
+  blocked: null
+  youtubeId: null
+
+- id: measure/splat--distance
+  type: screenshot
+  alt: A distance measured on a Gaussian splat, with the measure toolbar at the top left
+  page: hub-guide/measure/splat
+  open: { org: odx, ds: splats, path: "Willa Global Poland.ply", view: splat }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Measure a distance']", networkIdle: true, extraMs: 4000 }
+  actions:
+    - press: Digit2      # the side with the outside stairs; stops the tour that starts on open
+    - wait: 2000
+    - click: "[aria-label='Measure a distance']"
+    - mouse: { click: [600, 520] }
+    - mouse: { click: [860, 520] }
+    - press: Enter
+    - wait: 800
+  highlight: "[aria-label='Measure a distance']"
+  crop: null
+  blocked: null
+
+- id: measure/splat--set-scale
+  type: screenshot
+  alt: The Set the scale dialog with the real length of two picked points
+  page: hub-guide/measure/splat
+  open: { org: acme-surveys, ds: splats, path: "Willa Global Poland.ply", view: splat }
+  base: hub
+  auth: demo
+  waitFor: { selector: "[aria-label='Set the scale']", networkIdle: true, extraMs: 4000 }
+  actions:
+    - press: Digit2
+    - wait: 2000
+    - click: "[aria-label='Set the scale']"
+    - mouse: { click: [600, 520] }
+    - mouse: { click: [860, 520] }
+    - wait: "#splat-scale-length"
+    - fill: { selector: "#splat-scale-length", value: "12.5" }
+  highlight: null
+  crop: null
+  blocked: null
+
+- id: measure/splat--pins
+  type: screenshot
+  alt: The Pins panel with a pin and its Markdown text, link and image
+  page: hub-guide/measure/splat
+  open: { org: acme-surveys, ds: splats, path: "Willa Global Poland.ply", view: splat }
+  base: hub
+  auth: demo
+  waitFor: { selector: "[aria-label='Pins']", networkIdle: true, extraMs: 4000 }
+  actions:
+    - press: Digit1      # the entrance with the sign; stops the tour that starts on open
+    - wait: 2000
+    - click: "[aria-label='Pins']"
+    - click: "text=Add a pin"
+    - mouse: { click: [1200, 490] }  # the Villa Global sign (the Pins window hides while the pin is placed)
+    - fill: { selector: "[aria-label='Name of pin 1']", value: Reception }
+    - fill: { selector: "textarea", value: "**Reception** under the Villa Global sign." }
+    - fill: { selector: "input[type='url']", value: "https://example.org/reception" }
+  highlight: "[aria-label='Pins']"
+  crop: null
+  blocked: null
+
+# ---- Inspection fields, photos, 3D capture, reports and report settings -------------------------------------
+#
+# These shots need a demo dataset that reset-demo.mjs does not create yet: `report-demo` in the
+# organization acme-surveys, with a copy of odm/brighton-beach (the orthophoto, the point cloud and
+# the drone images), a saved measurements file on the orthophoto with a few annotations that have a
+# reference, a category, a status, a due date and photos (one annotation in the 3D file too), and one
+# report named "Beach inspection" (the orthophoto measurements as source, the orthophoto as cover
+# view, all sections on). The selectors of the report shots are read from the Hub source and a later
+# pass checks them on screen.
+
+- id: measure/annotations--fields
+  type: screenshot
+  alt: The Details tab of a point annotation with the Inspection fields - category, severity, status, due date, assignee and Include in reports
+  page: hub-guide/measure/annotations
+  open: { org: odm, ds: brighton-beach, path: odm_orthophoto/odm_orthophoto.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Point Annotation']"
+    - mouse: { click: [720, 450] }
+    - wait: "#mp-description"
+    - fill: { selector: "#mp-description", value: Erosion at the foot of the dune }
+    - click: "[data-testid='mp-inspection']"   # the Inspection part is folded until opened
+    - click: "#mp-category"
+    - click: "role=option[name='Defect']"
+    - click: "#mp-status"
+    - click: "role=option[name='Open']"
+    - fill: { selector: "#mp-due", value: "2026-11-30" }
+    - fill: { selector: "#mp-assignee", value: J. Doe }
+  highlight: ".annotation-fields"
+  crop: "[role='dialog']"
+  blocked: null
+
+- id: measure/annotations--photos
+  type: screenshot
+  alt: The Photos tab of an annotation with its photos, and the photos that cover it with the Approximate location marker
+  page: hub-guide/measure/annotations
+  open: { org: odm, ds: brighton-beach, path: odm_orthophoto/odm_orthophoto.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Point Annotation']"
+    - mouse: { click: [720, 450] }
+    - wait: "#mp-description"
+    - click: "[id$='_tab_photos']"   # the tab says how many photos the annotation has: Photos (0)
+    - wait: "[data-testid='coverage-list']"   # a reader sees the covering photos with no Add buttons: capture it as a writer for those
+  highlight: ".photo-marker"
+  crop: "[role='dialog']"
+  blocked: null
+
+- id: measure/3d--capture
+  type: screenshot
+  alt: The window of a 3D annotation with Capture for report, after a capture
+  page: hub-guide/measure/3d
+  open: { org: acme-surveys, ds: report-demo, path: odm_georeferencing/odm_georeferenced_model.laz, view: pointcloud }
+  base: hub
+  auth: demo
+  waitFor: { selector: "#potree_render_area canvas", networkIdle: true, extraMs: 4000 }
+  actions:
+    - dblclick: { selector: ".annotation:has-text('Loose boulder') .annotation-titlebar", force: true }   # the title of a 3D annotation opens its window; it moves with each frame
+    - click: "text=Capture for report"
+    - wait: "[role='status']:has-text('Captured')"
+  highlight: "text=Capture for report"
+  crop: "[role='dialog']"
+  blocked: null
+
+- id: measure/reports--page
+  type: screenshot
+  alt: The live page of a report with its bar - Download PDF, Publish PDF, Edit and Delete - and the cover
+  page: hub-guide/measure/reports
+  url: /r/acme-surveys/report-demo
+  base: hub
+  auth: demo
+  waitFor: { selector: "text=Beach inspection", networkIdle: true }
+  actions:
+    - rightClick: "text=Beach inspection"   # under Reports in the folder tree
+    - click: { selector: "role=menuitem[name='Open']", popup: true }   # the report opens in a new tab
+    - wait: "[data-testid='report-download-pdf']"
+    - wait: 6000   # the cover map renders when it comes into view
+  highlight: "[data-testid='report-download-pdf']"
+  crop: null
+  blocked: null
+
+- id: measure/reports--editor
+  type: screenshot
+  alt: The new report form filled in, with the name, the measurement files, the view and the closed More options group
+  page: hub-guide/measure/reports
+  url: /r/acme-surveys/report-demo
+  base: hub
+  auth: demo
+  waitFor: { selector: "text=Beach inspection", networkIdle: true }
+  actions:
+    - click: "[data-testid='group-action']"
+    - wait: "#report-view"
+  highlight: null
+  crop: "#reportEditorDialog"
+  blocked: null
+
+- id: measure/reports--publish
+  type: screenshot
+  alt: The question Replace reports/beach-inspection with the date, asked when the PDF is published again
+  page: hub-guide/measure/reports
+  url: /r/acme-surveys/report-demo
+  base: hub
+  auth: demo
+  waitFor: { selector: "text=Beach inspection", networkIdle: true }
+  actions:
+    - rightClick: "text=Beach inspection"
+    - click: { selector: "role=menuitem[name='Open']", popup: true }
+    - click: "[data-testid='report-publish-pdf']"   # publish twice: the second time asks Replace
+    - wait: "text=PDF published"
+    - click: "[data-testid='report-publish-pdf']"
+    - wait: "role=button[name='Replace']"
+  highlight: "role=button[name='Replace']"
+  crop: "[role='dialog']"
+  blocked: null
+
+- id: measure/report-settings--templates
+  type: screenshot
+  alt: The Templates tab of the Report settings window - name, colours, paper, texts, sections, logo and the preview page
+  page: hub-guide/measure/report-settings
+  url: /r
+  base: hub
+  auth: demo
+  waitFor: { selector: "[aria-label='Report settings']", networkIdle: true }
+  actions:
+    - click: "[aria-label='Report settings']"
+    - wait: "#reportSettingsDialog"
+  highlight: null
+  crop: "#reportSettingsDialog"
+  blocked: null
+
+- id: measure/report-settings--preview
+  type: screenshot
+  alt: The preview page of a template, next to the fields that set its colours, texts and paper
+  page: hub-guide/measure/report-settings
+  url: /r
+  base: hub
+  auth: demo
+  waitFor: { selector: "[aria-label='Report settings']", networkIdle: true }
+  actions:
+    - click: "[aria-label='Report settings']"
+    - wait: "#reportSettingsDialog"
+    - fill: { selector: "#report-template-header", value: Acme Surveys - site inspection }
+    - fill: { selector: "#report-template-footer", value: Confidential }
+  highlight: "[data-test='preview-page']"
+  crop: "#reportSettingsDialog"
+  blocked: null
+
+- id: measure/report-settings--schema
+  type: screenshot
+  alt: The Annotation schema tab with the categories, severities and statuses, and the Closed box of a status
+  page: hub-guide/measure/report-settings
+  url: /r
+  base: hub
+  auth: demo
+  waitFor: { selector: "[aria-label='Report settings']", networkIdle: true }
+  actions:
+    - click: "[aria-label='Report settings']"
+    - click: "role=tab[name='Annotation schema']"
+    - wait: "[data-test='schema-statuses']"
+  highlight: "[data-test='schema-statuses']"
+  crop: "#reportSettingsDialog"
+  blocked: null

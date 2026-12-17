@@ -1,0 +1,113 @@
+---
+title: "Import from a URL or another Registry"
+description: "Add one file from a URL to a dataset, or make a new dataset from another DroneDB Registry or from an archive URL."
+hub_feature: [import-from-url, import-dataset]
+requires: { access: write }
+---
+
+<Screenshot id="files/import--url-dialog" />
+
+<Requires />
+
+<TryLive hint="Sign in, open a dataset of your own, click Upload, then Import from URL." />
+
+## When to use it
+
+Import when the data is already on a web server or on another Hub. The server downloads it, so
+your computer and your connection are not used. This is fast for large files.
+
+## Import one file from a URL
+
+<Steps>
+
+1. Open the destination folder in the dataset.
+2. Click **Upload** in the toolbar, then **Import from URL**. You can also copy a URL and press
+   Ctrl+V on the file list: the same window opens with the URL in it.
+3. Type the **File URL** and click **Verify**. Hub shows if the URL is reachable, the size of the file,
+   and if its type or size is not allowed.
+4. Change the **File name** and the **Destination folder** if necessary. Select **Overwrite existing
+   file** to replace a file with the same name.
+5. If the server asks for a user name and a password, open **Authentication (optional)** and type
+   them.
+6. Click **Import**. The window shows the progress. You can close it: the import continues in the
+   **Tasks** tab. When it ends, a notice says **Import complete**, **Import failed** with the reason, or
+   **Import cancelled**, and the open folder shows the new file.
+
+</Steps>
+
+## Make a dataset from another Registry or an archive
+
+<Steps>
+
+1. Open the datasets page of the organization and click **Import**.
+2. Select the **Source**:
+   - **DroneDB Registry / Hub**: type the **Registry URL**, for example `https://hub.dronedb.app`, or paste
+     the link of a dataset (`https://hub.dronedb.app/r/odm/brighton-beach`) to fill in every field. `odm/brighton-beach` without a
+     server is a dataset of `hub.dronedb.app`, as in the `ddb` command line; a text with a `/` that Hub cannot read says
+     **Add the registry address, e.g. hub.dronedb.app/admin/brighton-beach**.
+     For a private dataset, open **Credentials (optional)** and type the **Username** and the **Password** of
+     an account on that server. The credentials fold again when they are empty, and open by themselves when **Verify** fails.
+     Click the list button next to **Organization** (**Browse organizations**), then the one next to **Dataset**
+     (**Browse datasets**), to select them, or type their slugs. Each list has a search field (**Search organizations**, **Search
+     datasets**), so a long list is not scrolled. **Verify** and the list buttons work as soon as a link is typed, before you leave the field.
+   - **Archive URL**: type the **Archive URL** of a ZIP, TAR, 7z or RAR file, and an optional user name
+     and password. **Verify** refuses a web page with "The file is not a ZIP, TAR, 7z or RAR archive".
+     It also works with a server that refuses a check of the headers.
+3. Click **Verify**. Hub shows the number of files and the size, scrolls to the next step and puts the
+   cursor in the dataset name. **Import** stays at the bottom of the window, in view. When you change the
+   address, the credentials or the dataset, the result of **Verify** and its error go away: they
+   were about the old values.
+
+   For a dataset of another Registry, Hub reads its name and tagline and suggests them, with the slug of the
+   remote dataset. A dataset that you imported before gets **Name (2)** and `slug-2`.
+
+   <Screenshot id="files/import--dataset-dialog" />
+
+4. Type the **Dataset Name**, select the **Visibility** and check the **Slug**.
+5. Click **Import**. The window shows the progress, by bytes, and the time left, from the speed of the last 30 seconds. Click
+   **Run in background** to close the window while the import runs. To stop the import, open the
+   dataset and click **Cancel import**: see [What happens](#what-happens). If the server refuses the import, the reason shows
+   next to **Import** and **Source reachable** goes away.
+
+While the import runs, the dataset is closed. Its row in the list of the organization has the tag
+**Importing… 40 %**, and its name is not a link: **Open** and **Edit** are off, with the reason **The
+dataset is being imported**. Only **Delete** works, and it stops the import first. A link to the dataset
+shows **This dataset is being imported** with the progress, **Back to datasets** and **Cancel import**.
+When the import ends, the dataset opens by itself. A notice tells you when an import that runs in the background
+ends, wherever you are in Hub: **Import complete** with an **Open dataset** button, **Import failed** with the
+reason of the task (and **Open dataset** only while the dataset still exists, because a failed or cancelled
+import deletes the dataset it created), or **Import cancelled**.
+
+</Steps>
+
+## What happens
+
+- The imported files are indexed and built like uploaded files.
+- An archive from an **Archive URL** is extracted into the new dataset.
+- Hub keeps the password of the source only for the import, encrypted.
+- If you cancel an import, or it fails, Hub deletes the files that the import added. This is also
+  true for **Import from URL**. The files that were in the dataset before, and the files that other
+  users add meanwhile, stay. The confirmation of **Cancel** says what is deleted.
+- A dataset that the import created is deleted if it is still empty: at once when you cancel the import,
+  a few minutes later when the import fails, so that its error can still be read.
+- A file name that cannot be stored as written, for example one that starts or ends with a dot, is
+  refused with the reason: Hub never renames the file.
+- A failed import shows its reason as the error of the task in the **Tasks** tab.
+- If the server restarts during an import, Hub rolls it back in the same way.
+
+## Limits & requirements
+
+- Only `http` and `https` URLs. The server refuses addresses of private and local networks, and says **This server cannot import
+  from local or private network addresses (host). Use the public address of the registry.** To import from
+  a server of your own network, give the server a public address.
+- The server administrator sets the largest file and import size, and can block some file types.
+- **Import Dataset** needs write access to the organization. **Import from URL** needs write access
+  to the dataset.
+
+## Related
+
+- [Upload your data](/docs/get-started/upload)
+- [Extract archives](/hub-guide/files/archives.mdx)
+- [Tasks panel & logs](/hub-guide/processing/tasks.mdx)
+
+<ForDevelopers api="/docs/developers/api/workflows" apiLabel="Import with the REST API (single files, datasets and whole organizations)" />

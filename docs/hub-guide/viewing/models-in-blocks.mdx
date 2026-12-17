@@ -1,0 +1,87 @@
+---
+title: "Models exported in blocks (DJI Terra)"
+description: "Open a mesh that DJI Terra or ContextCapture exported in blocks as one 3D model, on the globe, and measure it."
+hub_feature: []
+datasets: []
+requires: { access: read, data: "The OBJ export of DJI Terra or ContextCapture: its folder with the metadata.xml and the block folders" }
+---
+
+<Screenshot id="viewing/models-in-blocks--complete-model" />
+
+<Requires />
+
+## When to use it
+
+DJI Terra and ContextCapture cut a large mesh into blocks. The OBJ export is one folder with a
+`metadata.xml` and one folder for each block:
+
+```
+terra_obj/
+  metadata.xml
+  Block0/Block0.obj, Block0.mtl and its textures
+  Block1/Block1.obj, ...
+```
+
+Hub builds each block as a 3D model. The `metadata.xml` gives the coordinate system and the origin of
+the mesh, so every block is placed on the Earth and the blocks fit together. Open the blocks together
+to see and measure the whole site.
+
+## Steps
+
+<Steps>
+
+1. Upload the whole export folder (`terra_obj`) to a dataset, with the `metadata.xml` and every block
+   folder. See [Upload your data](/get-started/upload.mdx). The upload order does not matter: when the
+   `metadata.xml` arrives after the blocks, Hub builds the blocks again with their position.
+
+2. Open the `terra_obj` folder and select nothing. In the details panel, click **Open complete 3D model**.
+
+   <Screenshot id="viewing/models-in-blocks--panel" />
+
+3. The [3D viewer](/hub-guide/viewing/3d-viewer.mdx) opens in a new browser tab, with all the blocks as
+   one layer on the globe. Rotate, zoom and measure as with any model.
+
+</Steps>
+
+Two other ways open the complete model:
+
+- When every block is built, the `metadata.xml` shows the icon of the complete model. Double-click it.
+- When you open one block in the [3D model viewer](/hub-guide/viewing/3d-model.mdx), a message says
+  which model the block is part of. Click **Open complete 3D model** in it.
+
+<Screenshot id="viewing/models-in-blocks--block-notice" />
+
+## Measurements
+
+The measure tools of the 3D viewer work on the complete model. **Save** keeps the measurements in the
+`measurements.geojson` of the export folder (`terra_obj/measurements.geojson`), and they come back the
+next time you open the complete model. **Save** needs write access to the dataset. See
+[Measurements in 3D](/hub-guide/measure/3d.mdx).
+
+## Limits & requirements
+
+- Each block needs its build (its 3D Tiles). While some blocks are still building, the complete model
+  shows the others, and a message names the blocks that are not shown. Open it again when their builds
+  are done. See [Builds](/hub-guide/processing/builds.mdx).
+- Hub reads only the `metadata.xml` of a model export (a `<ModelMetadata>` file with `<SRS>` and
+  `<SRSOrigin>`), in the folder of a block or in the folder above it. Another file named `metadata.xml`
+  places nothing. The export folder must be inside the dataset.
+- A folder is a model in blocks when its `metadata.xml` places at least two models.
+- A folder uploaded before DroneDB 2.18 does not open as one model until you
+  [rescan](/hub-guide/files/rescan.mdx) the folder. The blocks are then built again.
+- A 3D Tiles export of DJI Terra (a folder with a `tileset.json`) does not open as one model.
+  Upload the OBJ export.
+
+## Related
+
+- [3D viewer](/hub-guide/viewing/3d-viewer.mdx)
+- [3D model viewer](/hub-guide/viewing/3d-model.mdx)
+- [Measurements in 3D](/hub-guide/measure/3d.mdx)
+- [Supported formats](/reference/formats.mdx)
+
+<ForDevelopers cli="ddb info terra_obj/Block0/Block0.obj" api="/docs/developers/cli/cookbook" apiLabel="CLI cookbook: georeferencing sidecars">
+
+The index of each block has `properties.georefSource`, the dataset path of the `metadata.xml` that
+placed it (`terra_obj/metadata.xml`). Hub finds a model in blocks by this property.
+
+</ForDevelopers>

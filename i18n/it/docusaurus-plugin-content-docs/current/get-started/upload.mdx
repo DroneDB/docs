@@ -1,0 +1,168 @@
+---
+title: "Carica i tuoi dati"
+description: "Carica file e cartelle, gestisci i caricamenti grandi e scopri cosa genera Hub dopo un caricamento."
+hub_feature: [route:Upload]
+requires: { access: write }
+---
+
+<Clip id="get-started/upload--drag-drop" caption="Trascina una cartella in un dataset e segui il caricamento" />
+
+<Requires />
+
+## Quando usarlo
+
+Carica in un dataset i risultati di un rilievo: foto, ortofoto, modelli di elevazione, nuvole di
+punti, modelli 3D, splat, file vettoriali e relazioni. Prima ti serve un dataset: vedi
+[Crea un account e il primo dataset](/get-started/first-dataset.mdx). Tutti i tipi di file supportati sono
+in [Formati supportati](/reference/formats.mdx).
+
+## Passaggi
+
+<Steps>
+
+1. Apri il tuo dataset sulla scheda **Files** (File). Se i file devono andare in una cartella,
+   fai doppio clic su quella cartella. Il caricamento va nella cartella aperta.
+
+2. Trascina file o cartelle dal tuo computer nell'area dei file. Quando trascini una cartella,
+   Hub mantiene la sua struttura di sottocartelle.
+
+   Oppure fai clic su **Upload** (Carica) nella barra degli strumenti. Nella
+   finestra **Upload**, fai clic su **Select Files** (Seleziona file) o **Select Folder**
+   (Seleziona cartella).
+
+   <Screenshot id="get-started/upload--dialog" />
+
+3. La finestra **Upload Progress** (Avanzamento caricamento) mostra ogni file, la velocità e il
+   tempo rimanente. Fai clic su **In Progress** (In corso), **Done** (Completati) o **Errors**
+   (Errori) per vedere solo quei file. Quando tutti i file sono stati inviati, la finestra mostra
+   **Processing on server...** mentre Hub li aggiunge al dataset.
+
+   <Screenshot id="get-started/upload--progress" />
+
+4. Quando il caricamento è completo, fai clic su **Close** (Chiudi). Se alcuni file non sono
+   stati caricati, fai prima clic su **Retry Failed** (Riprova i non riusciti).
+
+5. I nuovi file compaiono nel dataset. Un'icona che gira su un file significa che Hub ne sta
+   ancora facendo la build (vedi sotto). Quando l'icona sparisce, il file è pronto.
+
+   <Screenshot id="get-started/upload--building" />
+
+</Steps>
+
+Puoi anche incollare file con **Ctrl+V** (**Cmd+V** su Mac) nella pagina del dataset, oppure
+aggiungere un file da un indirizzo web con **Import from URL** (Importa da URL). **Upload** nel
+menu utente (il tuo nome utente in alto a destra) apre la pagina **Upload**, che crea un nuovo dataset:
+
+<Steps>
+
+1. Seleziona l'**Organization** (Organizzazione). All'inizio è la tua organizzazione personale.
+   L'elenco contiene solo le organizzazioni in cui puoi aggiungere dataset.
+2. Inserisci il **Dataset name** (nome del dataset). Hub lo compila dal primo file o dalla prima
+   cartella che aggiungi. Se il nome è già usato in quell'organizzazione, il dataset riceve lo
+   stesso nome con `-2`, `-3`... alla fine.
+3. Seleziona la **Visibility** (visibilità): **Private** (privato, il valore predefinito),
+   **Unlisted** (non in elenco) o **Public** (pubblico).
+4. Trascina file o una cartella su **Drop files or a folder here** (le cartelle vengono
+   mantenute), oppure fai clic su **Choose files**. **Clear** svuota l'elenco. Fai clic su
+   **Upload**. La pagina elenca ogni file con il suo stato e la sua percentuale e indica quanti
+   sono completati (**3 of 12 files**), i byte inviati, la velocità e il tempo rimanente. Quando
+   tutti i file sono stati inviati, Hub apre il dataset.
+
+</Steps>
+
+Fai clic su **Cancel** mentre i file vengono inviati, oppure lascia la pagina, per rimuovere il
+caricamento. Hub chiede prima conferma (**Stop the upload? The dataset and the 3 files already
+sent are deleted.**): fai clic su **Stop upload** per eliminare i file che ha aggiunto e il
+dataset che ha creato, oppure su **Keep uploading**. Se il caricamento era già terminato quando
+hai fatto clic, Hub dice **The upload had finished; nothing was cancelled**. Nella pagina di un
+dataset la stessa domanda dice che i file già inviati restano, e **Stop upload** lascia finire i
+file in corso di invio e poi dice quanti sono stati caricati (**The upload was stopped: 45 files
+uploaded.**). Mentre aspetta, il caricamento mostra **Stopping…**, e **Stop now** (al posto di
+**Cancel**) interrompe subito i file in corso di invio. Un caricamento che nessuno termina viene
+rimosso dal server dopo 24 ore. La pagina **Upload** crea un dataset solo quando fai clic su
+**Upload**.
+
+## Quando un nome è già usato
+
+Prima di inviare i file, Hub controlla la cartella di destinazione. Se un file o una cartella ha
+lo stesso nome di un file che carichi, Hub chiede cosa fare per ognuno: **A file or folder named
+… already exists in this folder**. Maiuscole e minuscole non contano: `Photo.JPG` e `photo.jpg`
+sono lo stesso nome. Scegli una opzione:
+
+- **Replace** (Sostituisci): Hub invia il file e questo prende il posto del file esistente.
+- **Keep both** (Mantieni entrambi): Hub invia il file con un nuovo nome. Aggiunge un numero
+  prima dell'estensione, per esempio `report (2).pdf`. Il file esistente non cambia.
+- **Skip** (Salta): Hub non invia il file.
+
+Quando più di un nome è già usato, seleziona **Apply to all** (Applica a tutti) per dare la
+stessa risposta agli altri. Fai clic su **Cancel** per fermarti prima che venga inviato un file.
+
+Un altro utente può usare un nome mentre i file vengono inviati. In quel caso il server rifiuta
+quel file e la sua riga ne indica il motivo. Hub pone di nuovo la stessa domanda, ma solo per un
+file per cui non avevi ancora deciso. Un file che hai inviato con **Replace**, o con il nuovo
+nome di **Keep both**, non viene chiesto di nuovo: la sua riga mantiene il motivo.
+
+## Caricamenti grandi
+
+- Hub invia a pezzi un file più grande di 256 MB. Dopo un errore di rete, invia di nuovo solo il
+  pezzo non riuscito, non l'intero file. Dopo brevi problemi di rete riprova da solo.
+- Fai clic su **Pause** (Pausa) nella finestra di caricamento per fermare l'invio e su **Resume**
+  (Riprendi) per continuare. Il caricamento prosegue anche mentre usi altre pagine di Hub: fai
+  clic su **Continue in background** (Continua in background). Il pulsante a forma di nuvola
+  nell'intestazione mostra i file rimanenti e l'avanzamento. Fai clic su di esso per l'elenco dei
+  caricamenti, con **Pause**, **Resume** e **Cancel**.
+- Se ricarichi la pagina, chiudi la scheda o perdi la connessione, le parti che il server ha
+  ricevuto vengono conservate per 7 giorni. Apri il dataset, fai clic su **Upload** e la finestra
+  elenca gli **Interrupted uploads** (caricamenti interrotti). Seleziona di nuovo lo stesso file
+  (stesso nome, dimensione e data) e **Resume**, e Hub invia solo le parti mancanti. **Discard**
+  (Scarta) elimina le parti conservate. Questo vale solo per i file più grandi di 256 MB: Hub
+  invia un file più piccolo senza dividerlo in parti, quindi un caricamento interrotto di un file
+  più piccolo riparte dall'inizio.
+- I caricamenti si fermano quando esci dall'account o la sessione termina. Accedi di nuovo e
+  riprendili allo stesso modo.
+- **Cancel Upload** (Annulla caricamento) nella finestra di caricamento di un dataset ferma i
+  file non ancora inviati, e il server elimina le parti di quei file. I file che il server ha già
+  ricevuto vengono comunque aggiunti al dataset. **Cancel** nella pagina **Upload** è
+  diverso: rimuove tutto ciò che il caricamento ha aggiunto. Solo i caricamenti in un dataset si
+  possono riprendere; un caricamento dalla pagina **Upload** no.
+- Le parti di un caricamento aperto contano nel tuo spazio di archiviazione, quindi un nuovo
+  caricamento viene rifiutato quando quelli aperti e il nuovo file non ci stanno. **Cancel** o
+  **Discard** libera subito lo spazio.
+- Se i caricamenti sono più lenti del previsto, fai clic su **Uploads slower than expected? Test
+  the connection** alla fine di un caricamento. Si apre un test della connessione nella pagina del
+  tuo account. Il link non compare quando tutti i file del caricamento sono stati rifiutati: il
+  motivo è su ogni file e un test della connessione non servirebbe.
+
+## Cosa succede dopo il caricamento: la build
+
+I file grandi non possono arrivare al browser così come sono. Dopo il caricamento, Hub crea una
+copia di ogni ortofoto, modello di elevazione, nuvola di punti, modello 3D, file vettoriale e
+splat gaussiano in un formato che i visualizzatori possono trasmettere in streaming. Questa copia
+si chiama **build**. Le build piccole richiedono pochi secondi.
+Nuvole di punti e modelli 3D grandi possono richiedere molti minuti.
+
+- Puoi continuare a lavorare durante la build. Segui le build nella scheda **Tasks**
+  (Attività) del dataset.
+- Se apri un file prima che la sua build sia completa, Hub ti avvisa che il file è in
+  elaborazione. Fai clic su **Wait and Open** (Attendi e apri): il visualizzatore si apre quando
+  la build è completa.
+- Alcuni file hanno bisogno di altri file. Per esempio, un modello 3D (`.obj`) ha bisogno del
+  suo file `.mtl` e delle sue texture, e uno shapefile ha bisogno del suo file `.shx` (carica
+  anche `.dbf` e `.prj`). Se ne manca uno, il file mostra **Waiting for files** (In attesa di file) e i nomi dei file
+  mancanti. Caricali nella stessa cartella e la build parte da sola. Per evitare questa
+  attesa, carica questi file tutti insieme.
+
+## Pagine correlate
+
+- [Build](/hub-guide/processing/builds.mdx): stato della build,
+  build non riuscite e nuove build
+- [Importa da un URL o da un altro Registry](/hub-guide/files/import.mdx)
+- [Cartelle, rinomina ed elimina](/hub-guide/files/folders.mdx)
+- [Condividi la tua prima mappa](/get-started/share-first-map.mdx)
+
+<ForDevelopers api="/docs/developers/api/workflows" apiLabel="Carica con l'API REST">
+
+Lo strumento a riga di comando `ddb` carica una cartella da uno script: vedi la
+[guida rapida della CLI](/docs/developers/cli/quick-start).
+
+</ForDevelopers>

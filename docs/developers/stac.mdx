@@ -1,0 +1,111 @@
+---
+title: "STAC API"
+description: "Find datasets and files of a Registry with the SpatioTemporal Asset Catalog (STAC) API: endpoints, search, paging and client tools."
+---
+
+Registry implements the [STAC API](https://stacspec.org/) 1.0.0 (core, collections, OGC API – Features and item
+search), with STAC 1.1.0 documents. Each dataset is a STAC **collection**, and each georeferenced file in it is a STAC
+**item** with links to the file and its thumbnail. STAC tools can then find and read the data without knowing
+DroneDB.
+
+For a Hub user's view of the catalog, see [STAC catalog](/docs/hub-guide/sharing/stac).
+
+## Endpoints
+
+| Endpoint | Description |
+|---|---|
+| `GET /stac` | The landing page (root catalog), with links to the conformance, the collections and the search |
+| `GET /stac/conformance` | The conformance classes |
+| `GET /stac/collections` | The collections that you can read, a page at a time. `limit` (default 10, at most 100) and `offset` |
+| `GET /stac/collections/{orgSlug}/{dsSlug}` | The collection of a dataset |
+| `GET /stac/collections/{orgSlug}/{dsSlug}/items` | The items of a dataset, a page at a time. `bbox`, `datetime`, `limit` (default 10, at most 10000) and `offset` |
+| `GET /stac/collections/{orgSlug}/{dsSlug}/items/{featureId}` | One item. `featureId` is the id of the item |
+| `GET /stac/search`, `POST /stac/search` | A search across collections: `bbox`, `intersects`, `datetime`, `collections`, `ids`, `limit` (default 10, at most 10000) and `token` |
+| `GET /orgs/{orgSlug}/ds/{dsSlug}/stac` | The collection of a dataset in static-catalog style: a different object from `/stac/collections/{orgSlug}/{dsSlug}`. Its `self` link is this URL and it has a `rel=item` link to each item, but no `items` link |
+| `GET /orgs/{orgSlug}/ds/{dsSlug}/stac/{pathBase64}` | One item of that catalog: `pathBase64` is the Base64 of the path of the file, standard or URL-safe. A value that is not Base64 answers `400` |
+
+The id of a collection is `organization/dataset`, for example `odm/brighton-beach`. The id of an item is the
+URL-safe Base64 of the path of its file, without padding. Private datasets are in the answers only for users who can
+read them: send a bearer token ([Authentication](/developers/api/authentication.mdx)). The STAC API does not take
+HTTP Basic credentials.
+
+`/stac/collections` and a search without `collections` list the datasets that you can read, but not the unlisted
+datasets of an organization that you are not a member of. The URL of an unlisted dataset still opens its collection,
+and a search that names it in `collections` finds its items. A collection, an item or an id of one segment
+(`/stac/collections/{id}`) that does not exist answers `404`.
+
+## Parameters
+
+| Parameter | Value |
+|---|---|
+| `bbox` | 4 or 6 numbers, comma-separated in a GET, an array in a POST: `minlon,minlat,maxlon,maxlat` (or with a minimum and maximum height), in WGS 84 |
+| `intersects` | A GeoJSON geometry. A search takes `bbox` or `intersects`, not both |
+| `datetime` | An RFC 3339 date and time (`2024-05-01T10:00:00Z`), or an interval `start/end` where one end can be open (`..` or empty) |
+| `limit` | A positive integer. A larger value than the maximum is served as the maximum |
+| `offset` | The position of the first result of the page, from 0 |
+| `collections`, `ids` | Collection ids and item ids, comma-separated in a GET, arrays in a POST |
+| `token` | The position of the next page of a search, from its `next` link |
+
+A value that is not valid answers `400`.
+
+## Examples
+
+```bash
+# The root catalog of Hub
+curl https://hub.dronedb.app/stac
+
+# The collection and the first items of a public dataset
+curl https://hub.dronedb.app/stac/collections/odm/brighton-beach
+curl "https://hub.dronedb.app/stac/collections/odm/brighton-beach/items?limit=5"
+
+# A search in an area
+curl -X POST https://hub.dronedb.app/stac/search \
+     -H "Content-Type: application/json" \
+     -d '{"collections": ["odm/brighton-beach"], "bbox": [-92.0, 46.84, -91.99, 46.85], "limit": 10}'
+```
+
+The pages:
+
+- `/stac/collections` has `numberMatched`, `numberReturned`, a `next` link while there are more collections and a
+  `prev` link after the first page.
+- The items of a collection have `numberMatched`, `numberReturned` and a `next` link (with `offset`) while there are
+  more items.
+- A search has `numberReturned` and a `next` link (with a `token`) while there are more results. A search by `ids`
+  returns all its items in one page.
+
+Follow `next` to read the next page.
+
+An item has the footprint of the file as its geometry, and assets with the download URL of the
+file (`roles: ["data"]`) and of its thumbnail (`roles: ["thumbnail"]`).
+
+The footprints, and the spatial extent of a collection that is made of them, are in WGS 84 longitude
+and latitude. A photo has no footprint when a corner looks less than 10 degrees below the horizon or
+when the photo has no height above the ground. A vector file whose coordinate system cannot be read has no footprint. DroneDB 2.0 kept the raw
+envelope of such a vector, in the metres of a UTM file, so a collection mixed degrees with metres. From
+DroneDB 2.4.0 the footprint is always WGS 84, and the first start of Registry with it reads the
+vector entries again once to correct the footprints of an old index (the same background job that
+rebuilds the models after an upgrade).
+
+## Client tools
+
+- [STAC Browser](https://radiantearth.github.io/stac-browser/): open
+  `https://radiantearth.github.io/stac-browser/#/external/hub.dronedb.app/stac`, or the URL of
+  your own Registry.
+- [pystac-client](https://pystac-client.readthedocs.io/) in Python:
+
+  ```python
+  from pystac_client import Client
+
+  catalog = Client.open("https://hub.dronedb.app/stac")
+  search = catalog.search(collections=["odm/brighton-beach"], max_items=5)
+  for item in search.items():
+      print(item.id, list(item.assets))
+  ```
+
+- QGIS has a STAC data source (**Layer → Add Layer**, or the Browser panel), and other STAC
+  tools connect to the same URL.
+
+## Offline catalogs
+
+`ddb stac` writes the STAC catalog of a local dataset, without a Registry. See the
+[CLI cookbook](/developers/cli/cookbook.mdx#generate-a-stac-catalog).

@@ -1,0 +1,124 @@
+---
+title: "Organizations, members & roles"
+description: "Create and edit an organization, add members and give each one a permission level."
+hub_feature: [members]
+requires: { access: owner }
+---
+
+<Screenshot id="datasets/members--dialog" />
+
+<Requires />
+
+<TryLive hint="Sign in and click Organizations in the header." />
+
+## When to use it
+
+Create an organization for a team or a client, and add the people who work on its datasets.
+Each member gets a permission level. The permission level applies to all the datasets of the
+organization.
+
+## Steps
+
+<Steps>
+
+1. To create an organization, click **Organizations** in the header and then **Create Organization**.
+   Type a **Name**, check the **URL (slug)** that Hub suggests from it (you can edit it) and type an optional
+   **Description**. Both fields show a counter against their limit (256 characters for the name, 2000 for the
+   description). Select **Public** for a public organization, and click **Create**. The window checks the
+   fields on **Create** and shows a refusal at its field (a taken slug, a name without a Latin letter or a
+   digit when the slug has none); it stays open with what you typed. Anyone, signed in or not, can see a public organization and its public
+   datasets. Only its owner and its **Admin** members can change it.
+
+   <Screenshot id="datasets/members--create-organization" />
+
+2. To change the name, description or **Public** later (**Admin** members and the owner), click the pencil button (**Edit organization**)
+   in the row of the organization on the **Organizations** page, or next to its name on its datasets page.
+3. To give the organization a logo, open **Edit organization** and click **Upload logo** under **Logo**.
+   Choose a PNG, JPEG, WebP, GIF, BMP, AVIF or SVG image of up to 20 MB. Hub prepares it in your browser before it
+   sends it: a larger image is shrunk to 512 pixels on its longest side and saved as WebP, a photo taken on its side
+   is turned upright, and an animation keeps its first picture. An SVG stays an SVG (one over 256 KB is saved as a
+   WebP image). A message says what was saved, for example **Saved as WebP, 512 × 288, 61 KB**. Hub saves the logo
+   at once: you do not need to click **Save**. The logo shows on the datasets page of the organization, in the list of organizations, in
+   the path at the top of the page and in the lists where you pick an organization. Reports show it on the cover and
+   in the header of the PDF, unless their template has a custom logo. **Replace logo** sends
+   another image, and **Remove logo** asks first and then removes it. Without a logo, Hub shows the initials
+   of the organization on a colour.
+
+   <Screenshot id="datasets/members--organization-logo" />
+4. To manage the members, open the datasets page of the organization and click **Members**.
+   On the **Organizations** page, the people button (**Manage members**) in the row of the organization does the same.
+   The window lists the members by user name. A long list scrolls inside the window, and **Close** stays
+   at the bottom.
+5. Under **Add Member**, type the exact **User name** and select the **Permissions**. Click **Add**,
+   or press Enter. If the server refuses the name (no such user, or already a member), the window
+   shows its message at the field, for example **No user named x**.
+
+   <Screenshot id="datasets/members--add" />
+
+6. To change the level of a member, select a new level in the **Permissions** column. Hub saves it at
+   once.
+7. To remove a member, click **Remove** and confirm. On a phone, each member is a card with **Remove** in
+   it: you do not scroll sideways.
+
+</Steps>
+
+## Permission levels
+
+Each level has the rights of the levels above it in this table.
+
+| Permissions | Role tag | What the member can do |
+|---|---|---|
+| **Read Only** | Viewer | Open and download the datasets of the organization, and copy their files to another dataset |
+| **Read/Write** | Editor | Also create datasets, upload, create folders, edit, move, rename and build files, and change the settings of a dataset (the default for a new member) |
+| **Read/Write/Delete** | Editor+ | Also delete files, delete a dataset, and check **Delete source** when copying files to another dataset |
+| **Admin** | Admin | Also edit the organization (name, description, **Public**, logo), manage the members and delete the organization |
+
+The lowest permission for each action:
+
+| Action | Lowest permission |
+|---|---|
+| Open, view and download files | **Read Only** |
+| **Copy to another dataset...** | **Read Only** on the source, **Read/Write** on the destination |
+| Create a dataset, import, upload, **New folder**, edit, save measurements, move, rename, build, dataset **Settings** | **Read/Write** |
+| Delete files or folders | **Read/Write/Delete** |
+| **Delete source** (remove the files from the source after the copy) | **Read/Write/Delete** |
+| Delete a dataset | **Read/Write/Delete** |
+| Edit the organization | **Admin** |
+| Manage the members | **Admin** |
+| Delete the organization | **Admin** |
+
+The role tag shows on the datasets page of the organization, next to the number of datasets.
+
+The owner of the organization and the administrators of the server have all the rights on its datasets
+and organization, with one exception: the owner of the shared `public` organization, when not a server
+administrator, cannot delete that organization. The owner keeps every other right there, editing it and
+managing its members included. A member with **Read/Write** or **Read/Write/Delete** cannot edit the organization.
+
+## Limits & requirements
+
+- The owner and the members with the **Admin** permission manage the members, when the server
+  administrator turns member management on (`EnableOrganizationMemberManagement`, off by default). When it is off,
+  nobody can manage the members, server administrators included, and the **Members** and **Manage members** buttons do not show.
+- Users who cannot write to a dataset (**Read Only** members and visitors) see no **Settings** button on it, and the
+  **Measurement List** is read-only for them. They can still hide items on their own map. On a point annotation card
+  they have only **Copy coordinates**.
+- The tasks of the datasets of an organization (the **Tasks** tab) are for its members at any level, its owner and the
+  server administrators. Visitors and users who are not members do not see the tab, even for a public dataset.
+- Only the **Admin** members of an organization (and its owner and the server administrators) can see the list of its
+  members. Other members do not see it.
+- The shared `public` organization of a new server has no owner. Only server administrators can open it. Other users do
+  not see it in their lists.
+- Hub does not list the users of the server. Ask the person for their exact user name.
+- The slug is suggested from the organization name, and you can edit it when you create the organization. It cannot change after creation, so editing the name later does not change the address.
+- **Public** applies to the organization only. Each dataset keeps its own
+  [visibility](/hub-guide/sharing/visibility.mdx).
+- The server administrator can make organizations read-only in Hub. Then the create, edit and delete
+  buttons do not show.
+
+## Related
+
+- [Browse organizations & datasets](/hub-guide/datasets/browse.mdx)
+- [Delete a dataset or organization](/hub-guide/datasets/delete.mdx)
+- [Users, organizations & roles (administrators)](/docs/self-hosting/users)
+
+<ForDevelopers api="/docs/developers/users-api" apiLabel="Users & organizations API" />

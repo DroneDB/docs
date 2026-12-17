@@ -1,0 +1,73 @@
+---
+title: Mask orthophoto borders
+description: Make the black border of an orthophoto transparent, in a new file next to the original.
+hub_feature: [menu:mask-borders]
+datasets: []
+requires: { access: write, data: A georaster (GeoTIFF) with a black border }
+---
+
+<Screenshot id="processing/mask-borders--before-after" />
+
+<Requires />
+
+## When to use it
+
+Some orthophotos have a black border around the survey area: pixels with no data that are stored as black.
+On the map, the border hides the basemap and the layers below. Mask Borders makes these pixels transparent.
+Hub writes a new file. The original file does not change.
+
+## Steps
+
+<Steps>
+
+1. Right-click the orthophoto in the file browser.
+
+2. Click **Tools** → **Mask Borders**. The **Mask Borders** window shows the **Source file**.
+
+   <Screenshot id="processing/mask-borders--dialog" />
+
+3. Click **Mask Borders**.
+
+4. If the masked file exists already, Hub asks **Replace “black2_masked.tif”?** (with the name of that file) and says that this cannot be undone. Click **Replace**, or **Cancel**. If the masking fails or you cancel it, the file that was there stays as it was.
+
+5. Wait. Hub shows **Masking started for** and the name of the file. Masking runs as a task named after the new file, in
+   the [Tasks tab](/hub-guide/processing/tasks.mdx). When it ends, the toast **Masked file ready:** and
+   the name of the new file (`<name>_masked.tif`) appears, and the new file is already in the file list: you
+   do not click Refresh.
+   It is next to the original, and Hub [builds](/hub-guide/processing/builds.mdx) it as a task of its
+   own (a child of the masking, under the new file's name).
+
+6. Open the new file on the map. The border is transparent.
+
+</Steps>
+
+## Options
+
+The Hub has no options for this tool. It uses these values:
+
+| Setting | Value |
+|---|---|
+| Border colour | Black |
+| Tolerance | 15 grey levels: pixels close to black count as border too |
+| Output | `<name>_masked.tif`, a Cloud Optimized GeoTIFF in the same folder |
+
+To mask a white border or a border of another colour, or to change the tolerance, use the DroneDB CLI (see
+**For developers** below).
+
+## Limits & requirements
+
+- You need write access to the dataset.
+- The file must be a georaster: a GeoTIFF with a coordinate system.
+- The new file counts toward your storage.
+- Hub masks black border pixels only. A white border stays: use the CLI for it.
+- An orthophoto that already has a transparent border (an alpha band) does not need this tool.
+
+## Related
+
+- [Map viewer](/hub-guide/viewing/map.mdx)
+- [Align a raster to a reference](/hub-guide/processing/align-raster.mdx)
+- [Builds](/hub-guide/processing/builds.mdx)
+
+<ForDevelopers cli={`ddb mask orthophoto.tif                 # black border, writes orthophoto_masked.tif
+ddb mask orthophoto.tif -w              # white border
+ddb mask orthophoto.tif -c 0,0,128 -n 20  # a custom colour and tolerance`} />

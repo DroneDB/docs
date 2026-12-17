@@ -1,0 +1,117 @@
+---
+title: "3D viewer (3D Tiles)"
+description: "View 3D Tiles, models, point clouds, rasters and drawings in the unified 3D viewer, on a globe or in local coordinates."
+hub_feature: [route:UnifiedViewer, menu:unified-viewer]
+datasets: [odm/brighton-beach]
+requires: { access: read }
+---
+
+<Clip id="viewing/3d-viewer--tiles-orbit" />
+
+<Requires />
+
+<TryLive org="odm" ds="brighton-beach" path="odm_georeferencing/odm_georeferenced_model.laz" view="unified"
+         hint="A point cloud on its basemap. Drag to rotate, right-drag to pan, scroll to zoom." />
+
+## When to use it
+
+The 3D viewer is the viewer of 3D Tiles (`.3tz` archives). It also shows a 3D model, a point cloud, a georaster or a vector file in 3D, and it has measurement tools for all of them.
+
+## Steps
+
+<Steps>
+
+1. Open a file in the 3D viewer:
+   - Double-click a `.3tz` file. It opens in the 3D viewer.
+   - For a model, a point cloud, a georaster or a vector file, right-click it and choose **Experimental** › **Unified Viewer**.
+
+   The viewer opens in a new browser tab. While it loads, a bar shows the percentage of the 3D Tiles
+   that arrived. A model with a position opens on the globe, seen from the south-east above the ground.
+
+   <Screenshot id="viewing/3d-viewer--3d-tiles" />
+
+2. Move around:
+   - Drag with the left mouse button to rotate around the center of the view.
+   - Drag with the right mouse button to pan.
+   - Turn the mouse wheel to zoom toward the point under the pointer. `Shift` and the wheel change the field
+     of view.
+   - Double-click a point to center the view on it.
+   - Click the view, then use the arrow keys to rotate, `Shift` and the arrow keys to pan, and `+` and `-`
+     (or Page Up and Page Down) to zoom.
+   - Click **Home** (bottom left), or press `Home`, `H` or `0`, to go back to the first view, with the field
+     of view that it had.
+   - Click **Fullscreen** in the toolbar, or press `F`, to fill the screen.
+   - Click the question mark in the toolbar to open **Controls**, the list of these gestures and keys,
+     for the mouse, the keyboard and the touch screen. The first time you open the viewer, a hint points to it.
+
+   <Screenshot id="viewing/3d-viewer--point-cloud" />
+
+3. In the **Layers** panel (top right), clear a check box to hide a layer.
+
+4. Use the toolbar (top left) to measure: **Measure a point**, **Measure a distance** and **Measure an area**. A point is taken only on the data, not on the globe or the basemap behind it. Click **Done** or **Cancel** under the toolbar to end a measurement. Click **Clear measurements** to remove them. For a 3D model, a 3D Tiles file or the complete model of a model exported in blocks, **Save** keeps them in the dataset. See [Measurements in 3D](/hub-guide/measure/3d.mdx).
+
+5. Click **Display settings** (the gear, bottom right) to change the light.
+
+</Steps>
+
+## Options
+
+| Option | What it does |
+|---|---|
+| **Ambient** | Light that falls on every side the same way |
+| **Directional** | Light from one direction, which shows the shape |
+| **Sky / ground fill** | Light from above and below, which fills the shadows |
+| **Reset** | Sets the three values back to the defaults |
+
+The lighting is a preference. You can also set it under **3D viewer lighting** on the **Viewers** tab of the [Preferences](/hub-guide/account/preferences.mdx). The **3D model detail** preference does not apply here: this viewer shows the 3D Tiles of the model.
+
+## Local and geographic coordinates
+
+| File | How it shows |
+|---|---|
+| 3D Tiles with a position | On a globe, with an OpenStreetMap basemap |
+| 3D model with a position (georeferenced) | On the globe at its position, on its basemap |
+| 3D Tiles without a position, 3D model without a position | Upright, in its own coordinates |
+| Point cloud with a coordinate system | In that coordinate system, on a basemap |
+| Georaster, vector file | On a basemap |
+| Point cloud or CAD drawing (DXF, DWG) without a coordinate system | In its own coordinates, with a **Local coordinates** badge at the top. For a drawing the badge also shows its units |
+
+To put a drawing on the map, [set its coordinate system](/hub-guide/files/coordinate-system.mdx).
+
+## Models exported in blocks
+
+DJI Terra and ContextCapture export a large mesh in blocks, with a `metadata.xml` that places them. The
+3D viewer opens all the blocks as one model: see
+[Models exported in blocks](/hub-guide/viewing/models-in-blocks.mdx).
+
+## CAD drawings in the 3D viewer
+
+**Open in 3D** in the context menu of a drawing opens it here. It is the default view of a drawing without a coordinate system that has Z values, and it is offered for every drawing without one. The drawing has the colours of its lines and hatches. White and black lines are drawn in the colour that reads on the dark background. A 3D drawing is drawn at the heights of its points, and the camera frames them. A 2D drawing stays flat. Texts are not drawn as text here: for them, use the [drawing viewer](/hub-guide/viewing/drawing.mdx).
+
+A drawing that was built before Hub kept the colours has one colour here until you [rescan](/hub-guide/files/rescan.mdx) it.
+
+<Screenshot id="viewing/3d-viewer--drawing" />
+
+## Limits & requirements
+
+- The file opens after its build is done. A model needs its 3D Tiles, which the build makes next to the model. See [Builds](/hub-guide/processing/builds.mdx).
+- The viewer needs a browser with WebGL. On a high-DPI screen it draws at the pixel ratio of the screen, up to 2x, and the lines and labels of the measurements grow with the window.
+- The zoom has limits: you cannot zoom out to where the scene is lost, and the model does not
+  disappear when you zoom in close to it.
+- Measurements of a 3D model, a 3D Tiles file or the complete model of a model exported in blocks can be saved with **Save**; those of a point cloud, a georaster or a vector file go when you close the page. To save 3D measurements of a point cloud, use the [point cloud viewer](/hub-guide/viewing/point-cloud.mdx).
+- The drawing viewer, not this one, is the default for a drawing without Z values.
+- Gaussian splats open in the [splat viewer](/hub-guide/viewing/splats.mdx), not here.
+
+## Related
+
+- [Measurements in 3D](/hub-guide/measure/3d.mdx)
+- [3D model viewer](/hub-guide/viewing/3d-model.mdx)
+- [Point cloud viewer](/hub-guide/viewing/point-cloud.mdx)
+- [Drawing viewer (DXF, DWG)](/hub-guide/viewing/drawing.mdx)
+- [Download files](/hub-guide/files/download.mdx): the 3D Tiles of a model as a ZIP
+
+<ForDevelopers cli="ddb 3dtiles model.obj ./3dtiles" api="/docs/developers/cli/cookbook" apiLabel="CLI cookbook">
+
+The viewer is built on Giro3D. A `.3tz` file is a ZIP with a `tileset.json` at its root; the build extracts it. A georeferenced tileset is placed on the Earth ellipsoid (EPSG:4978); the other files show in EPSG:3857 or in the CRS of the point cloud.
+
+</ForDevelopers>

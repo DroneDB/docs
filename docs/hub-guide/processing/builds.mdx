@@ -1,0 +1,169 @@
+---
+title: Builds
+description: What Hub builds from your files, what the build badges mean, how to rebuild a file and how to download a built file.
+hub_feature: [menu:build]
+datasets: [odm/brighton-beach]
+requires: { access: read }
+---
+
+<Screenshot id="processing/builds--badges" />
+
+<Requires />
+
+<TryLive org="odm" ds="brighton-beach"
+         hint="Right-click odm_orthophoto/odm_orthophoto.tif and open Tools: Download COG gives the built file." />
+
+## When to use it
+
+When you upload a file, Hub makes the files that its viewers need. This is a **build**. Builds start by
+themselves. Read this page when a file shows a badge, does not open, or when you want the built file for
+another program.
+
+## What Hub builds
+
+| Your file | Hub builds | Used by |
+|---|---|---|
+| GeoTIFF, JPEG 2000 and other georasters | A Cloud Optimized GeoTIFF (COG) | The map, the raster tools |
+| LAS, LAZ, E57 and other point clouds | A Cloud Optimized Point Cloud (COPC) | The point cloud viewer |
+| OBJ, PLY, STL, glTF and GLB models | A 3D model for the web, and 3D Tiles | The 3D model viewer, the 3D viewer |
+| GeoJSON, Shapefile, KML, GPX and other vectors | A GeoPackage and vector tiles | The map, WFS |
+| Gaussian splats | A level-of-detail file | The splat viewer |
+
+The [formats reference](/docs/reference/formats) lists every file type.
+
+## Build badges
+
+A file without a badge is ready. The file browser, the table view and the details panel show these states:
+
+| Badge | Status | What to do |
+|---|---|---|
+| Spinning circle | The build runs | Wait. The **Tasks** tab shows its percent and its phase |
+| Clock | **Queued**: the build waits for its turn. In the **Tasks** tab it says **Waiting behind** and the path of the build that runs | Wait |
+| Gear | **Not built**: the file has no build, and no build of it is queued, so nothing builds it by itself | Click **Build** in the details panel, or [rescan](/hub-guide/files/rescan.mdx) the file |
+| Triangle | **Waiting for files**: a file that the build needs is not in the dataset | Upload the missing file (see below) |
+| Triangle | **On Hold**: a temporary error | Nothing. Hub tries again by itself |
+| Red cross | **Failed** | Read why on the build task in the [Tasks tab](/hub-guide/processing/tasks.mdx), or in your [build notification e-mail](/hub-guide/account/build-notifications.mdx). Fix the file, then build it again |
+
+A file that builds keeps its spinner until the build ends, with **Building…** over its dimmed type icon, and
+its tile is not a broken image meanwhile. Hub follows every build by itself, so you do not click **Refresh**: the
+badge, the thumbnail and the viewers update when the build ends. Point at a tile to read its path, its
+type, its size and, for a file that is built, the state of its build in one word: **Built**, **Building…**,
+**Queued**, **On hold**, **Failed** or **Not built**.
+
+A file is **Queued** only while a build task of it exists. The build task of a companion file builds its main
+file: when you upload a `.dbf` again, the **Tasks** tab shows the build of the `.dbf`, and the `.shp` shows
+**Queued**, then **Building…**. The details panel of a file that is **Not built**
+says **Not built yet: click Build to build it.** Somebody who cannot build files reads that somebody who
+can write to the dataset can build it.
+
+Point at a badge to see the reason. When you open a file that is not ready, a window tells you why. It
+offers **Start Processing**, **Wait and Open** or **Retry Processing**, as the case needs.
+
+A viewer (the 3D model, splat and other viewers) that opens a file that is not built shows its state over the
+view:
+
+| Notice | Meaning | Button |
+|---|---|---|
+| **Queued** | The build of the file waits for its turn. The viewer opens by itself when the build has run. | — |
+| **Building… 40 %** | The file is being built. The viewer opens by itself when the build ends, also when it ended while Hub was checking the file. | — |
+| **Not built yet** | The file has no build to show. | **Build** |
+| **Rebuild needed** | The build has no output that this viewer can show, for example a model built before the viewer existed. | **Rebuild** |
+| **The build failed** | Read why in the [Tasks tab](/hub-guide/processing/tasks.mdx). | **Rebuild** |
+
+The button is for somebody who can write to the dataset; the others read that somebody who can write
+can build the file. **Rebuild** builds the file again even if its build looks complete.
+
+## Steps: build a file again
+
+<Steps>
+
+1. Select the file. The details panel shows its build status. If the panel is closed, click **Details** at the
+   end of the toolbar.
+
+   <Screenshot id="processing/builds--details-panel" />
+
+2. Click **Build** in the details panel. You can also right-click the file and click **Tools** → **Build**.
+
+3. If the file is already built, the **Rebuild File** window opens. Click **Rebuild Anyway**. The file
+   cannot be viewed until the new build ends.
+
+   <Screenshot id="processing/builds--rebuild" />
+
+4. Follow the build in the **Tasks** tab.
+
+</Steps>
+
+## Builds that wait for a missing file
+
+Some files need companion files with the same name:
+
+- An `.obj` model needs its `.mtl` file and the textures that the `.mtl` names.
+- A Shapefile (`.shp`) needs its `.shx` file. Upload its `.dbf` and `.prj` files too: they hold the
+  attributes and the coordinate system.
+
+When a companion file is missing, the build does not fail. It waits, and the badge shows **Waiting for
+files** with the missing names. The **Tasks** tab shows the same yellow tag on the build task. Upload the missing files to the folder that the message names. The build
+starts at once, with no timer. If you turned on [build notification e-mails](/hub-guide/account/build-notifications.mdx),
+you get one e-mail that names the missing files.
+
+While a file waits, Hub does not offer **Build** for it: a build that starts before the files arrive
+waits again and builds nothing. The **Tasks** tab keeps one task for the file. If something builds the
+file again before the files arrive (for example, you upload the same file again), the new task
+replaces the earlier one.
+
+Each file waits for its own companions. A file of the same name in another folder does not release
+the build, and two identical models in different folders each wait for their own `.mtl`: the second
+one never shows **Succeeded** without it.
+
+## Builds after a companion file is deleted or moved
+
+When you delete a companion file, or move it to another folder or name, DroneDB deletes the build of the
+main file that used it: for example the `.dbf`, `.shx` or `.prj` of a shapefile, or the `.prj` of a drawing.
+Hub then checks the files of the folder that the companion file left, and of the folder it went to, and
+builds each main file there again by itself, once. The main file shows **Queued**, then **Building…**. A
+shapefile whose `.prj` is gone is read without a coordinate system: unless its coordinates are degrees, it has
+no place on the map and no extent in its layers. A shapefile whose `.shx` is gone has no layers and shows
+**Waiting for files** until you upload it. See the
+[formats reference](/docs/reference/formats#companion-files) for the companion files of each format.
+
+A georeference file in another folder than its model or splat (ODM keeps `coords.txt` in
+`odm_georeferencing/`) is not checked. When you delete or move it, the model shows **Not built**:
+[rescan](/hub-guide/files/rescan.mdx) the model or the splat to build it again.
+
+## Download a built file
+
+<Steps>
+
+1. Right-click a file whose build is complete.
+
+2. Click **Tools**, then the download:
+
+   <Screenshot id="processing/builds--download-menu" />
+
+</Steps>
+
+| Menu item | You get |
+|---|---|
+| **Download COG** | `<name>.tif`, a Cloud Optimized GeoTIFF |
+| **Download COPC** | `<name>.copc.laz`, a Cloud Optimized Point Cloud |
+| **Download GPKG** | `<name>.gpkg`, a GeoPackage |
+| **Download 3D Tiles (.zip)** | `<name>.3dtiles.zip`, OGC 3D Tiles with `tileset.json` at its root |
+
+The files take the name of your file. An uploaded `.3tz` archive has no 3D Tiles download, because it is a
+3D Tiles archive already. Splats have [their own downloads](/hub-guide/viewing/splat-downloads.mdx).
+
+## Limits & requirements
+
+- Anyone who can download a file can download its built files.
+- **Build** needs write access to the dataset.
+- A large file can take a long time to build. Other files of the dataset stay usable meanwhile.
+- A model or a Gaussian splat is built once for each georeference: a copy that you georeference gets its own build, and the georeference of one copy never changes the build of a copy that has none or another one. Identical files without a georeference share one build.
+
+## Related
+
+- [Tasks panel & logs](/hub-guide/processing/tasks.mdx)
+- [Open Hub data in QGIS](/hub-guide/sharing/qgis.mdx)
+- [Build notification e-mails](/hub-guide/account/build-notifications.mdx)
+- [Upload your data](/docs/get-started/upload)
+
+<ForDevelopers cli="ddb build --force odm_orthophoto/odm_orthophoto.tif" api="/docs/developers/api/workflows" />

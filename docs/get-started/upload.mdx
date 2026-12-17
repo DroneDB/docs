@@ -1,0 +1,142 @@
+---
+title: "Upload your data"
+description: "Upload files and folders, large uploads, and what Hub builds after an upload."
+hub_feature: [route:Upload]
+requires: { access: write }
+---
+
+<Clip id="get-started/upload--drag-drop" caption="Drag a folder into a dataset and watch the upload" />
+
+<Requires />
+
+## When to use it
+
+Upload the results of a survey to a dataset: photos, orthophotos, elevation models, point
+clouds, 3D models, splats, vector files and reports. You need a dataset first: see
+[Create an account & first dataset](/get-started/first-dataset.mdx). All supported file types are in
+[Supported formats](/reference/formats.mdx).
+
+## Steps
+
+<Steps>
+
+1. Open your dataset on the **Files** tab. Double-click a folder if the files must go into it.
+   The upload goes to the folder that is open.
+
+2. Drag files or folders from your computer onto the file area. Hub keeps the folder structure
+   of a folder that you drop.
+
+   Or click **Upload** in the toolbar. In the **Upload** window, click
+   **Select Files** or **Select Folder**.
+
+   <Screenshot id="get-started/upload--dialog" />
+
+3. The **Upload Progress** window shows each file, the speed and the time left. Click
+   **In Progress**, **Done** or **Errors** to show only those files. When all files are sent,
+   the window shows **Processing on server...** while Hub adds them to the dataset.
+
+   <Screenshot id="get-started/upload--progress" />
+
+4. When the upload is complete, click **Close**. If some files failed, click
+   **Retry Failed** first.
+
+5. The new files show in the dataset. A spinning icon on a file means that Hub is still
+   building it (see below). When the icon goes away, the file is ready.
+
+   <Screenshot id="get-started/upload--building" />
+
+</Steps>
+
+You can also paste files with **Ctrl+V** (**Cmd+V** on a Mac) on the dataset page, or add a file
+from a web address with **Import from URL**. **Upload** in the user menu (your user name at the top right)
+opens the **Upload** page, which makes a new dataset:
+
+<Steps>
+
+1. Select the **Organization**. It starts as your personal organization. The list has only the
+   organizations where you can add datasets.
+2. Type the **Dataset name**. Hub fills it from the first file or folder you add. If the name is taken
+   in that organization, the dataset gets the same name with `-2`, `-3`... at the end.
+3. Select the **Visibility**: **Private** (the default), **Unlisted** or **Public**.
+4. Drop files or a folder on **Drop files or a folder here** (the folders are kept), or click **Choose
+   files**. **Clear** empties the list. Click **Upload**. The page lists every file with its state and its percentage,
+   and says how many are done (**3 of 12 files**), the bytes sent, the speed and the time left. When all the files are sent, Hub opens the dataset.
+
+</Steps>
+
+Click **Cancel** while the files are sent, or leave the page, to remove the upload. Hub asks first (**Stop the upload? The
+dataset and the 3 files already sent are deleted.**): click **Stop upload** to delete the files that it
+added and the dataset that it made, or **Keep uploading**. If the upload had already finished when you clicked, Hub says **The upload
+had finished; nothing was cancelled**. On the page of a dataset the same question says that the files already sent stay, and **Stop upload** lets the files being sent finish and then says how many were uploaded (**The upload was stopped: 45 files uploaded.**). While it waits, the upload shows **Stopping…**, and **Stop now** (in place of **Cancel**) aborts the files being sent at once. An upload that nobody finishes is removed by the server
+after 24 hours. The **Upload** page makes a dataset only when you click **Upload**.
+
+## When a name is taken
+
+Before Hub sends the files, it looks in the destination folder. If a file or a folder has the same name
+as a file that you upload, Hub asks about each one: **A file or folder named … already exists in this folder**.
+Letter case does not matter: `Photo.JPG` and `photo.jpg` are the same name. Choose one:
+
+- **Replace**: Hub sends the file and it takes the place of the existing file.
+- **Keep both**: Hub sends the file under a new name. It adds a number before the extension, for
+  example `report (2).pdf`. The existing file is not changed.
+- **Skip**: Hub does not send the file.
+
+When more than one name is taken, tick **Apply to all** to give the same answer to the rest. Click
+**Cancel** to stop before any file is sent.
+
+Another user can take a name while your files are sent. Then the server refuses that file, and its row
+says why. Hub asks the same question again, but only for a file that you had not decided for. A file that you
+sent with **Replace**, or under the new name of **Keep both**, is not asked again: its row keeps the reason.
+
+## Big uploads
+
+- Hub sends a file larger than 256 MB in parts. After a network error, it sends again only the part that
+  failed, not the whole file. It tries again by itself after short network problems.
+- Click **Pause** in the upload window to stop sending, and **Resume** to go on. The upload also goes on
+  while you use other pages of the Hub: click **Continue in background**. The cloud button in the header
+  shows the files left and the progress. Click it for the list of uploads, with **Pause**, **Resume** and
+  **Cancel**.
+- If you reload the page, close the tab or lose the connection, the parts that the server has are kept for 7
+  days. Open the dataset, click **Upload**, and the window lists **Interrupted uploads**. Select the same file
+  again (the same name, size and date) and **Resume**, and Hub sends only the missing parts. **Discard**
+  deletes the stored parts. This is only for files larger than 256 MB: Hub sends a smaller file without parts,
+  so an interrupted upload of a smaller file starts again from the beginning.
+- Uploads stop when you sign out or your session ends. Sign in and resume them the same way.
+- **Cancel Upload** in the upload window of a dataset stops the files that are not sent, and the server
+  deletes the parts of those files. The files that the server already has are still added to the dataset.
+  **Cancel** on the **Upload** page is different: it removes everything that the upload added. Only
+  uploads in a dataset resume; an upload on the **Upload** page does not.
+- The parts of an open upload count in your storage, so a new upload is refused when the open ones and
+  the new file do not fit. **Cancel** or **Discard** frees the space at once.
+- If uploads are slower than you expect, click **Uploads slower than expected? Test the
+  connection** at the end of an upload. It opens a connection test on your account page. The link does not show
+  when every file of the upload was refused: the reason is on each file, and a test of the connection would not help.
+
+## What happens after the upload: builds
+
+Large files cannot go to the browser as they are. After the upload, Hub makes a copy of each
+orthophoto, elevation model, point cloud, 3D model, vector file and Gaussian splat in a format
+that the viewers can stream. This copy is a **build**. Small builds take seconds. Large point
+clouds and 3D models can take many minutes.
+
+- You can work while Hub builds. Follow the builds on the **Tasks** tab of the dataset.
+- If you open a file before its build is complete, Hub tells you that the file is being
+  processed. Click **Wait and Open**, and the viewer opens when the build is complete.
+- Some files need other files. For example, a 3D model (`.obj`) needs its `.mtl` file and its
+  textures, and a shapefile needs its `.shx` file (upload its `.dbf` and `.prj` too). If it is missing, the file shows
+  **Waiting for files** and the names of the missing files. Upload them to the same folder, and
+  the build starts by itself. To prevent this, upload these files together.
+
+## Related
+
+- [Builds](/hub-guide/processing/builds.mdx): build status, failed builds and rebuilds
+- [Import from a URL or another Registry](/hub-guide/files/import.mdx)
+- [Folders, rename & delete](/hub-guide/files/folders.mdx)
+- [Share your first map](/get-started/share-first-map.mdx)
+
+<ForDevelopers api="/docs/developers/api/workflows" apiLabel="Upload with the REST API">
+
+The `ddb` command-line tool uploads a folder from a script: see the
+[CLI quick start](/docs/developers/cli/quick-start).
+
+</ForDevelopers>

@@ -1,0 +1,105 @@
+---
+title: "Create & configure a dataset"
+description: "Create a dataset and set its name, tagline, thumbnail, README, visibility and license."
+hub_feature: ["menu:set-as-dataset-thumbnail"]
+requires: { data: Write access to the organization }
+---
+
+<Clip id="datasets/create--flow" />
+
+<Requires />
+
+<TryLive hint="Sign in, open My Datasets and click Create Dataset." />
+
+## When to use it
+
+Create a dataset for each survey, site or project. A dataset has a name, an optional tagline, a
+thumbnail, a visibility and a license. You can change all of them later.
+
+## Steps
+
+<Steps>
+
+1. Open the datasets page of your organization and click **Create Dataset**.
+
+   <Screenshot id="datasets/create--dialog" />
+
+2. Type a **Dataset Name**. Hub suggests the **Dataset Slug** (the name in the address) from it: accents are
+   dropped and letters such as `ø`, `æ`, `ß` and `ł` become `o`, `ae`, `ss` and `l`. You can edit the slug.
+   The window counts the name against its limit (for example `12/256`) and checks every field when you click
+   **Create**: a refusal shows at its field, for example **A dataset with this slug already exists in this
+   organization.**, and the window stays open with what you typed.
+3. Select the **Visibility** and type an optional **Tagline**.
+4. Select **Open dataset after creation** to go to the new dataset; Hub remembers this choice.
+   Click **Create**. Without it, the new dataset shows in the list: click it to open it.
+5. To configure the dataset, open it and click **Settings** (the wrench button at the top right).
+   Change the fields and click **Save**: Hub saves them and closes the window. **Cancel** closes it without
+   saving, and asks first if you changed something. The buttons under **Files** (thumbnail and README) change
+   the files of the dataset at once, without **Save**. The header of the Hub shows the result: the **name** of
+   the dataset in the breadcrumb, with its visibility after it. The README shows under the files of the root. The
+   **tagline** shows as the tooltip of the dataset crumb (point at it) and in the properties of the root, not under the name.
+
+   <Screenshot id="datasets/create--settings" />
+
+6. To use the image of a file as the thumbnail, right-click the file and click
+   **Set as Dataset Thumbnail**. A toast says **Saved as thumbnail.webp in the dataset root**, and the
+   file shows in the list, because the thumbnail is a file of the dataset.
+
+   <Screenshot id="datasets/create--set-thumbnail" />
+
+</Steps>
+
+To change the name, tagline, visibility or thumbnail from the datasets page, click the pencil button
+(**Edit dataset**) in the **Actions** column. There, a new thumbnail is saved with **Save**, and **Cancel**
+leaves the dataset as it was.
+
+## Options
+
+| Option | Where | What it does | Default |
+|---|---|---|---|
+| **Dataset Name** | Create, Edit | The name in the lists, up to 256 characters. It needs a Latin letter or a digit, unless you type a slug that has one (a name such as `Москва` works with a slug that you enter) | — |
+| **Dataset Slug** | Create | The name in the address, from the name until you edit it: 2 to 128 lower case letters, numbers, `-` and `_` (see below). Capitals that you type or paste become lower case. An edit shows it read-only: tick **Change URL (slug)** to give it a **New slug** | From the name |
+| **Visibility** | Create, Edit, Settings, header | **Private**, **Unlisted** or **Public**. In the header, click the visibility after the dataset name to change it; Hub asks first. See [Visibility](/hub-guide/sharing/visibility.mdx) | Private |
+| **Tagline** | Create, Edit, Settings | A short description, up to 256 characters. It shows as the tooltip of the dataset crumb and in the properties of the root. The dataset search finds it | Empty |
+| **Name** | Settings | The name of the dataset, in the header, the tree and the lists. The address does not change | The name you gave it |
+| **URL slug** | Settings | The name in the address (`/r/<organization>/<slug>`). Type a new slug and click **Save**. Hub asks first: it names the old and the new address, says that links to the old address will stop working and, when files of the dataset are still uploading, that the change stops the upload | The slug |
+| **Thumbnail** | Edit, Settings | **Upload** a WebP, JPEG or PNG image, **Choose from dataset** an image or a raster of the dataset (search by part of the name, then **Use**: its thumbnail becomes the dataset thumbnail), or **Remove** it. **Undo** drops a choice that is not saved. In **Edit dataset**, **Save** writes it; in **Settings**, it changes the file at once, without **Save** | None |
+| **Readme** | Settings | **Add Readme** creates `README.md` at the root of the dataset and opens it in the text editor. With a README, **Open** shows it in the viewer and **Edit** opens the editor | None |
+| **License** | Settings | The license of the data, from a list of common licenses | Proprietary |
+| **Rescan Dataset** | Settings | See [Rescan a dataset](/hub-guide/files/rescan.mdx) | — |
+
+## Quick upload to a new dataset
+
+**Upload** in the user menu makes a new dataset, **Private** unless you select another
+**Visibility**, in the organization that you select. See [Upload your data](/get-started/upload.mdx).
+
+## Limits & requirements
+
+- You need write access to the organization. The server administrator can turn off dataset
+  creation.
+- Two datasets of an organization cannot have the same slug.
+- Editing the name does not change the slug: the address stays, in **Edit dataset** and in **Settings** alike.
+  Only **Change URL (slug)** there, or a new **URL slug** saved in **Settings**, gives the
+  dataset a new address, and then links to the old one (the dialog names it) stop working. You can always
+  edit a dataset: a name that it keeps is not checked again.
+- The thumbnail is a file in the root of the dataset: `thumbnail.webp`, `.jpg` or `.png`, or
+  `cover.webp`, `.jpg` or `.png`. Hub uses the first one it finds in this order. Without one, the
+  list shows a placeholder.
+- A new thumbnail replaces the current one. An uploaded image keeps its type (`thumbnail.webp`, `.jpg` or
+  `.png`); an image or a raster of the dataset gives `thumbnail.webp`. Hub then deletes the other thumbnail
+  files of the root, so the new one is the one that shows. **Set as Dataset Thumbnail** asks first, and the
+  toast names the file. A member without delete access can replace the thumbnail only with an image of the same
+  type as the current one, and cannot remove it: Hub says so before it changes anything.
+- A dataset that has a task that runs, is queued or waits cannot get a new slug (nor move to another
+  organization): Hub refuses the change until the task ends or you cancel it.
+- The header of the dataset page and the README panel follow the settings: a new name shows in the header and
+  on the root of the tree at once, and the README is read again when you save it.
+
+## Related
+
+- [Upload your data](/docs/get-started/upload)
+- [Browse organizations & datasets](/hub-guide/datasets/browse.mdx)
+- [Edit text & Markdown](/hub-guide/files/edit-text.mdx)
+- [Delete a dataset or organization](/hub-guide/datasets/delete.mdx)
+
+<ForDevelopers api="/docs/developers/api/workflows" apiLabel="Create a dataset with the REST API" />

@@ -1,0 +1,656 @@
+---
+title: "OGC services reference"
+description: "WMS, WFS, WMTS, WCS, OGC API – Features and Tiles, and vector tiles of each Registry dataset: endpoints, parameters, styles, errors, caching and web map examples."
+---
+
+Registry publishes every dataset through the standard OGC web services. QGIS, ArcGIS,
+GeoServer, MapServer, OpenLayers, MapLibre and other OGC clients can then read the rasters and
+vectors of a dataset directly. For the steps in QGIS, see
+[Open Hub data in QGIS](/docs/hub-guide/sharing/qgis).
+
+The services are per dataset, below `/orgs/{orgSlug}/ds/{dsSlug}`. They publish the
+**GeoRaster** and **Vector** entries of the dataset. A CAD drawing without a coordinate system
+is not published. A service publishes the entry types that it can serve:
+
+| Service | GeoRaster | Vector |
+|---|---|---|
+| WMS | Yes | No: a vector is not a layer of the WMS (`LayerNotDefined`) |
+| WMTS | Yes: listed in `GetCapabilities` | Only through the RESTful template, as vector tiles (`.pbf`); not listed in `GetCapabilities` |
+| WCS | Yes | No |
+| WFS, OGC API – Features | No | Yes |
+| OGC API – Tiles | Yes | Yes |
+
+## Supported standards
+
+| Standard | Versions | Endpoint | Notes |
+|---|---|---|---|
+| WMS | 1.1.1, 1.3.0 | `/wms` | Raster layers only: several layers in one image, transparent background, spectral index styles |
+| WFS | 2.0.0 (a 1.1.0 request is answered as 2.0.0) | `/wfs` | GML 3.2 and GeoJSON, BBOX and FES 2.0 filters, result paging (`count`, `startIndex`, 1,000 features a page by default), XML requests by POST |
+| WMTS | 1.0.0 | `/wmts` | KVP and RESTful tiles: PNG or JPEG for rasters, MVT for vectors (RESTful only), tile matrix set `GoogleMapsCompatible` |
+| WCS | 1.0.0, 1.1.1, 2.0.1 | `/wcs` | `GetCoverage` as GeoTIFF, PNG or JPEG, at the native size up to a limit, with a band subset |
+| OGC API – Features | 1.0 | `/ogcapi` | Landing page, OpenAPI 3.0 definition, conformance, collections, items paged by `limit` and `offset` (1,000 features a page by default) |
+| OGC API – Tiles | 1.0 | `/ogcapi/collections/{collectionId}/tiles` | MVT tiles for vectors, PNG tiles for rasters, tile matrix set `WebMercatorQuad` |
+| Vector tiles | — | `/mvt/{hash}/{z}/{x}/{y}.pbf` | The tile pyramid that the Hub map uses |
+
+## Access
+
+Public datasets work without credentials. For other datasets, send a JWT bearer token or HTTP
+Basic credentials, which most GIS clients support. See [Authentication](/developers/api/authentication.mdx#http-basic-for-gis-clients).
+
+## Try it
+
+The examples use two public datasets of Hub:
+
+```bash
+RASTER=https://hub.dronedb.app/orgs/odm/ds/brighton-beach   # an orthophoto
+VECTOR=https://hub.dronedb.app/orgs/odm/ds/vector           # KML, KMZ and Shapefile layers
+```
+
+The layer name of a file is its path in the dataset, for example
+`odm_orthophoto/odm_orthophoto.tif` or `world/ita.shp`.
+
+## WMS
+
+```bash
+curl "$RASTER/wms?service=WMS&request=GetCapabilities&version=1.3.0"
+
+curl -G "$RASTER/wms" -o ortho.png \
+     --data-urlencode service=WMS --data-urlencode request=GetMap --data-urlencode version=1.3.0 \
+     --data-urlencode layers=odm_orthophoto/odm_orthophoto.tif --data-urlencode styles= \
+     --data-urlencode crs=EPSG:3857 \
+     --data-urlencode bbox=-10240779,5916355,-10240659,5916475 \
+     --data-urlencode width=512 --data-urlencode height=512 --data-urlencode format=image/png
+```
+
+`/wms/p/{folder}` publishes only the files of one folder. The WMS publishes raster layers only: `GetCapabilities`
+lists the rasters, and a `GetMap` for a vector answers `LayerNotDefined`. Read vectors with WFS, OGC API – Features or
+the vector tiles.
+
+The WMS answers `GetCapabilities`, `GetMap` and `GetFeatureInfo`. Another `REQUEST` (for example `GetLegendGraphic`)
+answers `400` with `OperationNotSupported`. `VERSION=1.1.1` is WMS 1.1.1, and any other version is served as 1.3.0.
+`GetMap` needs `VERSION` (`MissingParameterValue` without it); `GetCapabilities` and `GetFeatureInfo` without it are
+WMS 1.3.0. `FORMAT` is `image/png` (the default), `image/jpeg` or `image/webp`. Another format answers `400` with
+`InvalidFormat`.
+
+`GetMap` and `GetFeatureInfo` take the CRSs that `GetCapabilities` lists, in `CRS` (1.3.0) or `SRS` (1.1.1). Without
+a CRS, the request is in `EPSG:4326`:
+
+| CRS | `BBOX` order |
+|---|---|
+| `EPSG:4326` | WMS 1.3.0: latitude first. WMS 1.1.1: longitude first |
+| `CRS:84` (also `OGC:CRS84` and its URN and URL) | Longitude first, in both versions |
+| `EPSG:3857` | Metres, easting first |
+
+`CRS:84` and `EPSG:4326` draw the same image for the same area. Any other CRS answers `400` with `InvalidCRS` and the
+list of the supported ones.
+
+`WIDTH` and `HEIGHT` are from 1 to 4096 pixels, the `MaxWidth` and `MaxHeight` of `GetCapabilities` (WMS 1.3.0). A size
+outside that answers `400` with `InvalidParameterValue`; the image is never drawn at another size. Ask for a larger
+area in several images, as QGIS and GDAL do.
+
+`TRANSPARENT` is `TRUE` or `FALSE` in any case, and `BGCOLOR` is a colour written `0xRRGGBB` (six hexadecimal
+digits after `0x`). A value that is neither (`TRANSPARENT=maybe`, `BGCOLOR=zz`, `BGCOLOR=#FFFFFF`) answers `400` with
+`InvalidParameterValue` and the parameter as locator; it is never read as if the parameter had been left out. A
+parameter left out takes its default (`TRANSPARENT=FALSE`, a white background, a size of 256 pixels).
+
+### GetFeatureInfo
+
+`GetFeatureInfo` returns the values of the bands of a raster at the pixel `I`, `J` (`X`, `Y` in 1.1.1), in one of the
+`INFO_FORMAT`s that `GetCapabilities` lists. It reads the first layer of `QUERY_LAYERS` (of `LAYERS` when
+`QUERY_LAYERS` is left out). A pixel outside the image (`I` not below `WIDTH`, or `J` not below `HEIGHT`) answers `400`
+with `InvalidPoint`:
+
+| `INFO_FORMAT` | Answer |
+|---|---|
+| `application/json` (the default), `text/plain`, `text/html` | `{"lon", "lat", "pixel": [x, y], "bands": [{"value"}]}`: `value` is `null` where the band has no data, and a band with a nodata value has `nodata` too |
+| `text/xml`, `application/xml` | One GML feature of the point, which QGIS shows in its Identify panel |
+
+The XML answer:
+
+```xml
+<wfs:FeatureCollection xmlns:wfs="http://www.opengis.net/wfs" xmlns:gml="http://www.opengis.net/gml"
+                       xmlns:ddb="http://www.dronedb.app/wfs">
+  <gml:featureMember>
+    <ddb:pixel>
+      <ddb:layer>odm_orthophoto/odm_orthophoto.tif</ddb:layer>
+      <ddb:lon>-91.9939995</ddb:lon>
+      <ddb:lat>46.84254964285714</ddb:lat>
+      <ddb:pixelX>2360</ddb:pixelX>
+      <ddb:pixelY>2186</ddb:pixelY>
+      <ddb:band_1>115</ddb:band_1>
+      <ddb:band_2>133</ddb:band_2>
+      <ddb:band_3>57</ddb:band_3>
+    </ddb:pixel>
+  </gml:featureMember>
+</wfs:FeatureCollection>
+```
+
+A band with no data at the point has no `band_N` element. Numbers have a decimal point, without grouping.
+
+### Styles
+
+| Style | Formula | Use |
+|---|---|---|
+| (default) | The bands of the raster | Natural-colour orthophotos, elevation, thermal |
+| `NDVI` | `(NIR − Red) / (NIR + Red)` | Vegetation health |
+| `NDRE` | `(NIR − RedEdge) / (NIR + RedEdge)` | Crop stress, late-season chlorophyll |
+| `NDWI` | `(Green − NIR) / (Green + NIR)` | Water |
+| `SAVI` | `1.5 × (NIR − Red) / (NIR + Red + 0.5)` | Sparse vegetation (reflectance rasters only) |
+| `EVI` | `2.5 × (NIR − Red) / (NIR + 6 × Red − 7.5 × Blue + 1)` | Dense canopies (reflectance rasters only) |
+
+An index is drawn with a red-yellow-green ramp from −1 to 1.
+
+Each raster layer lists in `GetCapabilities` only the styles that the DroneDB library can render
+for it, and `GetMap` accepts the same list. Another style answers `400` with
+`StyleNotDefined`.
+
+- **The bands come from the sensor profile** (band names, descriptions, colour
+  interpretation). This gives the right bands on MicaSense RedEdge and Altum and on DJI P4
+  Multispectral, and the indices that 4-band sensors allow (Mavic 3M, Parrot Sequoia have no
+  Blue band, so no EVI).
+- **A fixed order is the fallback.** A raster without named bands and with five data bands or
+  more is read as R=1, G=2, B=3, RedEdge=4, NIR=5. Any other raster has no spectral style.
+- **SAVI and EVI need reflectance.** They are offered only for floating-point rasters. 8- and
+  16-bit rasters offer NDVI, NDRE and NDWI only.
+
+The style list is read once per raster version and kept for a day.
+
+### Transparency
+
+Pixels with no data stay transparent: the alpha band, the nodata value of a band that the index
+reads, or a NaN value. The edge of the alpha band is anti-aliased. Outside a raster without an
+alpha band and without a nodata value, the image is transparent too.
+
+When the library cannot read the style list now (a busy index, a build, a full disk, a server
+that stops), `GetCapabilities` and `GetMap` answer `503` with `Retry-After` and the code
+`ServiceUnavailable`. Ask again after the delay. A raster that the library cannot read at all
+offers the default style only.
+
+## WFS
+
+```bash
+curl "$VECTOR/wfs?service=WFS&request=GetCapabilities&version=2.0.0"
+
+curl -G "$VECTOR/wfs" -o italy.geojson \
+     --data-urlencode service=WFS --data-urlencode request=GetFeature --data-urlencode version=2.0.0 \
+     --data-urlencode typeNames=world/ita.shp --data-urlencode count=500 \
+     --data-urlencode outputFormat=application/json
+```
+
+`/wfs/p/{folder}` publishes one folder.
+
+The WFS answers `GetCapabilities`, `DescribeFeatureType`, `GetFeature`, `GetPropertyValue`, `ListStoredQueries` and
+`DescribeStoredQueries`, as key-value pairs (GET) or as an XML request (POST to `/wfs`, with the content type
+`application/xml`, `text/xml` or `application/soap+xml`). It reads no `VERSION`: every request is answered as WFS 2.0.0,
+also a request for 1.1.0.
+
+`GetFeature` answers GML 3.2 when `outputFormat` is left out (`application/gml+xml; version=3.2`, or
+`text/xml; subtype=gml/3.2`), and GeoJSON for `application/json` (or `application/json; subtype=geojson`). Another
+format answers `InvalidParameterValue`. The features are in WGS 84: a `srsName` of another CRS answers
+`InvalidParameterValue`.
+
+A layer whose extent is not in degrees has no `ows:WGS84BoundingBox` (the extent of an OGC API collection is left
+out the same way) and is served as the others. That is the case of a Shapefile whose `.prj` is missing: its
+coordinates cannot be placed, so the layer has no extent on the map either. A box is never written with projected
+numbers as if they were longitude and latitude.
+
+### Area
+
+Add `bbox` to read an area. WFS 2.0 reads its axes in the order of its CRS:
+
+| CRS of `bbox` (or of the `gml:Envelope` of a FES `BBOX`) | Order |
+|---|---|
+| `EPSG:4326` in any spelling (`EPSG:4326`, `urn:ogc:def:crs:EPSG::4326`, `http://www.opengis.net/def/crs/EPSG/0/4326`), and no CRS | Latitude first: `minlat,minlon,maxlat,maxlon` |
+| CRS84 in any spelling (`urn:ogc:def:crs:OGC:1.3:CRS84`, `CRS:84`, `OGC:CRS84`) | Longitude first: `minlon,minlat,maxlon,maxlat` |
+
+The WFS 1.1.0 alias reads `bbox` the same way. Another CRS answers `400` with `InvalidParameterValue`. The features
+are always in WGS 84. The same area of Italy in both orders:
+
+```bash
+curl -G "$VECTOR/wfs" --data-urlencode service=WFS --data-urlencode request=GetFeature \
+     --data-urlencode version=2.0.0 --data-urlencode typeNames=world/ita.shp \
+     --data-urlencode outputFormat=application/json \
+     --data-urlencode 'bbox=41.8,12.4,42.0,12.6,EPSG:4326'
+
+curl -G "$VECTOR/wfs" --data-urlencode service=WFS --data-urlencode request=GetFeature \
+     --data-urlencode version=2.0.0 --data-urlencode typeNames=world/ita.shp \
+     --data-urlencode outputFormat=application/json \
+     --data-urlencode 'bbox=12.4,41.8,12.6,42.0,urn:ogc:def:crs:OGC:1.3:CRS84'
+```
+
+### Paging
+
+`GetFeature` returns the features a page at a time. `GetCapabilities` says so (`ImplementsResultPaging` is `TRUE`)
+and gives the size of a page without `count` (`CountDefault`, 1,000 features, in the `GetFeature` operation), so
+QGIS and GDAL read every feature of a layer by pages.
+
+- `count` is the size of the page, at most 10,000 (a larger value is served as 10,000). WFS 1.1.0 clients send
+  `maxFeatures`, read when there is no `count`. A value that is not a positive integer answers `InvalidParameterValue`,
+  and so does a `startIndex` below 0.
+- `startIndex` is the position of the first feature of the page, from 0, among the matching features. The features
+  come in the order of their id, with or without a `bbox` or a filter, so each matching feature is on exactly one
+  page, and every page but the last holds `count` features.
+- A `bbox` (or a FES `BBOX`) matches the features whose geometry intersects it. A feature whose envelope meets the
+  box but whose geometry does not is neither counted nor returned.
+- `numberMatched` is the number of features that match before paging, `numberReturned` the number on the page.
+- In GML, a page that is not the last has a `next` attribute: the URL of the next page (your request, with
+  `startIndex` and `count` set). A page after the first has `previous`. A client follows `next` until a page has
+  none. The `previous` of a page past the last feature is the last page that has features.
+- `resultType=hits` returns only the numbers, `numberMatched` and `numberReturned="0"`, without features. In GeoJSON
+  it is an empty `FeatureCollection` with the same two members.
+
+### Feature ids
+
+Each feature has a stable id, `<typeName>.<fid>`: the type name as an XML name, and the feature
+id of the layer's GeoPackage. It is the same on every page. The type name is the layer name, the
+path of the file and the layer inside it (`<path>:<layer>`), with every character that an XML name
+cannot hold replaced by `_`, and the `ddb:` prefix that `GetCapabilities` gives it. For the layer
+`contours` of `contours.gpkg` the type name is `ddb:contours.gpkg_contours` and the id of its
+feature 12 is `contours.gpkg_contours.12`. `typeNames` accepts the path (`contours.gpkg`) or the name of
+`GetCapabilities`; `RESOURCEID` and `GetFeatureById` need the id as it appears in the features. Read
+features by id with `RESOURCEID` or the `GetFeatureById` stored query; both read by id instead of
+scanning the layer. In the examples, `$DATASET` is one of your datasets and `contours.gpkg` a
+contour layer in it, with an `elevation` field.
+
+```bash
+curl -G "$DATASET/wfs" --data-urlencode service=WFS --data-urlencode request=GetFeature \
+     --data-urlencode version=2.0.0 --data-urlencode typeNames=ddb:contours.gpkg_contours \
+     --data-urlencode resourceId=contours.gpkg_contours.12,contours.gpkg_contours.40
+
+curl -G "$DATASET/wfs" --data-urlencode service=WFS --data-urlencode request=GetFeature \
+     --data-urlencode version=2.0.0 \
+     --data-urlencode storedQuery_Id=urn:ogc:def:query:OGC-WFS::GetFeatureById \
+     --data-urlencode id=contours.gpkg_contours.12
+```
+
+The ids change when the layer is built again. `numberMatched` is the number of features that
+match before paging. In OGC API – Features, the item id is the feature id.
+
+### Filters
+
+`GetFeature` accepts a FES 2.0 `FILTER` (key-value, or in a POST `wfs:Query`) for GML and
+GeoJSON output, and pages the matching features with `count` and `startIndex`. These filters
+run in the GeoPackage of the layer, at any size: `And`, `Or`, `Not`, the comparisons,
+`PropertyIsBetween`, `PropertyIsLike`, `PropertyIsNull` and `PropertyIsNil` on the fields of the
+layer, and one `BBOX` alone or in the top-level `And`. A value compares as the type of its field.
+`matchCase="false"` works for equality with ASCII text.
+
+Other filters (`ResourceId` mixed with other operators, functions, `matchAction="All"`, the
+synthetic `ddbSeq` property) run in Registry on the first 10,000 features of the layer. A filter that Registry cannot
+read or run (an empty or malformed `fes:Filter`, an operator it does not support) answers `400` with
+`OperationProcessingFailed`.
+
+```bash
+curl -G "$DATASET/wfs" --data-urlencode service=WFS --data-urlencode request=GetFeature \
+     --data-urlencode version=2.0.0 --data-urlencode typeNames=contours.gpkg \
+     --data-urlencode outputFormat=application/json \
+     --data-urlencode 'filter=<fes:Filter xmlns:fes="http://www.opengis.net/fes/2.0"><fes:PropertyIsGreaterThan><fes:ValueReference>elevation</fes:ValueReference><fes:Literal>1200</fes:Literal></fes:PropertyIsGreaterThan></fes:Filter>'
+```
+
+## WMTS
+
+```bash
+curl "$RASTER/wmts?service=WMTS&request=GetCapabilities&version=1.0.0"
+```
+
+`SECTIONS` asks for a part of the document, for example `&SECTIONS=Contents`.
+
+`GetCapabilities` lists the raster layers that are built. Each layer has a `ResourceURL` template for each of its
+formats (PNG and JPEG), on the tile matrix set `GoogleMapsCompatible` (Web Mercator, zoom 0 to 18,
+256-pixel tiles) and the style `default`. The layer in a template is the real path of the file as one
+URL segment, percent-encoded (`odm_orthophoto%2Fodm_orthophoto.tif`), so a layer in a folder never
+resolves to a root file of the same sanitised name. Use the template as written:
+
+```text
+{dataset}/wmts/1.0.0/{layer}/{style}/{tileMatrixSet}/{z}/{y}/{x}.{ext}
+```
+
+For example, `$RASTER/wmts/1.0.0/odm_orthophoto%2Fodm_orthophoto.tif/default/GoogleMapsCompatible/{z}/{y}/{x}.png`.
+`{tileMatrixSet}` is `GoogleMapsCompatible`. `WebMercatorQuad` is accepted as an alias for it (the
+same tiles), and links with the old sanitised layer names keep working.
+
+A tile is one of the matrix set, in KVP and RESTful requests alike. A `TileMatrix` (`{z}`) outside 0 to 18 answers
+`400` with `InvalidParameterValue`, and a `TileRow` or `TileCol` outside its matrix (0 to 2<sup>z</sup> − 1)
+`TileOutOfRange`, each with the parameter as locator. A layer that the dataset does not have answers
+`InvalidParameterValue` with the locator `layer`. A tile of the matrix where the layer has no data is answered with
+`200`: a transparent PNG, a white JPEG, or an empty vector tile. The set stops at zoom 18 because `GoogleMapsCompatible` is the WMTS well-known scale
+set of that name, which has the levels 0 to 18, and clients that know the name expect those. For more detail than
+zoom 18 (about 0.6 m a pixel), use the map tiles of the dataset (see [Vector tiles in web maps](#vector-tiles-in-web-maps)),
+the WMS or the WCS.
+
+| `{ext}` | Media type | Layers |
+|---|---|---|
+| `pbf` | `application/vnd.mapbox-vector-tile` | Vector |
+| `png` | `image/png` | Raster |
+| `jpg`, `jpeg` | `image/jpeg` | Raster |
+
+The route matches only these extensions: another one (for example `.webp`) is not a WMTS tile.
+Percent-encode a `{layer}` with a path separator (`folder%2Ffile.shp`). Vector layers have no entry in
+`GetCapabilities`: ask for their tiles with the `.pbf` template. KVP `GetTile` takes `layer`, `style`,
+`format`, `tileMatrixSet` (`GoogleMapsCompatible`), `tileMatrix`, `tileRow` and `tileCol`.
+
+`GetCapabilities` lists the operation `GetFeatureInfo`, but the WMTS does not implement it: it answers `501` with
+`OperationNotSupported`. Read the values of a pixel with the WMS [`GetFeatureInfo`](#getfeatureinfo).
+
+## WCS
+
+WCS supports the versions `1.0.0`, `1.1.1` and `2.0.1`, and negotiates the version for each request:
+
+- `ACCEPTVERSIONS` (comma-separated, OWS Common 2.0): the first version in the client's list
+  that the server supports. When the list has none, the answer is `400` with `VersionNegotiationFailed`.
+  `ACCEPTVERSIONS` wins over `VERSION`.
+- `VERSION` (WCS 1.0 and 1.1): the supported version with the same major and minor number (`1.1.0` is served as
+  `1.1.1`, `2.0.0` as `2.0.1`), else the highest supported version below it, else `2.0.1`.
+- Neither: the highest version, `2.0.1`.
+
+```bash
+curl "$RASTER/wcs?service=WCS&request=GetCapabilities&acceptversions=1.1.1,2.0.1"
+
+curl -G "$RASTER/wcs" -o ortho-part.tif \
+     --data-urlencode service=WCS --data-urlencode request=GetCoverage --data-urlencode version=2.0.1 \
+     --data-urlencode coverageId=odm_orthophoto_odm_orthophoto.tif --data-urlencode format=image/tiff \
+     --data-urlencode 'subset=Long(-91.9945,-91.9935)' --data-urlencode 'subset=Lat(46.8422,46.8429)'
+```
+
+`format` is `image/tiff` (GeoTIFF), `image/png` or `image/jpeg`. WCS 1.0 lists them as `GeoTIFF`, `PNG` and `JPEG`
+and takes both spellings. `FORMAT` is necessary in WCS 1.0 and 1.1. In WCS 2.0 a request without it gets a GeoTIFF.
+A PNG or a JPEG shows the first three bands, as the map does. A coverage that the dataset does not have answers
+`404` with `NoSuchCoverage`. Read the coverage id from
+`GetCapabilities` (the path with `_` for `/`) and the axis names from `DescribeCoverage`
+(`Long` and `Lat`, in CRS84). `DescribeCoverage` lists the bands that `GetCoverage` returns in a GeoTIFF: the data
+bands of the raster, and an `alpha` band at the end when the raster has none. A raster that cannot be read
+fails `DescribeCoverage` instead of being described with a default. A WCS 1.1 request with `GridOffsets` reads its
+bounding box as the box of grid points (pixel centres).
+
+A WCS 2.0 `SUBSET` takes the axes `Long` and `Lat` (also `lon`, `x`, `E`, `Easting` and `lat`, `y`, `N`,
+`Northing`), in degrees: one value for a slice, two for a trim, where `*` is the edge of the coverage. An axis that
+the coverage does not have, or an axis in two `SUBSET`s, answers `404` with `InvalidAxisLabel`. A low value above the
+high one, or a range that is completely outside the coverage, answers `404` with `InvalidSubsetting`.
+
+The grid origin of WCS 1.0 and 2.0 (`RectifiedGrid`) is the centre of the first cell, as GML says, and the envelopes are
+the outer extent.
+
+WCS 1.1 reads the `BoundingBox` and the `GridOffsets` in the axis order of the CRS of the request:
+
+| CRS | Order |
+|---|---|
+| `urn:ogc:def:crs:EPSG::4326` (and `http://www.opengis.net/def/crs/EPSG/0/4326`) | Latitude first, as the standard says |
+| CRS84, in any spelling (`urn:ogc:def:crs:OGC:1.3:CRS84`, `CRS:84`, `urn:ogc:def:crs:CRS::84`), and the short `EPSG:4326` | Longitude first |
+| `EPSG:3857` | Metres, easting first |
+
+Any other CRS is refused with an OGC exception (`InvalidParameterValue`) that lists the supported ones. `DescribeCoverage`
+lists them as `SupportedCRS`. A `BoundingBox` that is completely outside the coverage answers `InvalidParameterValue`
+with the extent of the coverage, in the CRS and axis order of the request (often the axes are swapped). A box that is
+partly outside is served.
+
+The output of `GetCoverage` is in the CRS of the area you ask for. Ask for another CRS with `RESPONSE_CRS` (WCS 1.0)
+or `OUTPUTCRS` (WCS 2.0): `EPSG:4326`, `CRS:84` (the same output as `EPSG:4326`), `EPSG:3857` or another EPSG code,
+in any spelling (`EPSG:32615`, `urn:ogc:def:crs:EPSG::32615`, `http://www.opengis.net/def/crs/EPSG/0/32615`). Another
+value, and an EPSG code that does not exist, answers `400` with `InvalidParameterValue` and the list.
+
+### Size of a coverage
+
+`GetCoverage` returns the **native grid** of the raster: with no `SUBSET` the whole raster at its own
+resolution, with a `SUBSET` the native pixels of that area. `DescribeCoverage` gives the same grid, so GDAL's
+WCS driver and QGIS read it. GDAL reads WCS 1.0, 1.1 and 2.0.1. QGIS reads WCS 1.0 and 1.1. Ask for another size with the parameters of the version:
+
+| Version | Size |
+|---|---|
+| WCS 1.0.0 | `WIDTH` and `HEIGHT` (1 pixel or more); one that is missing is the native size of the area. Or `RESX` and `RESY`, the size of a pixel in the units of the CRS of the reply (`RESPONSE_CRS`, else `CRS`): the size is the extent of the `BBOX` over the resolution, rounded, at least 1 pixel |
+| WCS 1.1 | `GridOffsets`, or no size for the native one |
+| WCS 2.0.1 | The Scaling extension (OGC 12-039): `SCALESIZE=Long(2000),Lat(1500)`, `SCALEFACTOR=0.5` or `SCALEAXES=Long(0.5),Lat(0.5)`. Send only one of the three. An axis that is not named keeps its size. `SCALEEXTENT` is not implemented |
+
+WCS 1.0 takes the size in one of its two ways, never both: `WIDTH` or `HEIGHT` with `RESX` or `RESY` answers
+`InvalidParameterValue`, and `RESX` without `RESY` (or the other way round) `MissingParameterValue`. A resolution is a
+positive number. `RESX` and `RESY` work with a reply CRS of `EPSG:4326`, `CRS:84` or `EPSG:3857`; with another
+`RESPONSE_CRS` (a UTM zone, for example) ask with `WIDTH` and `HEIGHT`. `INTERPOLATION` takes only `nearest neighbor`,
+the one method that `DescribeCoverage` lists; another value answers `InvalidParameterValue`. In WCS 1.0 a pixel of
+0.00001 degrees:
+
+```bash
+curl -G "$RASTER/wcs" -o ortho-1m.tif \
+     --data-urlencode service=WCS --data-urlencode request=GetCoverage --data-urlencode version=1.0.0 \
+     --data-urlencode coverage=odm_orthophoto_odm_orthophoto.tif --data-urlencode format=GeoTIFF \
+     --data-urlencode crs=EPSG:4326 --data-urlencode bbox=-91.9945,46.8422,-91.9935,46.8429 \
+     --data-urlencode resx=0.00001 --data-urlencode resy=0.00001
+```
+
+```bash
+curl -G "$RASTER/wcs" -o ortho-small.tif \
+     --data-urlencode service=WCS --data-urlencode request=GetCoverage --data-urlencode version=2.0.1 \
+     --data-urlencode coverageId=odm_orthophoto_odm_orthophoto.tif --data-urlencode format=image/tiff \
+     --data-urlencode 'scalesize=Long(2000),Lat(1500)'
+```
+
+### Bands
+
+`GetCoverage` returns every band that `DescribeCoverage` lists, unless the request names some of them:
+
+| Version | Parameter |
+|---|---|
+| WCS 1.0.0 | `BANDS`: names or numbers (from 1), separated by commas |
+| WCS 1.1 | `RangeSubset`: the field `bands` with the band names as keys (`bands[band[Red,NIR]]`), or band names separated by `;` |
+| WCS 2.0.1 | `RANGESUBSET`: names or numbers (from 1), separated by commas |
+
+A name is the one that `DescribeCoverage` gives the band, in any case, or the name of the band in the raster. The
+output has the bands that the request names and no `alpha` band. A band that the coverage does not have answers `404`
+with `NoSuchField`.
+
+### Limits
+
+The size of the output is limited by `AppSettings:MaxWcsCoverageSizePixels` (`maxWcsCoverageSizePixels` in
+`GET /sys/features`). It is the pixel budget of one `GetCoverage`, given as the side of a square: width × height may be
+at most this value squared (8192, the default, is 67.1 megapixels), and no side may exceed 32768. A larger value is
+used as 32768. A request for more is refused with an OGC exception that states the limit
+(`InvalidParameterValue`, HTTP 400), never answered with a smaller image: ask for a `SUBSET`
+or a smaller size. A request is also limited to 2 GiB of raster data (width × height × bands × bytes of one
+sample). A larger request is refused with a message that says the limit: ask for fewer bands or a smaller area.
+GDAL reads the whole coverage of any size, in strips of its full width, so a raster wider than 8192 pixels reads
+when its strips are within the budget. The WMS keeps its own limit of 4096 pixels a side (see [WMS](#wms)). A wrong scale factor answers `InvalidScaleFactor`
+and an axis that the coverage does not have `ScaleAxisUndefined`.
+
+## OGC API – Features and Tiles
+
+| Request | Answer |
+|---|---|
+| `GET /ogcapi` | Landing page: links to the definition of the API (`service-desc`), the conformance classes and the collections |
+| `GET /ogcapi/api` | The definition of the API, OpenAPI 3.0 (`application/vnd.oai.openapi+json;version=3.0`) |
+| `GET /ogcapi/conformance` | Conformance classes |
+| `GET /ogcapi/collections` | The collections: one per vector layer (`itemType` `feature`) and one per built raster (`itemType` `coverage`) |
+| `GET /ogcapi/collections/{collectionId}` | One collection |
+| `GET /ogcapi/collections/{collectionId}/items` | Features as GeoJSON (`application/geo+json`), a page at a time: `bbox`, `limit`, `offset` (see [Pages of features](#pages-of-features)) |
+| `GET /ogcapi/collections/{collectionId}/items/{featureId}` | One feature |
+| `GET /ogcapi/collections/{collectionId}/tiles` | The tile sets of the collection |
+| `GET /ogcapi/collections/{collectionId}/tiles/{tileMatrixSet}/{z}/{y}/{x}` | One tile: MVT for a vector, PNG for a raster. `{tileMatrixSet}` is `WebMercatorQuad` |
+
+A collection id is `<path>:<layer>` for a vector and the path of the file for a raster, URL-encoded. Read it from
+`/ogcapi/collections`. The features (`items`) of a raster collection answer `400` with `OperationNotSupported`: read a
+raster with its tiles, the WMS or the WCS.
+
+```bash
+curl "$VECTOR/ogcapi/collections"
+curl "$VECTOR/ogcapi/collections/world%2Fita.shp%3Aita/items?limit=10"
+```
+
+QGIS (Layer > Add Layer > Add WFS / OGC API – Features Layer) and GDAL (`ogrinfo OAPIF:$VECTOR/ogcapi`) read the
+definition of the API from the landing page and every feature of a collection by its pages.
+
+### Pages of features
+
+`items` returns the features a page at a time, with the paging rules of [WFS](#paging):
+
+- `limit` is the size of the page: 1,000 features when it is not given, at most 10,000 (a larger value is served as
+  10,000). `offset` is the position of the first feature of the page, from 0. The features come in the order of
+  their id, with or without a `bbox`, so each feature is on exactly one page and every page but the last holds
+  `limit` features.
+- `bbox` is `minlon,minlat,maxlon,maxlat` in WGS 84 (CRS84). It matches the features whose geometry intersects it.
+  A box with heights, `minlon,minlat,minheight,maxlon,maxlat,maxheight`, is accepted and its heights are ignored: the
+  features have none. A box over the antimeridian (a minimum longitude above the maximum) is valid in the standard
+  and answers `400` here, with the two boxes that ask for it (`170,-10,180,10` and `-180,-10,-170,10`): the features
+  of one request are those of one box. A `bbox` that is refused has `bbox` as `locator`.
+- `numberMatched` is the number of features that match, `numberReturned` the number on the page.
+- `links` has `self` (this page), `next` while features are left and `prev` after the first page, each the URL of
+  your request with `offset` and `limit` set. A client follows `next` until a page has none. The `prev` of a page
+  past the last feature is the last page that has features.
+- A `limit` that is not a positive integer, an `offset` that is not an integer of 0 or more, and an empty value of
+  either answer `400` with `InvalidParameterValue` and the parameter as `locator`.
+
+A collection or a feature that does not exist answers `404` with `NotFound`. An id that is not the id of a feature
+of the collection is a feature that does not exist. The tile matrix set is case-sensitive: another set than
+`WebMercatorQuad` answers `404` with `NotFound`, and so does a vector tile that has no features.
+
+### Parameters
+
+Each operation takes the parameters the definition of the API (`/ogcapi/api`) declares for it, and no others: a
+request that names another one (`limt=5`, `filter=…`, or `bbox` on `/collections`) answers `400` with
+`InvalidParameterValue` and the parameter as `locator`, as OGC API – Features requires, instead of being served as
+if it had not been sent. `f` asks for the representation: `json` on every operation but the tiles, and `geojson`
+too on `items` and on one feature, which are served as `application/geo+json` in both cases. Any other value of `f`
+answers `400` with `f` as `locator`. Names are read in any case. Links and collections without a title or a
+description have no such member (they do not carry `null`); a collection without a title shows its name.
+
+## Vector tiles in web maps
+
+The vector tiles of an entry are at `{dataset}/mvt/{hash}/{z}/{x}/{y}.pbf`, where `{hash}` is
+the `hash` of the entry in `GET {dataset}/list`. The layer names of the tiles (the
+`source-layer`) are the `vector_layers` of `{dataset}/mvt/{hash}/metadata.json`; for a
+Shapefile it is the name of the file without its extension.
+
+A tile of the pyramid that has no features answers `204 No Content`. A tile outside the zoom levels or the grid of
+the pyramid, and a tile of a file without a pyramid, answer `404`. A zoom above 24 answers `400`.
+
+MapLibre GL JS:
+
+```js
+const base = 'https://hub.dronedb.app/orgs/odm/ds/vector';
+const hash = '…'; // the hash of world/ita.shp from /list
+
+map.addSource('ddb', {
+  type: 'vector',
+  tiles: [`${base}/mvt/${hash}/{z}/{x}/{y}.pbf`],
+  minzoom: 0,
+  maxzoom: 18,
+});
+map.addLayer({
+  id: 'ddb-fill', type: 'fill', source: 'ddb', 'source-layer': 'ita',
+  paint: { 'fill-color': '#36c', 'fill-opacity': 0.4 },
+});
+```
+
+OpenLayers:
+
+```js
+import VectorTileLayer from 'ol/layer/VectorTile.js';
+import VectorTileSource from 'ol/source/VectorTile.js';
+import MVT from 'ol/format/MVT.js';
+
+const layer = new VectorTileLayer({
+  declutter: true,
+  source: new VectorTileSource({
+    format: new MVT(),
+    url: `${base}/mvt/${hash}/{z}/{x}/{y}.pbf`,
+    minZoom: 0,
+    maxZoom: 18,
+  }),
+});
+```
+
+For rasters, use the WMTS RESTful template or the map tiles of the dataset
+(`{dataset}/tiles/{z}/{x}/{y}.png?path=…`; also `.webp` and `.jpg`, and `{y}@2x` for high-DPI
+tiles). The WMTS template stops at zoom 18 (see [WMTS](#wmts)): set the maximum zoom of the layer to 18
+(`maxZoom: 18` in OpenLayers `XYZ`, `maxzoom: 18` in a MapLibre raster source, **Max. Zoom Level** 18 in the
+QGIS XYZ Tiles connection), because a web map does not fall back to zoom 18 when a tile of a deeper zoom is
+refused: it asks for the deeper tiles and gets `400`, and the layer stays empty past zoom 18. The map tiles of the
+dataset go deeper. A raster tile outside the data of the file is a transparent tile with `200` (white in
+JPEG, here and in WMTS), so a map that asks for every tile of its view gets no errors. A tile outside a
+point cloud answers `404`, and so does a tile of a point cloud that has no coordinate system, with
+a `detail` that says so (`noRetry: true`).
+
+## Endpoint summary
+
+All routes are below `{dataset}` = `/orgs/{orgSlug}/ds/{dsSlug}`.
+
+| Service | Routes |
+|---|---|
+| WMS | `GET {dataset}/wms`, `GET {dataset}/wms/p/{folder}` |
+| WFS | `GET {dataset}/wfs`, `GET {dataset}/wfs/p/{folder}`, `POST {dataset}/wfs` |
+| WMTS | `GET {dataset}/wmts`, `GET {dataset}/wmts/p/{folder}`, `GET {dataset}/wmts/1.0.0/{layer}/{style}/{tileMatrixSet}/{z}/{y}/{x}.{ext}` |
+| WCS | `GET {dataset}/wcs`, `GET {dataset}/wcs/p/{folder}` |
+| OGC API | `GET {dataset}/ogcapi`, `…/api`, `…/conformance`, `…/collections…` |
+| Vector tiles | `GET {dataset}/mvt/{hash}/{z}/{x}/{y}.pbf`, `GET {dataset}/mvt/{hash}/metadata.json` |
+
+## Errors
+
+An OGC error uses the exception format of the service and its version, also for sign-in and
+permission failures:
+
+| Service and version | Format |
+|---|---|
+| WMS 1.1.1 | `ServiceExceptionReport` 1.1.1 |
+| WMS 1.3.0 | `ServiceExceptionReport` (namespace `http://www.opengis.net/ogc`) |
+| WCS 1.0.0 | `ServiceExceptionReport` 1.2.0 |
+| WCS 2.0 | `ows:ExceptionReport` (OWS 2.0) |
+| WFS 2.0, WMTS 1.0, WCS 1.1 | `ows:ExceptionReport` (OWS 1.1) |
+| Vector tiles (`…/mvt/…`) | `ows:ExceptionReport` (OWS 1.1) for sign-in and permission failures; other errors are JSON (`application/problem+json`) |
+| OGC API – Features and Tiles | JSON (`application/problem+json`): `type`, `title`, `status`, `detail`, the OGC exception `code` and, for a parameter, `locator` |
+
+The code of an OGC API error is the one of the other services: a page of items with `limit=0` answers
+
+```json
+{"type": "about:blank", "title": "Bad Request", "status": 400, "detail": "limit '0' is not a positive integer",
+ "code": "InvalidParameterValue", "locator": "limit"}
+```
+
+| Case | Status | Code |
+|---|---|---|
+| Anonymous request to a private dataset | `401`, with a `WWW-Authenticate: Basic` challenge | `AuthenticationFailed` |
+| A token the server does not accept, or the `Authorization` header sent more than once | `401`, with a `WWW-Authenticate: Basic` challenge | `AuthenticationFailed` |
+| Signed in without access (since Registry 3.0; a `401` before) | `403` | `AccessDenied` |
+| Dataset not found | `404` | `NotFound` |
+| Invalid organization or dataset slug | `400` | `InvalidParameterValue` |
+| The server cancels or cannot serve now | `503`, with `Retry-After` | `ServiceUnavailable` |
+| A task imports the dataset or rescans its index | `409`, as JSON (`application/problem+json`) with `datasetBusy` and `taskId`, not in the format of the service | None |
+
+A parameter sent with an empty value (`width=`, `format=`, `resultType=`) answers `400` with `InvalidParameterValue`
+and the parameter as locator; it is never read as missing. Leave a parameter out to get its default. A number outside
+the range of its parameter is refused the same way, never served as the nearest value. These parameters are the
+exceptions:
+
+| Parameter, sent empty | Answer |
+|---|---|
+| `SERVICE`, `REQUEST` | `MissingParameterValue`: there is no operation without them |
+| `VERSION`, `ACCEPTVERSIONS` | As if left out: the version is negotiated. WMS `GetMap` and WCS `DescribeCoverage` and `GetCoverage`, which need a version, answer `MissingParameterValue` |
+| WMS `STYLES` | The default style of each layer |
+| WMS `LAYERS` | `MissingParameterValue`: a map needs a layer |
+| WMS `QUERY_LAYERS` | As if left out: `GetFeatureInfo` queries the `LAYERS` |
+| WFS `FILTER`, `RESOURCEID` | As if left out: no filter |
+
+The locator is the `locator` attribute of the exception (the `locator` member in OGC API). WMS 1.1.1, whose exception
+DTD has no such attribute, names the parameter in the text of the exception only. It is the parameter as the version
+of the request spells it: `COVERAGE`, `FORMAT`, `CRS`, `BBOX`, `WIDTH`, `HEIGHT`, `RESX`, `RESY` for WCS 1.0 (a coverage above
+the size limit names the parameter that sets the side that is too large, the width first when both are, or `BBOX` when
+it is the native size of the area), `Identifier`
+for WCS 1.1, `CoverageId` for WCS 2.0.
+
+Other codes: `MissingParameterValue`, `InvalidParameterValue`, `InvalidCRS`, `LayerNotDefined`,
+`StyleNotDefined`, `InvalidPoint` (WMS), `OperationNotSupported`, `OperationProcessingFailed` (WFS filters),
+`InvalidFormat`, `VersionNegotiationFailed`, `NoSuchCoverage`, `NoSuchField`, `InvalidAxisLabel`, `InvalidSubsetting`
+(WCS, with `404`), `InvalidScaleFactor`, `ScaleAxisUndefined` (WCS 2.0), `TileOutOfRange` (WMTS), `NotFound`
+(OGC API). A
+client that disconnects stops its render and gets no answer (`499` in the server log).
+
+## Caching
+
+- The answers of WMS, WFS, WMTS, WCS and OGC API have no `Cache-Control` header. A WCS coverage can be large and
+  takes the heavy lane of the server.
+- Vector tiles (`…/mvt/…`): `Cache-Control: public, max-age=31536000, immutable` when anyone can read the dataset,
+  else `private` with the same age, and an `ETag`: a client that has the tile gets `304`. A tile never changes,
+  because its URL names the build of the entry.
+- The layer list is kept for 5 minutes per organization, dataset and folder.
+- WMS `GetMap` images are kept on the server for 10 minutes after their last use. The `BBOX` is
+  snapped to the pixel grid of the request, so requests that differ by less than half a pixel
+  share an image.
+- Raster tiles of WMTS and OGC API – Tiles share the tile cache of the Hub map.
+- The raster information that WMS and WCS read from the library (styles, size, bands, CRS) is
+  kept for a day per file content and library version. A failed read is not kept.
+- These server caches are cleared when the dataset changes or is built again.

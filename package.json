@@ -11,13 +11,20 @@
     "clear": "docusaurus clear",
     "serve": "docusaurus serve",
     "write-translations": "docusaurus write-translations",
-    "write-heading-ids": "docusaurus write-heading-ids"
+    "write-heading-ids": "docusaurus write-heading-ids",
+    "media": "node media-capture/capture.mjs --index",
+    "media:capture": "node media-capture/capture.mjs",
+    "media:index": "node media-capture/build-media-index.mjs",
+    "reset-demo": "node media-capture/reset-demo.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "coverage": "node scripts/coverage-report.mjs"
   },
   "dependencies": {
     "@docusaurus/core": "^3.9.2",
     "@docusaurus/plugin-client-redirects": "^3.9.2",
     "@docusaurus/preset-classic": "^3.9.2",
     "@docusaurus/theme-mermaid": "^3.9.2",
+    "@easyops-cn/docusaurus-search-local": "0.55.3",
     "@mdx-js/react": "^3.1.0",
     "clsx": "^2.1.1",
     "prism-react-renderer": "^2.4.1",
@@ -25,7 +32,9 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@docusaurus/module-type-aliases": "^3.9.2"
+    "@docusaurus/module-type-aliases": "^3.9.2",
+    "js-yaml": "4.1.0",
+    "playwright": "1.63.0"
   },
   "browserslist": {
     "production": [

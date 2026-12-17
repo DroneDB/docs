@@ -1,0 +1,238 @@
+---
+title: "Reports"
+description: "Turn the measurements and annotations of a dataset into a report: a page with its own link, and a PDF to download or to publish in the dataset."
+hub_feature: ["route:Report", "dataset:reports", "map:report"]
+datasets: [odm/brighton-beach]
+requires: { access: write, data: "A saved measurements file in the dataset" }
+---
+
+<Screenshot id="measure/reports--page" />
+
+<Requires />
+
+<TryLive hint="Sign in, open the map of a dataset with saved measurements and click Report in the map toolbar." />
+
+## When to use it
+
+Make a report when the measurements must go to someone who does not use Hub: a client, an
+inspector, a site manager. A report holds a cover with a map, a summary, tables, one section for each
+annotation, with its map, its photos and its status, and your notes.
+
+A report is a page with its own link, in the colours of its template, laid out like its PDF. It
+shows the measurements as they are now. Anyone who can open
+the dataset can open it and download its PDF. A user with write access can also publish the PDF in
+the dataset.
+
+## Create a report
+
+<Steps>
+
+1. Start the report in one of two ways:
+
+   - On the [map](/hub-guide/measure/map.mdx), click **Report** in the map toolbar. The report
+     reads the measurement file of the map and uses the view of the map. If you have measurements
+     that are not saved, Hub asks **Save and continue**, **Continue without saving** or
+     **Cancel**: a report reads the saved file.
+   - Open the dataset page. Under the folder tree, in **Reports**, click **New report**.
+
+2. Hub fills in the form: a **Name** with the date, the **Measurement files** and the **View**.
+   Change them if necessary. See [What Hub fills in](#what-hub-fills-in).
+
+   <Screenshot id="measure/reports--editor" />
+
+3. Click **Create report**. Hub opens the report.
+
+</Steps>
+
+From the map, a report is two clicks: **Report**, then **Create report**.
+
+## Options
+
+### What Hub fills in
+
+| Field | Value |
+|---|---|
+| **Measurement files** | The file of the map. Else the files of the newest report of the dataset. Else the only measurement file of the dataset. |
+| **View** | The saved view of the map. Else the view of the newest report. Else the only saved view. Else a new view of a file (see [The view](#the-view)). |
+| **Name** | The name of the saved view (or of the dataset) and the date |
+| **Title**, **Subtitle** | The name of the dataset, the name of the saved view |
+| **Prepared by**, **Prepared for**, **Template**, **Sections**, **Units** | The values of the newest report of the dataset. Else your user name and the first template of the organization. |
+
+The filter and the notes start empty.
+
+### The view
+
+The maps of a report use the layers, the position and the basemap of one
+[saved view](/hub-guide/viewing/map-views.mdx). In **View**, select one of:
+
+- A saved view of the dataset.
+- **The map as it is now**: when you start from the map and the map shows a view that is not
+  saved, or a saved view with changes.
+- **A file of the dataset**: an orthophoto, another georaster, a point cloud or a vector file.
+
+For a new view, type its name. When you click **Create report**, Hub saves the view under
+**Views** first, then the report. You do not have to save a view before you make a report.
+
+If the view has the [timeline](/hub-guide/viewing/map-views.mdx#timeline) on, the cover map and
+the maps of the items draw only the layer of the current stop of the timeline, as their one raster
+layer. The elevation model of the profile charts does not change.
+
+### More options
+
+Click **More options** to change the rest. Its header shows the template, the units, the filter
+and the number of sections. If a field in it is not correct when you click **Create report**, the
+group opens.
+
+- **Template**: its colours, logo, paper, summary charts and texts come from the
+  [report settings of the organization](/hub-guide/measure/report-settings.mdx). An administrator
+  of the organization has **Edit template** next to it: it opens the report settings on the
+  template of the report. When you save a change there, the report behind the editor shows it at
+  once, also if you then click **Cancel** in the editor.
+- **Title**, **Subtitle**, **Prepared by** and **Prepared for** of the cover, and the **Notes** in
+  Markdown.
+- **Units**, the **labels** of the measurement files, the **Filter** and the **Sections**.
+
+
+### Sources and labels
+
+A report can read more than one measurement file: for example the file of the map and the file of
+a point cloud. Each source has a **label** of 1 to 3 letters or digits: `A`, `B`, `C`. When a report
+has more than one source, each item shows `<label>-<reference>`, for example `B-12`, because
+references are unique in one file only.
+
+### Filter
+
+| List | What it keeps |
+|---|---|
+| **Groups** | Measurements in the groups you tick |
+| **Categories**, **Severities**, **Statuses** | Annotations with those values |
+| **Kinds** | **Points**, **Lengths**, **Areas**, **Volumes**, **Profiles**, **3D measurements** |
+| **Made in** | **2D map**, **3D point cloud viewer** or **3D model viewer** |
+
+An item must pass every list that has a tick. A list with no tick lets everything through. An item
+that has no value in a list that you ticked does not pass. An annotation with **Include in reports**
+off never shows. Items are sorted by source, then by reference (`2` before `10`).
+
+### Sections
+
+| Section | What it shows |
+|---|---|
+| **Cover** | Logo, a band of the primary colour of the template with the title, the subtitle and a QR code of the address of the report, then prepared by and for, date, dataset name, four figures (items, open, overdue, closed) and a map with all items. On a landscape page the facts and figures are on the left and the map is on the right. |
+| **Summary** | The four figures, the totals of area, length, net volume, weight and cost, and the number of items by type, category, severity and status as bars or donuts (the **Summary charts** of the template), in the colours of the annotation schema |
+| **Overview map** | One map with all items, their references and a legend of the category colours |
+| **Tables** | A table for each kind that has items, then a list of the items that have a status. A row shows a square of the colour of its category or severity and its status in its colour. The status of an overdue item is red. |
+| **Items** | A card for each item: its reference on a square of the colour of its category, its name, kind and badges (category, severity, status, Overdue), the QR code of the item, then its map and 3D picture, values and fields, description and photos |
+| **Notes** | Your notes, the units, the coordinate system, the layers and their build dates, the disclaimer of the template and a sign-off block |
+
+A new report copies the sections of its template. A later change of the template does not change
+the reports that exist. The map of an item frames it with some space around it, draws it in its own
+style and the others lighter. A profile has an elevation chart, sampled from the first elevation
+layer of the cover view. A 3D item has the picture from
+[**Capture for report**](/hub-guide/measure/3d.mdx), or **No 3D snapshot**. A stockpile has the
+cut, fill and net volume that were measured when it was saved.
+
+The totals and the tables tell the items by the view they were made in: **2D** for the map, **3D** for
+the point cloud viewer and **3D model** for the [3D viewer](/hub-guide/viewing/3d-viewer.mdx) of a
+model or a 3D Tiles file (for example, a length total of "12 m 2D, 3 m 3D, 4 m 3D model"). The total length
+counts distances only, not heights.
+
+### Units
+
+**The units each reader has chosen** shows each reader the units of their
+[preferences](/hub-guide/account/preferences.mdx). **Metric** or **Imperial** fixes them for
+everyone.
+
+## Read a report
+
+The address is `/r/<organization>/<dataset>/reports/<id>`. Under **Reports**, in the dataset page,
+double-click a report to open it in a new tab. Right-click it for the other actions:
+
+| Action | Who | What it does |
+|---|---|---|
+| **Open** | Everyone who can open the dataset | Opens the report in a new tab |
+| **Copy Link** | Everyone who can open the dataset | Copies the address |
+| **Edit** | Users with write access | Opens the editor |
+| **Duplicate** | Users with write access | Makes a copy named `<name> (copy)` |
+| **Delete** | Users with write access | Deletes the report. Its link stops working. The measurement files and the published PDFs stay. |
+
+The link follows the [visibility of the dataset](/hub-guide/sharing/visibility.mdx): anyone can
+open a report of a public dataset, anyone who has the link can open a report of an unlisted
+dataset, and a report of a private dataset asks to sign in and needs read access. Readers see the
+page and **Download PDF**. They do not see **Edit**, **Delete** or **Publish PDF**.
+
+Each item has a link icon next to its name: its address in the report, for example
+`#item-<id>`. **Open in viewer** opens the map or the point cloud viewer in a new tab, framed on
+the item; an item made in the 3D model viewer has no link. If an item is no longer in the report, the page says **This item is no longer in this
+report**. An item that has no reference yet shows a dash and has no link.
+
+## Download or publish a PDF
+
+<Steps>
+
+1. Open the report. Click **Download PDF**.
+
+2. A window shows the progress, **Rendered 3 of 12**, with **Cancel**. When it ends, the browser
+   saves `<name>-<yyyy-mm-dd>.pdf`: the name of the report as a slug, and the date of your computer.
+
+3. To keep the PDF with the data, click **Publish PDF** (users with write access). Hub writes it as
+   `reports/<name>-<yyyy-mm-dd>.pdf` in the root of the dataset. If the file exists, Hub asks
+   **Replace** or **Cancel**. Then Hub opens the published PDF in a new tab. If the browser blocks
+   the new tab, click **Open PDF** in the message that tells where Hub published the PDF.
+
+   <Screenshot id="measure/reports--publish" />
+
+</Steps>
+
+The PDF has the paper and the orientation of the template, a table of contents, text that you can
+select and search, and a QR code on each item card that opens the item in the report. Every page has
+the footer text of the template and the page number in its footer. Every page but the cover has the
+logo, the title and the header text of the template in its header, a bar of the primary colour
+along its top and a bar of the accent colour along its bottom.
+
+An item takes one page:
+
+- On a portrait page, its map and its 3D picture are side by side, and its values and fields are
+  next to its description. Its photos are under them.
+- On a landscape page, its map is on the left with its photos under it, and its values and
+  description are on the right. An item with a map and a 3D picture shows them side by side.
+
+## Limits & requirements
+
+- Creating, editing and publishing need write access. A dataset holds up to 100 reports, and a
+  report is up to 32 KB.
+- A report needs one source and a cover view. If a source file is missing, the page shows the
+  other parts and names the file. If the cover view is deleted, the maps show the items on the
+  basemap only, and the page says **The cover view was deleted**. Choose another in the editor.
+- If the template no longer exists, the report uses the first template of the organization and
+  says so.
+- If someone saved the report after you opened it, **Save** asks **Overwrite** or **Save as
+  new**.
+- **Save** writes a reference in the files of the sources that have measurements without one. If
+  that fails for a file, the report is saved, and the editor names the file and the reason.
+- Some basemap providers do not allow their tiles in an exported image. The map then has no
+  basemap and says **Basemap not shown: provider does not allow export**. The layers of the dataset
+  stay. Every map of a report shows the attribution of its basemap.
+- A measurement of a point cloud with no coordinate system is not drawn on the maps. Its row
+  says **Not georeferenced**. The same holds for a measurement saved from the 3D viewer for a model without a
+  position.
+- When no item is on the maps and the cover view has no layer, the report has no map: the
+  cover has none, and **Overview map** says that no item has a position on the earth. The
+  **Notes** give the coordinate system as **None: the items are not georeferenced**.
+- **Capture for report** frames a point close (about 8 m away for a cloud in metres) and a
+  measurement on its own points.
+- A PDF is made in your browser. A report with many items and photos takes time and memory.
+
+## Related
+
+- [Report settings of an organization](/hub-guide/measure/report-settings.mdx)
+- [Point annotations](/hub-guide/measure/annotations.mdx)
+- [Measurements on the map](/hub-guide/measure/map.mdx)
+- [Measurements in 3D](/hub-guide/measure/3d.mdx)
+- [Map views & saved views](/hub-guide/viewing/map-views.mdx)
+
+<ForDevelopers api="/docs/developers/api/workflows">
+
+A report is an entry of the `reports` list in the metadata of the dataset. The Registry removes
+it from the dataset record, as it does for `views`.
+
+</ForDevelopers>

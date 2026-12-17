@@ -1,0 +1,96 @@
+---
+title: "Visibility: public, unlisted, private"
+description: Choose who can see and download a dataset, and change it in the dataset settings.
+hub_feature: []
+datasets: [odm/brighton-beach]
+requires: { access: write }
+---
+
+<Screenshot id="sharing/visibility--settings" />
+
+<Requires />
+
+<TryLive org="odm" ds="brighton-beach" hint="A public dataset: you can open it without an account." />
+
+## When to use it
+
+Every dataset has a visibility. It decides who can open the dataset without being a member of its
+organization. A new dataset is **Private**. Make it **Unlisted** to share it by link, or **Public** to
+publish it.
+
+## The three levels
+
+| Visibility | Who can see and download the data | Listed for others |
+|---|---|---|
+| **Private** | Only you, the members of your organization and the administrators | No |
+| **Unlisted** | Anybody who has the link | No |
+| **Public** | Anybody | Yes: in the dataset list of a public organization and in the [STAC catalog](/hub-guide/sharing/stac.mdx) |
+
+Members of the organization can always open its datasets. What they can change depends on their
+[role](/hub-guide/datasets/members.mdx).
+
+## Steps
+
+<Steps>
+
+1. Open the dataset. The header shows its visibility as a tag after its name, for example **Private**.
+
+2. Click the tag. The menu lists **Private**, **Unlisted** and **Public**, each with what it means. A check marks
+   the visibility the dataset has.
+
+   <Screenshot id="sharing/visibility--header-menu" />
+
+3. Click another visibility. Hub asks first, for example **Make the dataset Public?**, and says what changes.
+   Click **Make Public** (or **Make Unlisted**, **Make Private**). A notice says that the dataset is now
+   **Public**.
+
+</Steps>
+
+You can also change it in the settings of the dataset:
+
+<Steps>
+
+1. Click **Settings** (the wrench button in the header). The **Dataset Settings** window opens.
+
+2. Under **Sharing**, select the **Visibility**: **Public**, **Unlisted** or **Private**. The line under the
+   list says what the choice means.
+
+3. Click **Save**. Hub asks the same question before it saves a new visibility. Nothing changes until you
+   save: **Cancel** closes the window and keeps the visibility the dataset has.
+
+</Steps>
+
+You can also choose the visibility when you [create a dataset](/hub-guide/datasets/create.mdx), and for the new
+dataset that [photogrammetry](/hub-guide/processing/photogrammetry.mdx) can make.
+
+## From the Share dialog
+
+When you share a file or a folder of a private dataset with a link, an embed or an OGC service, the
+[Share dialog](/hub-guide/sharing/links-embeds.mdx) says that the dataset is Private and shows **Make the dataset
+Unlisted...**. Click it, read the question and click **Make Unlisted**. This changes the visibility of the
+**whole dataset** to **Unlisted**: anyone with a link can then open every file and folder in it. To undo it,
+set the visibility back to **Private** in the settings.
+
+<Screenshot id="sharing/visibility--make-unlisted" />
+
+<Screenshot id="sharing/visibility--make-unlisted-confirm" />
+
+## Limits & requirements
+
+- You need write access to change the visibility. Others see the tag in the header, but it is not a button
+  for them, and they have no **Settings**.
+- A link to an unlisted dataset works for anyone who has it. Treat it like a password: when you set the
+  dataset back to **Private**, old links stop working.
+- Someone who may not open a private dataset or organization and opens its address sees **Sign in to open this
+  dataset** (a visitor) or **You do not have access to this dataset** (a signed-in user), and the same for an
+  organization. The page learns this from the server, which refuses the request with `401` or `403` on purpose, so
+  the browser's developer tools show that one refused request. No other request of the page is refused.
+- The **License** of the dataset is in the same window. It tells others how they can use public data.
+
+## Related
+
+- [Share links & embeds](/hub-guide/sharing/links-embeds.mdx)
+- [Create & configure a dataset](/hub-guide/datasets/create.mdx)
+- [Organization members & roles](/hub-guide/datasets/members.mdx)
+
+<ForDevelopers cli="ddb meta set visibility 2   # 0 private, 1 unlisted, 2 public" api="/docs/developers/api/workflows" />

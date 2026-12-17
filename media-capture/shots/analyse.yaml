@@ -1,0 +1,624 @@
+# Shots of the Analyse rasters pages (docs/hub-guide/analyse/).
+#
+# Demo inputs (reset-demo.mjs) for the shots with `auth: demo`, in the org acme-surveys:
+# - dataset `sheffield-park` (shared with measure.yaml): the orthophotos of odm/sheffield-park-1
+#   and odm/sheffield-park-2 as `park-1.tif` and `park-2.tif`, built.
+# - the shots of the map views (viewing/map-views--*, viewing.yaml) save the view "Park 1 and 2" of
+#   park-1.tif and park-2.tif in this dataset.
+#
+# Public data: odx/micasense (6-band orthophoto and odm_dem/dsm.tif), odx/hat-creek (two thermal
+# mosaics of 24 and 25 August 2018 at the root of the dataset), odm/caliterra (odm_dem/dsm.tif, a
+# local-only DSM made by media-capture/local/generate-data.sh). The stockpile shots measure the sand
+# pile next to the culverts (the debris pile near the excavator is on interpolated DSM and cannot
+# be detected; Detect all does not find the sand pile). A click on it detects it on its slope and
+# opens it on Best-fit plane; the draw shot draws a polygon around the same pile.
+
+# ---- Colormaps, bands & histogram ------------------------------------------------------------
+
+- id: analyse/colormaps--bands-histogram
+  type: clip
+  alt: Bands of a multispectral orthophoto changed, then NDVI selected and the range of its histogram dragged
+  page: hub-guide/analyse/colormaps
+  open: { org: odx, ds: micasense, path: odm_orthophoto/odm_orthophoto.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Plant Health']"
+    - wait: "text=Bands (R,G,B)"
+    - select: { selector: "[aria-labelledby='plant-health-panel-bands-label'] select >> nth=0", value: "4" }   # R = band 4
+    - wait: 2500
+    - select: { selector: "#plant-health-panel-formula", value: NDVI }   # bands only has no histogram
+    - wait: "[aria-label='Range maximum']"
+    - wait: 2000
+    - drag: { selector: "[aria-label='Histogram']", from: [0.96, 0.37], to: [0.8, 0.37] }   # the Range maximum handle
+    - wait: 2500
+  highlight: null
+  crop: null
+  maxSeconds: 20
+  blocked: null
+  youtubeId: null
+
+- id: analyse/colormaps--bands
+  type: screenshot
+  alt: The Bands (R,G,B) selector of a multispectral orthophoto in the Plant Health panel
+  page: hub-guide/analyse/colormaps
+  open: { org: odx, ds: micasense, path: odm_orthophoto/odm_orthophoto.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Plant Health']"
+    - wait: "text=Bands (R,G,B)"
+    - wait: 2000
+  highlight: "[aria-labelledby='plant-health-panel-bands-label']"
+  crop: null
+  blocked: null
+
+- id: analyse/colormaps--histogram
+  type: screenshot
+  alt: The histogram of a raster with its two range handles
+  page: hub-guide/analyse/colormaps
+  open: { org: odx, ds: micasense, path: odm_orthophoto/odm_orthophoto.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Plant Health']"
+    - select: { selector: "#plant-health-panel-formula", value: NDVI }   # the histogram is the one of a formula
+    - wait: "[aria-label='Range maximum']"
+  highlight: null
+  crop: ["[aria-label='Histogram']", "[data-testid='plant-health-stats']"]   # the statistics line is under the histogram
+  blocked: null
+
+- id: analyse/colormaps--colormap-dropdown
+  type: screenshot
+  alt: The colormaps of a single-band elevation raster in the Raster Analysis panel
+  page: hub-guide/analyse/colormaps
+  open: { org: odx, ds: micasense, path: odm_dem/dsm.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Raster Analysis']"
+    - wait: "#raster-analysis-controls-colormap"
+    - click: "#raster-analysis-controls-colormap"
+    - wait: 500
+  highlight: "#raster-analysis-controls-colormap"
+  crop: null
+  blocked: null
+
+# ---- Compare layers -------------------------------------------------------------------------
+
+- id: analyse/compare-layers--swipe
+  type: clip
+  alt: Two thermal mosaics split side by side, the divider dragged across the map
+  page: hub-guide/analyse/compare-layers
+  url: /r/odx/hat-creek
+  base: hub
+  auth: none
+  waitFor: { selector: "text=Airborne_thermal_infrared_mosaic_Hat_Creek_California_08242018_16bit.tif", networkIdle: true, extraMs: 1000 }
+  actions:
+    - click: "role=tab[name='Map']"              # the Map tab of the dataset page
+    - wait: "[aria-label='Compare georasters side by side']"
+    - wait: 2000
+    - click: "[title='Zoom in']"   # the mosaics are a narrow strip along the creek, which crosses the centre:
+    - click: "[title='Zoom in']"   # zoom in on it (the mouse wheel does not zoom the Map tab in the capture)
+    - wait: 2500
+    - click: "[aria-label='Compare georasters side by side']"
+    - wait: 1500
+    - drag: { from: [720, 600], to: [480, 600] }
+    - drag: { from: [480, 600], to: [960, 600] }
+  highlight: null
+  crop: null
+  maxSeconds: 20
+  blocked: null
+  youtubeId: null
+
+- id: analyse/compare-layers--opacity-panel
+  type: screenshot
+  alt: The layer opacity panel of the Map tab with two thermal mosaics
+  page: hub-guide/analyse/compare-layers
+  url: /r/odx/hat-creek
+  base: hub
+  auth: none
+  waitFor: { selector: "text=Airborne_thermal_infrared_mosaic_Hat_Creek_California_08242018_16bit.tif", networkIdle: true, extraMs: 1000 }
+  actions:
+    - click: "role=tab[name='Map']"
+    - wait: "[aria-label='Move layer down']"
+    - wait: 2000
+    - click: "[title='Zoom in']"   # the mosaics are a narrow strip along the creek, which crosses the centre:
+    - click: "[title='Zoom in']"   # zoom in on it (the mouse wheel does not zoom the Map tab in the capture)
+    - wait: 2500
+  highlight: "[aria-label='Move layer down']"   # the box should cover the whole opacity panel (no label on the panel)
+  crop: null
+  blocked: null
+
+- id: analyse/compare-layers--split
+  type: screenshot
+  alt: Two thermal mosaics side by side on the map, with the divider between them
+  page: hub-guide/analyse/compare-layers
+  url: /r/odx/hat-creek
+  base: hub
+  auth: none
+  waitFor: { selector: "text=Airborne_thermal_infrared_mosaic_Hat_Creek_California_08242018_16bit.tif", networkIdle: true, extraMs: 1000 }
+  actions:
+    - click: "role=tab[name='Map']"
+    - wait: "[aria-label='Compare georasters side by side']"
+    - wait: 2000
+    - click: "[title='Zoom in']"   # the mosaics are a narrow strip along the creek, which crosses the centre:
+    - click: "[title='Zoom in']"   # zoom in on it (the mouse wheel does not zoom the Map tab in the capture)
+    - wait: 2500
+    - click: "[aria-label='Compare georasters side by side']"
+    - wait: 2500
+  highlight: "[aria-label='Compare georasters side by side']"
+  crop: null
+  blocked: null
+
+# ---- Plant health ---------------------------------------------------------------------------
+
+- id: analyse/plant-health--index-switching
+  type: clip
+  alt: NDVI, NDRE and GNDVI of a multispectral orthophoto, one after the other
+  page: hub-guide/analyse/plant-health
+  open: { org: odx, ds: micasense, path: odm_orthophoto/odm_orthophoto.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Plant Health']"
+    - wait: "#plant-health-panel-formula"
+    - select: { selector: "#plant-health-panel-formula", value: NDVI }
+    - wait: 3000
+    - select: { selector: "#plant-health-panel-formula", value: NDRE }
+    - wait: 3000
+    - select: { selector: "#plant-health-panel-formula", value: GNDVI }
+    - wait: 3000
+  highlight: null
+  crop: null
+  maxSeconds: 20
+  blocked: null
+  youtubeId: null
+
+- id: analyse/plant-health--ndvi
+  type: screenshot
+  alt: NDVI of a multispectral orthophoto with the Plant Health panel
+  page: hub-guide/analyse/plant-health
+  open: { org: odx, ds: micasense, path: odm_orthophoto/odm_orthophoto.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Plant Health']"
+    - wait: "#plant-health-panel-formula"
+    - select: { selector: "#plant-health-panel-formula", value: NDVI }
+    - wait: 3000
+  highlight: "#plant-health-panel-formula"
+  crop: null
+  blocked: null
+
+- id: analyse/plant-health--formulas-dialog
+  type: screenshot
+  alt: The Vegetation index formulas dialog
+  page: hub-guide/analyse/plant-health
+  open: { org: odx, ds: micasense, path: odm_orthophoto/odm_orthophoto.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Plant Health']"
+    - click: "[aria-label='Learn more about each vegetation index']"
+    - wait: "text=Vegetation index formulas"
+  highlight: null
+  crop: "[role='dialog']"
+  blocked: null
+
+- id: analyse/plant-health--poster
+  type: screenshot
+  alt: NDVI of a multispectral orthophoto on the map (poster of the live viewer)
+  page: hub-guide/analyse/plant-health
+  open: { org: odx, ds: micasense, path: odm_orthophoto/odm_orthophoto.tif, view: map }
+  base: hub
+  auth: none
+  viewport: { width: 1280, height: 720 }
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Plant Health']"
+    - wait: "#plant-health-panel-formula"
+    - select: { selector: "#plant-health-panel-formula", value: NDVI }
+    - wait: 3000                                # the panel stays open: closing it resets the view to the bands
+  highlight: null
+  crop: null
+  blocked: null
+
+# ---- Thermal --------------------------------------------------------------------------------
+
+- id: analyse/thermal--panel
+  type: screenshot
+  alt: A thermal mosaic with the Raster Analysis panel and a thermal colormap
+  page: hub-guide/analyse/thermal
+  open: { org: odx, ds: hat-creek, path: Airborne_thermal_infrared_mosaic_Hat_Creek_California_08242018_16bit.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Raster Analysis']"
+    - wait: "#raster-analysis-controls-colormap"
+    - click: "#raster-analysis-controls-colormap"
+    - click: "text=Inferno"
+    - wait: 3000
+  highlight: "[aria-label='Raster Analysis']"
+  crop: null
+  blocked: null
+
+- id: analyse/thermal--inspect
+  type: screenshot
+  alt: The value of a point of a thermal mosaic, read with Inspect
+  page: hub-guide/analyse/thermal
+  open: { org: odx, ds: hat-creek, path: Airborne_thermal_infrared_mosaic_Hat_Creek_California_08242018_16bit.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Raster Analysis']"
+    - click: "role=button[name='Inspect']"
+    - mouse: { click: [684, 490] }              # on the mosaic, a strip a few pixels wide along the creek
+    - wait: 1500
+  highlight: "role=button[name='Inspect']"
+  crop: null
+  blocked: null
+
+# ---- Elevation profile ----------------------------------------------------------------------
+
+- id: analyse/elevation-profile--draw
+  type: clip
+  alt: A profile line drawn across a DSM, then the pointer moved along the chart
+  page: hub-guide/analyse/elevation-profile
+  open: { org: odx, ds: micasense, path: odm_dem/dsm.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Raster Analysis']"
+    - click: "role=button[name='Profile']"
+    - mouse: { click: [480, 440] }
+    - mouse: { click: [900, 460] }
+    - mouse: { click: [900, 460] }
+    - wait: "[aria-label='Profile position']"
+    - hover: "[aria-label='Profile position']"
+    - wait: 2000
+  highlight: null
+  crop: null
+  maxSeconds: 20
+  blocked: null
+  youtubeId: null
+
+- id: analyse/elevation-profile--panel
+  type: screenshot
+  alt: The Raster Analysis panel of a DSM with the Profile button
+  page: hub-guide/analyse/elevation-profile
+  open: { org: odx, ds: micasense, path: odm_dem/dsm.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Raster Analysis']"
+    - wait: "[data-testid='rescale-data-range']"   # the Data line under Range: the range of the raster
+  highlight: "role=button[name='Profile']"
+  crop: null
+  blocked: null
+
+- id: analyse/elevation-profile--chart
+  type: screenshot
+  alt: The value profile of a DSM along a line, with the chart in the panel
+  page: hub-guide/analyse/elevation-profile
+  open: { org: odx, ds: micasense, path: odm_dem/dsm.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Raster Analysis']"
+    - click: "role=button[name='Profile']"
+    - mouse: { click: [480, 440] }
+    - mouse: { click: [900, 460] }
+    - mouse: { click: [900, 460] }
+    - wait: "[aria-label='Export CSV']"
+  highlight: "[aria-label='Export CSV']"
+  crop: null
+  blocked: null
+
+# ---- Contours -------------------------------------------------------------------------------
+
+- id: analyse/contours--generate
+  type: clip
+  alt: Contour lines generated from a DSM every metre
+  page: hub-guide/analyse/contours
+  open: { org: odx, ds: micasense, path: odm_dem/dsm.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Raster Analysis']"
+    - click: "text=Contours"
+    - wait: "text=Generate Contour Lines"
+    - fill: { selector: "#contour-options-dialog-interval", value: "1" }
+    - click: "role=button[name=/^Generate$/]"   # "text=Generate" matches the title Generate Contour Lines
+    - wait: 5000
+  highlight: null
+  crop: null
+  maxSeconds: 20
+  blocked: null
+  youtubeId: null
+
+- id: analyse/contours--dialog
+  type: screenshot
+  alt: The Generate Contour Lines dialog
+  page: hub-guide/analyse/contours
+  open: { org: odx, ds: micasense, path: odm_dem/dsm.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Raster Analysis']"
+    - click: "text=Contours"
+    - wait: "text=Generate Contour Lines"
+  highlight: null
+  crop: "[role='dialog']"
+  blocked: null
+
+- id: analyse/contours--result
+  type: screenshot
+  alt: Contour lines of a DSM on the map, coloured from low to high
+  page: hub-guide/analyse/contours
+  open: { org: odx, ds: micasense, path: odm_dem/dsm.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Raster Analysis']"
+    - click: "text=Contours"
+    - wait: "text=Generate Contour Lines"
+    - fill: { selector: "#contour-options-dialog-interval", value: "1" }
+    - click: "role=button[name=/^Generate$/]"   # "text=Generate" matches the title Generate Contour Lines
+    - wait: 5000                                # the panel stays open: closing it resets the view
+  highlight: null
+  crop: null
+  blocked: null
+
+# ---- Stockpile volume -----------------------------------------------------------------------
+
+- id: analyse/stockpile--detect-material
+  type: clip
+  alt: A pile detected on a DSM with a click, then a material selected for its weight and cost
+  page: hub-guide/analyse/stockpile
+  open: { org: odm, ds: caliterra, path: odm_dem/dsm.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    # The sand pile next to the culverts (30.170892, -98.090734) is at (664, 891) in the default
+    # view of the clip (1920×1200): three double clicks there zoom in 8 times around it, and it is
+    # then at (667, 906)
+    - mouse: { dblclick: [664, 891] }
+    - wait: 1200
+    - mouse: { dblclick: [664, 891] }
+    - wait: 1200
+    - mouse: { dblclick: [664, 891] }
+    - wait: 2000
+    - click: "[aria-label='Stockpile Volume']"
+    - wait: 1500
+    - click: "button[title='Click on the map to detect a pile at that point']"
+    - wait: 1000                                # a map click right after the button is not taken as a detection
+    - mouse: { click: [667, 906] }              # the sand pile: about 6.8 m³ and 15 m², on a Best-fit plane
+    - wait: "[data-testid='stockpile-net-volume']"
+    - select: { selector: "#stockpile-volume-panel-material", value: gravel }
+    - wait: 1500
+  highlight: null
+  crop: null
+  maxSeconds: 25
+  blocked: null
+  youtubeId: null
+
+- id: analyse/stockpile--panel
+  type: screenshot
+  alt: The Stockpile Volume panel open on a DSM
+  page: hub-guide/analyse/stockpile
+  open: { org: odx, ds: micasense, path: odm_dem/dsm.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Stockpile Volume']"
+    - wait: "#stockpile-volume-panel-base-plane-method"
+  highlight: "[aria-label='Stockpile Volume']"
+  crop: null
+  blocked: null
+
+- id: analyse/stockpile--detect
+  type: screenshot
+  alt: A pile detected with a click, with its outline on the map and its volumes in the panel
+  page: hub-guide/analyse/stockpile
+  open: { org: odm, ds: caliterra, path: odm_dem/dsm.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    # The sand pile next to the culverts (30.170892, -98.090734) is at (511, 670) in the default
+    # view (the map fits the DSM, 0.33 m a pixel): three double clicks there zoom in 8 times around it, and it is
+    # then at (514, 685)
+    - mouse: { dblclick: [511, 670] }
+    - wait: 1200
+    - mouse: { dblclick: [511, 670] }
+    - wait: 1200
+    - mouse: { dblclick: [511, 670] }
+    - wait: 2000
+    - click: "[aria-label='Stockpile Volume']"
+    - wait: 1500
+    - click: "button[title='Click on the map to detect a pile at that point']"
+    - wait: 1000                                # a map click right after the button is not taken as a detection
+    - mouse: { click: [514, 685] }              # the sand pile: about 6.8 m³ and 15 m², on a Best-fit plane
+    - wait: "[data-testid='stockpile-net-volume']"
+  highlight: "button[title='Click on the map to detect a pile at that point']"
+  crop: null
+  blocked: null
+
+- id: analyse/stockpile--draw
+  type: screenshot
+  alt: A polygon drawn around a small sand pile on a DSM, with its volume on a best-fit base plane
+  page: hub-guide/analyse/stockpile
+  open: { org: odm, ds: caliterra, path: odm_dem/dsm.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    # The sand pile next to the culverts (centre 30.170892, -98.090734, about 7 m across) is at
+    # (511, 670) in the default view: three double clicks there zoom in 8 times around it
+    - mouse: { dblclick: [511, 670] }
+    - wait: 1200
+    - mouse: { dblclick: [511, 670] }
+    - wait: 1200
+    - mouse: { dblclick: [511, 670] }
+    - wait: 2000
+    - click: "[aria-label='Stockpile Volume']"
+    - select: { selector: "#stockpile-volume-panel-base-plane-method", value: best_fit }   # the pile is on a slope
+    - click: "[data-testid='stockpile-draw-btn']"
+    # the 12 points of /mnt/data/docs-capture/inputs/caliterra-sand-pile-polygon.json (radius 3.5 m) at 0.042 m a pixel
+    - mouse: { click: [625, 685] }
+    - mouse: { click: [610, 629] }
+    - mouse: { click: [570, 589] }
+    - mouse: { click: [516, 574] }
+    - mouse: { click: [460, 587] }
+    - mouse: { click: [418, 628] }
+    - mouse: { click: [403, 683] }
+    - mouse: { click: [418, 739] }
+    - mouse: { click: [458, 781] }
+    - mouse: { click: [512, 796] }
+    - mouse: { click: [568, 781] }
+    - mouse: { dblclick: [610, 741] }   # a double click finishes the polygon
+    - wait: "[data-testid='stockpile-net-volume']"
+    - wait: 1500
+  highlight: "[data-testid='stockpile-draw-btn']"
+  crop: null
+  blocked: null
+
+- id: analyse/stockpile--material-cost
+  type: screenshot
+  alt: The weight and the estimated cost of a pile of gravel
+  page: hub-guide/analyse/stockpile
+  open: { org: odm, ds: caliterra, path: odm_dem/dsm.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    # The sand pile next to the culverts (30.170892, -98.090734) is at (511, 670) in the default
+    # view (the map fits the DSM, 0.33 m a pixel): three double clicks there zoom in 8 times around it, and it is
+    # then at (514, 685)
+    - mouse: { dblclick: [511, 670] }
+    - wait: 1200
+    - mouse: { dblclick: [511, 670] }
+    - wait: 1200
+    - mouse: { dblclick: [511, 670] }
+    - wait: 2000
+    - click: "[aria-label='Stockpile Volume']"
+    - wait: 1500
+    - click: "button[title='Click on the map to detect a pile at that point']"
+    - wait: 1000                                # a map click right after the button is not taken as a detection
+    - mouse: { click: [514, 685] }              # the sand pile: about 6.8 m³ and 15 m², on a Best-fit plane
+    - wait: "[data-testid='stockpile-net-volume']"
+    - select: { selector: "#stockpile-volume-panel-material", value: gravel }
+    - wait: "text=Est. cost"
+  highlight: "div:has(> #stockpile-volume-panel-material)"   # the label and the list: a box round the list alone covers the label
+  crop: null
+  blocked: null
+
+- id: analyse/stockpile--ortho-under-dsm
+  type: screenshot
+  alt: The orthophoto of a site added as a layer over its DSM, with a pile detected on the DSM and its outline on the map
+  page: hub-guide/analyse/stockpile
+  # The orthophoto is the layer added over the DSM with Add layer, as a user does: the picker takes
+  # the path typed in Selected file. The layer goes on top at 100% opacity and the split stays off.
+  # The map still fits the DSM, so the sand pile is at the same place as in analyse/stockpile--detect
+  # (the bar above the map of a view moves the map area down: check the clicks).
+  url: /r/odm/caliterra/view/b2RtX2RlbS9kc20udGlm/map
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 2500 }
+  actions:
+    - click: "role=button[name='Add layer']"
+    - fill: { selector: "[aria-label='Selected file']", value: odm_orthophoto/odm_orthophoto.tif }
+    - click: "[role='dialog'] >> role=button[name='Confirm']"
+    - wait: 2500
+    - mouse: { dblclick: [511, 670] }
+    - wait: 1200
+    - mouse: { dblclick: [511, 670] }
+    - wait: 1200
+    - mouse: { dblclick: [511, 670] }
+    - wait: 2000
+    - click: "[aria-label='Stockpile Volume']"
+    - wait: 1500
+    - click: "button[title='Click on the map to detect a pile at that point']"
+    - wait: 1000                                # a map click right after the button is not taken as a detection
+    - mouse: { click: [514, 685] }              # the sand pile: about 6.8 m³ and 15 m², on a Best-fit plane
+    - wait: "[data-testid='stockpile-net-volume']"
+    - wait: 1500
+  highlight: null
+  crop: null
+  blocked: null
+
+- id: analyse/stockpile--base-methods
+  type: screenshot
+  alt: The Base plane methods dialog of the stockpile panel
+  page: hub-guide/analyse/stockpile
+  open: { org: odx, ds: micasense, path: odm_dem/dsm.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Stockpile Volume']"
+    - click: "[data-testid='stockpile-base-method-info']"   # its aria-label is the long method tooltip
+    - wait: "text=Base plane methods"
+  highlight: null
+  crop: "[role='dialog']"
+  blocked: null
+
+# ---- Raster statistics ----------------------------------------------------------------------
+
+- id: analyse/area-statistics--value-range
+  type: screenshot
+  alt: The range of a DSM under Range, and the value of a point read with Inspect, kept in the Spot value card with its latitude and longitude
+  page: hub-guide/analyse/area-statistics
+  open: { org: odx, ds: micasense, path: odm_dem/dsm.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Raster Analysis']"
+    - wait: "[data-testid='rescale-data-range']"   # the Data line under Range: the range of the raster
+    - click: "role=button[name='Inspect']"
+    - wait: 800                                        # the map takes the click once Inspect is on
+    - mouse: { click: [700, 460] }
+    - wait: "[data-testid='raster-spot-value']"
+    - wait: 1000
+  highlight: "[data-testid='raster-spot-value']"
+  crop: null
+  blocked: null
+
+- id: analyse/area-statistics--area
+  type: screenshot
+  alt: A rectangle drawn on a DSM with Area, and its minimum, maximum, mean, median, standard deviation and pixel count in the Raster Analysis panel
+  page: hub-guide/analyse/area-statistics
+  open: { org: odx, ds: micasense, path: odm_dem/dsm.tif, view: map }
+  base: hub
+  auth: none
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
+  actions:
+    - click: "[aria-label='Raster Analysis']"
+    - wait: "[data-testid='rescale-data-range']"   # the Data line under Range: the range of the raster
+    - click: "[data-testid='raster-area-stats-btn']"   # Area (its name is also in Measure Area)
+    - mouse: { click: [600, 380] }                     # one corner of the rectangle
+    - mouse: { click: [820, 540] }                     # the opposite corner: the statistics are asked
+    - wait: "[data-testid='raster-area-stats'] dl"
+    - wait: 1000
+  highlight: "[data-testid='raster-area-stats']"
+  crop: null
+  blocked: null

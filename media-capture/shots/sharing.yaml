@@ -1,0 +1,351 @@
+# Shots of the Hub guide → Sharing & integration pages (docs/hub-guide/sharing/*.mdx).
+#
+# Demo inputs that reset-demo.mjs must create in the organization acme-surveys (private, owner docsdemo):
+#   share-demo      (dataset, visibility PRIVATE)  orthophoto.tif   a copy of odm/brighton-beach
+#                                                                   odm_orthophoto/odm_orthophoto.tif (built)
+#   The visibility shots must never click "Make Unlisted" (the confirmation), pick a visibility in the menu of the
+#   header, or change the visibility otherwise:
+#   reset-demo.mjs sets share-demo back to PRIVATE before each run anyway.
+#
+# The QGIS shots marked `desktop: qgis` show the QGIS desktop program, not a Hub page: the Playwright runner
+# cannot take them. They are recorded by hand (the clip matches marketing clip C23) with the QGIS URL that
+# sharing/qgis--share-dialog shows.
+#
+# Right-click: `click: { selector, button: right }` opens the context menu of the file browser.
+
+# ---- Visibility ---------------------------------------------------------------------------------------------
+
+- id: sharing/visibility--settings
+  type: screenshot
+  alt: The Dataset Settings window with the Visibility list open
+  page: hub-guide/sharing/visibility
+  url: /r/acme-surveys/share-demo
+  base: hub
+  auth: demo
+  waitFor:
+    selector: "[aria-label='Settings']"
+    networkIdle: true
+  actions:
+    - click: "[aria-label='Settings']"
+    - wait: "#settings"
+    - click: "[aria-labelledby='settings-visibility-label']"
+    - wait: "role=option[name='Unlisted']"
+  highlight: "div:has(> [aria-labelledby='settings-visibility-label'])"   # the whole list, arrow included
+  crop: "#settings"
+  blocked: null
+
+- id: sharing/visibility--header-menu
+  type: screenshot
+  alt: The visibility tag after the name of a private dataset in the header, with its menu of Private, Unlisted and Public
+  page: hub-guide/sharing/visibility
+  url: /r/acme-surveys/share-demo
+  base: hub
+  auth: demo
+  waitFor:
+    selector: "[aria-label^='Visibility:']"
+    networkIdle: true
+  actions:
+    - click: "[aria-label^='Visibility:']"   # opens the menu only: never click a visibility in it
+    - wait: "text=Anyone with the link can see and download the data"
+  highlight: "[aria-label^='Visibility:']"
+  crop: null
+  blocked: null
+
+- id: sharing/visibility--make-unlisted
+  type: screenshot
+  alt: The Share window of a file in a private dataset, which says the dataset is Private and offers Make the dataset Unlisted...
+  page: hub-guide/sharing/visibility
+  url: /r/acme-surveys/share-demo
+  base: hub
+  auth: demo
+  waitFor:
+    selector: "[role='option']:has-text('orthophoto.tif')"
+    networkIdle: true
+  actions:
+    - rightClick: "[role='option']:has-text('orthophoto.tif')"
+    - click: "role=menuitem[name='Share/Embed']"
+    - wait: "role=button[name='Make the dataset Unlisted...']"
+  highlight: "role=button[name='Make the dataset Unlisted...']"
+  crop: "#share-embed"
+  blocked: null
+
+- id: sharing/visibility--make-unlisted-confirm
+  type: screenshot
+  alt: The question before a private dataset becomes Unlisted, which names the dataset and says that anyone with a link can open every file in it
+  page: hub-guide/sharing/visibility
+  url: /r/acme-surveys/share-demo
+  base: hub
+  auth: demo
+  waitFor:
+    selector: "[role='option']:has-text('orthophoto.tif')"
+    networkIdle: true
+  actions:
+    - rightClick: "[role='option']:has-text('orthophoto.tif')"
+    - click: "role=menuitem[name='Share/Embed']"
+    - click: "role=button[name='Make the dataset Unlisted...']"   # opens the question only
+    - wait: "role=button[name='Make Unlisted']"                    # do NOT click it
+  highlight: null
+  crop: "#confirmDialog"
+  blocked: null
+
+# ---- Share links & embeds -----------------------------------------------------------------------------------
+
+- id: sharing/links-embeds--copy-iframe
+  type: clip
+  alt: Open Share/Embed on an orthophoto, switch to Embed and copy the iframe code
+  page: hub-guide/sharing/links-embeds
+  url: /r/odm/brighton-beach
+  base: hub
+  auth: none
+  waitFor:
+    selector: "[aria-label='Folders'] >> text=odm_orthophoto"
+    networkIdle: true
+  actions:
+    - click: "[aria-label='Folders'] >> text=odm_orthophoto"
+    - wait: "[role='option']:has-text('odm_orthophoto.tif')"
+    - rightClick: "[role='option']:has-text('odm_orthophoto.tif')"
+    - click: "role=menuitem[name='Share/Embed']"
+    - click: "#share-mode"
+    - click: "role=option[name='Embed']"
+    - click: "[aria-label='Embed code']"
+    - wait: 1500
+  highlight: "[aria-label='Embed code']"
+  maxSeconds: 30
+  blocked: null
+  youtubeId: null
+
+- id: sharing/links-embeds--embed-poster
+  type: screenshot
+  alt: The orthophoto of odm/brighton-beach in the embedded Hub map
+  page: hub-guide/sharing/links-embeds
+  url: /r/odm/brighton-beach/view/b2RtX29ydGhvcGhvdG8vb2RtX29ydGhvcGhvdG8udGlm/map?embed=1
+  base: hub
+  auth: none
+  viewport: { width: 1200, height: 800 }
+  waitFor:
+    selector: ".ol-layer canvas"
+    networkIdle: true
+    extraMs: 2000
+  actions: []
+  highlight: null
+  crop: null
+  blocked: null
+
+- id: sharing/links-embeds--menu
+  type: screenshot
+  alt: The file menu with Share/Embed
+  page: hub-guide/sharing/links-embeds
+  url: /r/odm/brighton-beach
+  base: hub
+  auth: none
+  waitFor:
+    selector: "[aria-label='Folders'] >> text=odm_orthophoto"
+    networkIdle: true
+  actions:
+    - click: "[aria-label='Folders'] >> text=odm_orthophoto"
+    - wait: "[role='option']:has-text('odm_orthophoto.tif')"
+    - rightClick: "[role='option']:has-text('odm_orthophoto.tif')"
+    - wait: "role=menuitem[name='Share/Embed']"
+  highlight: "role=menuitem[name='Share/Embed']"
+  crop: null
+  blocked: null
+
+- id: sharing/links-embeds--link
+  type: screenshot
+  alt: The Share / Embed window in Link mode with the Share link and its copy button
+  page: hub-guide/sharing/links-embeds
+  url: /r/odm/brighton-beach
+  base: hub
+  auth: none
+  waitFor:
+    selector: "[aria-label='Folders'] >> text=odm_orthophoto"
+    networkIdle: true
+  actions:
+    - click: "[aria-label='Folders'] >> text=odm_orthophoto"
+    - wait: "[role='option']:has-text('odm_orthophoto.tif')"
+    - rightClick: "[role='option']:has-text('odm_orthophoto.tif')"
+    - click: "role=menuitem[name='Share/Embed']"
+    - wait: "[aria-label='Share link']"
+  highlight: "[aria-label='Copy to clipboard']"
+  crop: "#share-embed"
+  blocked: null
+
+- id: sharing/links-embeds--embed-code
+  type: screenshot
+  alt: The Share / Embed window in Embed mode with the iframe code
+  page: hub-guide/sharing/links-embeds
+  url: /r/odm/brighton-beach
+  base: hub
+  auth: none
+  waitFor:
+    selector: "[aria-label='Folders'] >> text=odm_orthophoto"
+    networkIdle: true
+  actions:
+    - click: "[aria-label='Folders'] >> text=odm_orthophoto"
+    - wait: "[role='option']:has-text('odm_orthophoto.tif')"
+    - rightClick: "[role='option']:has-text('odm_orthophoto.tif')"
+    - click: "role=menuitem[name='Share/Embed']"
+    - click: "#share-mode"
+    - click: "role=option[name='Embed']"
+    - wait: "[aria-label='Embed code']"
+  highlight: "[aria-label='Embed code']"
+  crop: "#share-embed"
+  blocked: null
+
+- id: sharing/links-embeds--copy-link
+  type: screenshot
+  alt: The Copy link panel of the map, with the link of a saved view and the Viewer only box checked
+  page: hub-guide/sharing/links-embeds
+  # Saves a view of orthophoto.tif in share-demo (the dataset meta list `views`; the demo reset removes
+  # it), then opens Copy link on it. The address becomes the link of the saved view, which the panel shows.
+  url: /r/acme-surveys/share-demo/view/b3J0aG9waG90by50aWY=/map
+  base: hub
+  auth: demo
+  waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 2000 }
+  actions:
+    - click: "role=button[name='Save view']"
+    - fill: { selector: "[role='dialog'] input", value: Shared orthophoto }
+    - click: "[role='dialog'] >> role=button[name='Save']"
+    - wait: "role=button[name='Save as new view']"   # shows once the view is saved
+    - wait: 1500
+    - click: "role=button[name='Copy link']"
+    - wait: "text=Viewer only"
+    - click: "text=Viewer only"
+    - wait: 800
+  highlight: ".map-link-panel"
+  crop: null
+  blocked: null
+
+# ---- QGIS ---------------------------------------------------------------------------------------------------
+
+- id: sharing/qgis--share-dialog
+  type: screenshot
+  alt: The Share window in QGIS mode with the QGIS steps and the QGIS URL
+  page: hub-guide/sharing/qgis
+  url: /r/odm/brighton-beach
+  base: hub
+  auth: none
+  waitFor:
+    selector: "[aria-label='Folders'] >> text=odm_orthophoto"
+    networkIdle: true
+  actions:
+    - click: "[aria-label='Folders'] >> text=odm_orthophoto"
+    - wait: "[role='option']:has-text('odm_orthophoto.tif')"
+    - rightClick: "[role='option']:has-text('odm_orthophoto.tif')"
+    - click: "role=menuitem[name='Share/Embed']"
+    - click: "#share-mode"
+    - click: "role=option[name='QGIS']"
+    - wait: "[aria-label='QGIS URL']"
+  highlight: "[aria-label='QGIS URL']"
+  crop: "#share-embed"
+  blocked: null
+
+- id: sharing/qgis--tms
+  type: screenshot
+  alt: The Share window in TMS mode with the tile URL
+  page: hub-guide/sharing/qgis
+  url: /r/odm/brighton-beach
+  base: hub
+  auth: none
+  waitFor:
+    selector: "[aria-label='Folders'] >> text=odm_orthophoto"
+    networkIdle: true
+  actions:
+    - click: "[aria-label='Folders'] >> text=odm_orthophoto"
+    - wait: "[role='option']:has-text('odm_orthophoto.tif')"
+    - rightClick: "[role='option']:has-text('odm_orthophoto.tif')"
+    - click: "role=menuitem[name='Share/Embed']"
+    - click: "#share-mode"
+    - click: "role=option[name='TMS (Tile Map Service)']"
+    - wait: "[aria-label='Share link']"
+  highlight: "[aria-label='Share link']"
+  crop: "#share-embed"
+  blocked: null
+
+- id: sharing/qgis--qgis-dialog
+  type: screenshot
+  alt: The QGIS Add Raster Layer window with Protocol HTTP(S) and the URL from Hub
+  page: hub-guide/sharing/qgis
+  desktop: qgis                          # QGIS desktop, not a Hub page: recorded by hand (see the top)
+  url: null
+  base: hub
+  auth: none
+  blocked: null
+
+- id: sharing/qgis--add-layer
+  type: clip
+  alt: Copy the QGIS URL of an orthophoto in Hub and add it as a raster layer in QGIS
+  page: hub-guide/sharing/qgis
+  desktop: qgis                          # QGIS desktop: recorded by hand, matches marketing clip C23
+  url: null
+  base: hub
+  auth: none
+  maxSeconds: 40
+  blocked: null
+  youtubeId: null
+
+# ---- OGC services -------------------------------------------------------------------------------------------
+
+- id: sharing/ogc--wfs-vector
+  type: screenshot
+  alt: The Share window of a KMZ in WFS mode with the GetCapabilities and GetFeature URLs
+  page: hub-guide/sharing/ogc
+  url: /r/odm/vector
+  base: hub
+  auth: none
+  waitFor:
+    selector: "[aria-label='Folders'] >> text=civil_war"
+    networkIdle: true
+  actions:
+    - click: "[aria-label='Folders'] >> text=civil_war"
+    - wait: "[role='option']:has-text('civil_war_by_campaign.kmz')"
+    - rightClick: "[role='option']:has-text('civil_war_by_campaign.kmz')"
+    - click: "role=menuitem[name='Share/Embed']"
+    - click: "#share-mode"
+    - click: "role=option[name='WFS (Web Feature Service)']"
+    - wait: "[aria-label='GetCapabilities URL']"
+  highlight: "#share-mode"
+  crop: "#share-embed"
+  blocked: null
+
+- id: sharing/ogc--hints
+  type: screenshot
+  alt: How to use this OGC service, for the WMS of an orthophoto
+  page: hub-guide/sharing/ogc
+  url: /r/odm/brighton-beach
+  base: hub
+  auth: none
+  waitFor:
+    selector: "[aria-label='Folders'] >> text=odm_orthophoto"
+    networkIdle: true
+  actions:
+    - click: "[aria-label='Folders'] >> text=odm_orthophoto"
+    - wait: "[role='option']:has-text('odm_orthophoto.tif')"
+    - rightClick: "[role='option']:has-text('odm_orthophoto.tif')"
+    - click: "role=menuitem[name='Share/Embed']"
+    - click: "#share-mode"
+    - click: "role=option[name='WMS (Web Map Service)']"
+    - click: "[aria-label='How to use this service']"
+    - wait: "#ogc-usage-hints"
+  highlight: null
+  crop: "#ogc-usage-hints"
+  blocked: null
+
+# ---- STAC ---------------------------------------------------------------------------------------------------
+
+- id: sharing/stac--collection
+  type: screenshot
+  alt: The STAC collection of odm/brighton-beach as JSON
+  page: hub-guide/sharing/stac
+  url: /stac/collections/odm/brighton-beach   # one public collection: the root catalog lists other users' datasets
+  base: hub
+  auth: none
+  waitFor:
+    selector: "body"
+    networkIdle: true
+  actions:
+    - mouse: { click: [151, 9] }         # the pretty-print box of the browser's JSON viewer (closed shadow DOM, label in the browser's language)
+    - wait: 500
+  highlight: null
+  crop: { x: 0, y: 26, width: 900, height: 560 }    # the start of the JSON, without the pretty-print box
+  blocked: null

@@ -1,0 +1,115 @@
+---
+title: Account & storage
+description: Your account page, your storage use, the upload connection test, and how to change your password.
+hub_feature: [route:Account]
+datasets: []
+requires: { access: none }
+---
+
+<Screenshot id="account/account--page" />
+
+## When to use it
+
+The **Account** page shows who you are signed in as, how much storage you use, and how fast you can upload to
+the server. From it you change your password and sign out.
+
+## Steps: open your account
+
+<Steps>
+
+1. Click your user name at the top right of the Hub. The menu has the **Account** group.
+
+2. Click **My Account**. The **Account** page opens.
+
+</Steps>
+
+The menu groups its entries. **Account** has **My Datasets**, **Upload** (it makes a new dataset, see
+[Upload your data](/get-started/upload.mdx)), your storage, **My Account**, **Theme**, **Preferences** and **Logout**.
+**Theme** has three buttons, **System**, **Light** and **Dark** (see [Preferences](/hub-guide/account/preferences.mdx#appearance)).
+For an administrator there is also an **Administration** group (see [Admin pages](/self-hosting/admin-pages.mdx)). **Organizations**
+is a link in the header, not an entry of this menu.
+
+The page has these cards:
+
+| Card | What it shows |
+|---|---|
+| **User Information** | Your **Username**, your **Email** (or **Not set**), the number of **Organizations**, and **Administrator** when you are one |
+| **Storage** | The space you use, of the space your plan gives (or **Unlimited**, with no bar), the bar named **Storage used** with its percentage, and an **Upload Files** button |
+| **Upload diagnostics** | A test of your connection to the server (see below) |
+| **Security** | **Change Password** |
+| **Session** | **Logout**. If you sign out in another tab, this tab shows the notice **You signed out in another tab.** with a **Sign in** button |
+
+You cannot change your user name or your e-mail address yourself. Ask an administrator.
+
+## Storage
+
+Your storage is the size of all the datasets of the organizations that you own. Datasets of organizations
+that you are only a member of count for their owner. The **Storage** row of the user menu says what the numbers are:
+**Storage: 5 MB of 40 MB · 12.5%** with a quota, **Storage: 0 B of 40 MB** before you use any, and **Storage: 190.86 MB used · Unlimited**
+without one. The row always does the same thing: it opens **Storage Info** with the total, the used and the free space (with no quota, the used space and **Unlimited**,
+and no bar). Nothing shows when the administrator turned the storage information off.
+
+The bar of **Storage Info** and of this page is green, amber from 90 % (**Storage is almost full: 92% of 40 MB used.**) and red from 100 %
+(**Storage quota reached: 41 MB used of 40 MB. Uploads to your organizations are refused until you free space or an administrator
+raises the quota.**). It shows the real percentage, for example **130%**, and not 100 %. Hub does not warn you before an upload; the server refuses it when you are over.
+
+When no space is left, the server refuses what adds files, with
+**Storage quota exceeded**: uploads, imports, paste and copy, and tasks such as photogrammetry, Merge Multispectral,
+Align and archive extraction. In the organization of an owner who has no space left, the members cannot add files
+either, and the message says how much the owner has left. Delete files you no longer need, or change your
+[plan](/hub-guide/account/plans.mdx).
+
+## Steps: test the upload connection
+
+If uploads are slow, test the connection to the server. The upload window has the link **Uploads slower than
+expected? Test the connection**, which opens this card. The link shows at the end of an upload, except when every
+file of the upload was refused.
+
+<Steps>
+
+1. On the **Account** page, find **Upload diagnostics**. Click **Run test**.
+
+   <Screenshot id="account/account--upload-diagnostics" />
+
+2. Wait. The Hub sends 8 MB of random data to the server, first on one connection, then on six at once. The
+   server throws the data away.
+
+3. Read the result: the **Protocol**, the **Round trip** time, **One upload** and **Six uploads at once**,
+   in MB/s and Mbit/s. Click **Run again** to repeat the test.
+
+</Steps>
+
+If the server's proxy limits the speed of one upload, a yellow message says so, with a link for the
+administrator of the server. If you run the test too often, wait a minute and try again.
+
+## Steps: change your password
+
+<Steps>
+
+1. On the **Account** page, click **Change Password**.
+
+2. Type the **Current Password**, the **New Password** and **Confirm New Password**. When the server has
+   password rules, the window lists them from the start and ticks each rule as the new password meets it.
+   The eye button in a field shows or hides what you typed; you can reach it with the Tab key.
+
+   <Screenshot id="account/account--change-password" />
+
+3. Click **Change Password**. The button stays enabled: when something is wrong, a message under the field
+   says what (a mismatch of the two new passwords shows as you type, a wrong current password shows under
+   **Current Password**) and the cursor goes to the first field to fix.
+
+</Steps>
+
+## Limits & requirements
+
+- You must be signed in.
+- **Security** and **My Account** are not shown when the server takes accounts from another system (for
+  example LDAP). Then change your password in that system.
+- Administrators have no storage limit.
+
+## Related
+
+- [Preferences](/hub-guide/account/preferences.mdx)
+- [Plans & limits](/hub-guide/account/plans.mdx)
+- [Export your data & delete your account](/hub-guide/account/export-delete.mdx)
+- [Upload your data](/docs/get-started/upload)

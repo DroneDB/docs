@@ -1,0 +1,278 @@
+---
+title: "CLI command reference"
+description: "Every ddb command and option, the output and exit codes, and the environment variables that DroneDB reads."
+---
+
+import CLIAutogen from './_cli_autogen.mdx';
+
+This page lists every `ddb` command with its options, the output rules and the environment
+variables of DroneDB. For tasks, see the [cookbook](/developers/cli/cookbook.mdx). The command list at the end
+is generated from the `ddb` program itself.
+
+## Commands by task
+
+| Task | Commands |
+|---|---|
+| Index files | `init`, `add`, `remove` (`rm`), `move` (`mv`), `list` (`ls`), `search`, `info`, `status`, `sync`, `rescan`, `cleanup` |
+| Work with a Registry | `login`, `logout`, `share`, `clone`, `push`, `pull`, `tag`, `stamp`, `delta` (`diff`) |
+| Build streaming files | `build`, `cog`, `copc`, `bm3d`, `3dtiles`, `tile`, `thumbs`, `gsplat` |
+| Process rasters | `contour`, `mask`, `align`, `merge-multispectral`, `geoproj` |
+| Metadata | `meta`, `setexif`, `password`, `stac` |
+| Maintenance | `system clean` (remove the user cache) |
+
+## Output and exit codes
+
+`ddb` writes the output of a command (text, JSON, GeoJSON) to **stdout**. It writes log
+messages (warnings, `--debug` records) to **stderr**. You can pipe the output of
+`ddb info -f json` or `ddb list -f json` to another program as it is.
+
+| Exit code | When |
+|---|---|
+| `0` | The command succeeded. Also `ddb --help` and `ddb <command> --help`. |
+| `1` | The command failed: no arguments, an unknown command, an invalid argument or format, a failed push or pull, a pull that stops on unresolved conflicts, or a Registry that cannot be reached. The message is on stderr. |
+
+`ddb push`, `ddb pull`, `ddb clone` and `ddb share` accept only `http` and `https` Registry
+URLs. When the Registry cannot be reached, `ddb push`, `ddb pull`, `ddb share` and `ddb clone`
+fail at once with `could not connect to <url>: <reason>` (for `ddb clone`, after
+`Registry request failed: `), without a password prompt.
+
+When the server answers with a page that is not a Registry answer (for example the page of a proxy),
+`ddb push` and `ddb share` fail with `Invalid response from registry. Returned status: 200`. Check
+the URL of the server. Before DroneDB 2.16.4 they failed with a JSON parse error.
+
+For a server on your own computer or network, write the URL with `http://`. Without a scheme, `ddb`
+uses `https`. For example:
+
+```bash
+ddb login --server http://localhost:7000
+ddb clone http://localhost:7000/my-org/my-dataset
+```
+
+A pull that stops on conflicts exits with `1`:
+`Pull stopped: N conflicts. Use --keep-theirs or --keep-ours.`
+See [Pull and conflicts](#pull-and-conflicts).
+
+Without a terminal (a script, a CI job), a command that needs a password does not wait for one.
+It fails with:
+
+```text
+no terminal to read the password: run `ddb login -u <user> -p <password>` first (ddb share also reads DDB_USERNAME and DDB_PASSWORD)
+```
+
+Before DroneDB 2.0 the log also went to stdout, and some failures exited with `0`.
+
+## Pull and conflicts
+
+From DroneDB 2.14.0 a pull never overwrites or deletes a file that exists only on your disk. A file
+that you changed and did not add to the index (`ddb status` shows `M`) counts as your version of its
+path, by the content that is on the disk. When the pull cannot apply the server change, it prints
+one line for each path, `C`, a tab, the path and the reason, and changes nothing at that path:
+
+| Reason | What happened |
+|---|---|
+| `changed on the remote, and edited here and not added` | The server changed a file that you edited. |
+| `deleted on the remote, and edited here and not added` | The server deleted a file that you edited. |
+| `both modified` | The server and you changed an indexed file. |
+| `deleted on remote but modified locally` | The server deleted an indexed file that you changed. |
+| `on the remote, and what is here is not in the index` | The server adds a file at a path where you have another file or a folder that is not in the index. |
+| `a folder on the remote, and a file here` | The server made a folder at the path of your file. The files below the folder are skipped. |
+| `changed here while the remote's changes were being applied` | The file changed during the pull. |
+
+There is no conflict when the file on the disk has the content that the server has, or when you
+changed a file after the pull applied it.
+
+Make a copy of the files that you want to keep, then run the pull again with one strategy:
+
+| Option | Result |
+|---|---|
+| `--keep-theirs` | Takes the server version: your file is replaced or deleted. A file at the path of a server folder is replaced by the folder. |
+| `--keep-ours` | Keeps your file and adds it to the index with its content on the disk, so the next push sends it. If the server made a folder at the path, the next push deletes that folder on the server. |
+
+If the dataset at the address was deleted and created again since your last sync, the pull
+prints a note. It then starts from the files that your index and the dataset have in common, so it
+takes nothing as deleted: the files that the dataset does not have stay, and a file that you deleted
+may be downloaded again. This needs a Registry that sends an id for the dataset (Registry 3.0) and one
+sync with it; with an older Registry, the pull takes the files that the new dataset does not have as
+deleted.
+
+## Move and rename
+
+`ddb move <source> <dest>` (`ddb mv`) moves or renames a file or a folder on the disk and in the
+index, from DroneDB 2.14.0. The metadata of each entry goes with it, also to the server at the next
+push and to the copies that pull the move. An existing folder as the destination takes the source in.
+The command stops without a change when the destination exists, when the source is not in the index,
+or when the destination is outside the dataset. It prints one line for each moved entry, such as
+`R	a.txt	photos/a.txt`. If the index cannot be updated, the files go back to where they were.
+
+## List a nested dataset
+
+A dataset inside another dataset is a folder of its parent. From DroneDB 2.14.0 `ddb list` shows what
+is in it. For a path that the parent does not have, it lists the entries of the nearest nested dataset
+on the disk, with the paths of that dataset: `ddb list sub/c.txt` prints `c.txt`.
+
+## Tags and Hub addresses
+
+A tag names a dataset: `[server/]organization/dataset`. A tag can also be a Hub address copied from the
+browser:
+
+```bash
+ddb clone https://hub.dronedb.app/r/odm/brighton-beach/files/images
+```
+
+The CLI reads the organization and the dataset after the first `/r/` and ignores the folder part, the
+query and the hash. The command above clones the dataset `odm/brighton-beach`, not the folder. DroneDB
+2.13.2 and later read a Hub address this way. Earlier versions misread a folder address: with them, use the
+dataset address (`https://hub.dronedb.app/r/odm/brighton-beach`).
+
+## Environment variables
+
+DroneDB reads these variables when it runs. Integer variables accept digits only: a value such
+as `1024MB` is ignored and the default applies. Programs that load the library set the
+process-wide settings with `DDBConfigure` instead (see [DroneDB library](/developers/library.mdx#process-configuration)).
+
+### General
+
+| Variable | Default | Description |
+|---|---|---|
+| `DDB_LOG` | not set | Any value: write a log file (`ddb-log.csv`) in the current folder. |
+| `DDB_DEBUG` | not set | Any value: verbose debug output on stderr, as `--debug`. |
+| `DDB_HOME` | your home folder | DroneDB keeps its profile (saved credentials, templates, cache) in `$DDB_HOME/.ddb`. |
+| `DDB_DATA` | the bundled folder | The folder of the bundled data files (time zones, PROJ, GDAL). A `GDAL_DATA`, `PROJ_DATA` or `PROJ_LIB` that you set wins. |
+| `DDB_OPENTOPOGRAPHY_KEY` | not set | OpenTopography API key, used to estimate the relative altitude of images from the world DSM. Without it the altitude comes from GPS (one warning). There is no built-in key. |
+| `DDB_USERNAME`, `DDB_PASSWORD` | not set | Credentials that `ddb share` signs in with first, when both are set (also with `--non-interactive`). Credentials that work are saved, as with `ddb login`. When they are refused, `ddb share` uses the saved ones. |
+
+### Threads and disk
+
+| Variable | Default | Description |
+|---|---|---|
+| `DDB_INDEX_THREADS` | cores, at most 8 | Files that `ddb add` (and a Registry that indexes uploads) hashes and reads at the same time. `0`: every core. `1`: one file at a time. |
+| `DDB_CPU_POOL_SIZE` | cores − 1 | Worker threads the library may run at once beside the calling threads. `0` runs everything on the calling thread. |
+| `DDB_IO_THREADS` | `4` | Threads of one disk-bound step, such as hashing pushed files or deleting build folders. |
+| `DDB_STATS_THREADS` | `min(8, cores)` | Threads of one pass that counts the exact statistics of a raster (the check of a GeoTIFF before it is read in place, the statistics of an uploaded raster or of a COG). `0`: all cores. |
+| `DDB_BUILD_THREADS` | `min(8, cores)` | Threads of one build: the COG builder in a raster build, the COPC builder in a point cloud build, the `bm3d` program in a model build. `0`: all cores. `ddb build --threads` lowers it for one build. |
+| `DDB_MIN_FREE_DISK_MB` | `512` | Free MiB a build needs on the volume it writes to. Below it the build fails as retryable. `0` turns the check off. |
+
+### Helper programs
+
+DroneDB runs some work in separate programs. When a path variable is not set, DroneDB looks
+for the program next to the `ddb` executable, next to the library, in `../bin` and on `PATH`.
+A path variable that is set is the only location used.
+
+| Variable | Default | Description |
+|---|---|---|
+| `DDB_GDAL_UTIL_PATH` | search | The `gdal-util` program, which reads the rasters, vectors and photos of users in a confined process. |
+| `DDB_GDAL_SANDBOX` | `best-effort` | How the workers of `gdal-util` are confined. `best-effort` applies the layers the host has and logs the missing ones once. `strict` refuses to start when a layer is missing. `off` applies none (tests and debugging only). `gdal-util --sandbox-report` lists the layers of the host. |
+| `DDB_GDAL_UTIL_MAX_SECONDS` | `43200` (12 hours) | The longest a COG or vector build in `gdal-util` may run. |
+| `DDB_METADATA_UTIL_PATH` | search | The `metadata-util` program, which reads and writes image metadata (EXIF, XMP). |
+| `DDB_BM3D_PATH` | search | The `bm3d` program, which builds `.bm3d` models: bm3d 1.2.0 or later. |
+| `DDB_BUILDLOD_PATH` | search | The `build-lod` program, which every Gaussian splat build needs. |
+| `DDB_BUILDLOD_IDLE_TIMEOUT_SECONDS` | from the splat count | Replaces the idle deadline of `build-lod` for every build: an integer from 1 to 86400. See [Troubleshooting](/docs/self-hosting/troubleshooting). |
+| `DDB_OBJ2TILES_PATH` | search | The optional `Obj2Tiles` program, which writes OGC 3D Tiles: v1.10.0 or later. Keep its `obj2tiles-ktx` folder next to it. |
+| `DDB_OBJ2TILES_MAX_CORES` | not set | The most cores `Obj2Tiles` may use (at most the cores of the computer). |
+| `DDB_OBJ2TILES_FORCE_DEFAULTS` | not set | A value other than `0`: every 3D Tiles build uses the Obj2Tiles defaults (divisions 3, LODs 3, octree) instead of the depth that the face count gives. For tests and debugging; `ddb 3dtiles --force-defaults` sets it. |
+| `DDB_DWG2DXF_PATH` | search | The optional LibreDWG `dwg2dxf` program, which converts DWG drawings. |
+| `DDB_DWG2DXF_MAX_SECONDS` | `120` | The longest one DWG conversion may run. |
+
+### Point clouds (COPC)
+
+| Variable | Default | Description |
+|---|---|---|
+| `DDBT_COPC_BUILD_MEM_MB` | `4096` | Memory of one COPC build in MB, at most half of the computer's memory. A larger cloud spills to temporary files next to the output. |
+
+### COG builds
+
+`DDB_WARP_MEMORY_MB` and `DDB_COG_CACHE_MB` are also GDAL configuration options (`CPLSetConfigOption`).
+
+| Variable | Default | Description |
+|---|---|---|
+| `DDB_COG_JPEG_QUALITY` | `75` | JPEG quality (1–100) of a COG. Only 8-bit RGB or RGBA rasters use JPEG; all others use LZW. |
+| `DDB_WARP_MEMORY_MB` | `512` | Part of the memory of a COG build in MB, added to `DDB_COG_CACHE_MB`. |
+| `DDB_COG_CACHE_MB` | `1024` | Part of the memory of a COG build in MB: the build keeps its strips, blocks and caches within `DDB_COG_CACHE_MB` + `DDB_WARP_MEMORY_MB`. |
+| `DDB_GDAL_CACHE_MB` | `1024` | Upper bound of GDAL's process-wide block cache, applied at start-up (16 to 1048576). It never raises the cache and is ignored when `GDAL_CACHEMAX` is set. |
+
+A COG build stays within about `DDB_COG_CACHE_MB` + `DDB_WARP_MEMORY_MB`. A JPEG 2000 made of a
+single tile is the exception: its whole compressed tile is held in memory while it is decoded.
+
+### Library hosts: index connections
+
+Programs that load the library (Registry, language bindings) keep idle index connections and
+use them again for the next call on the same dataset (about 0.8 ms less per call). The `ddb`
+command runs one command per process and keeps none.
+
+| Variable | Default | Description |
+|---|---|---|
+| `DDB_DB_POOL_SIZE` | `4` | Idle connections kept per dataset. `0` turns the reuse off. |
+| `DDB_DB_POOL_MAX` | `64` | Idle connections kept in total. Each holds about 1 MB, plus up to 2 MB of SQLite page cache. |
+| `DDB_DB_POOL_IDLE_SECONDS` | `60` | Idle connections close after this many seconds. |
+
+Index writes do not checkpoint: their changes stay in `.ddb/dbase.sqlite-wal` until SQLite's
+automatic checkpoint, the last connection closes, a host calls `DDBCheckpoint`, or the host
+exits normally. Thus:
+
+- Copy or back up the whole `.ddb` folder, `dbase.sqlite-wal` included. To copy
+  `dbase.sqlite` alone, call `DDBCheckpoint` (or `DDBReleaseConnections`) first.
+- Never replace `dbase.sqlite` while connections are open. Call `DDBReleaseConnections` before
+  you delete, move or replace a dataset folder. Registry does this.
+
+### Library hosts: map tiles and renders
+
+| Variable | Default | Description |
+|---|---|---|
+| `DDB_RASTER_CACHE_SIZE` | `8` | Idle tilers (or open rasters) kept per file. `0` turns the reuse off. |
+| `DDB_RASTER_CACHE_MAX` | `64` | Idle tilers and open rasters kept in total. |
+| `DDB_RASTER_CACHE_IDLE_SECONDS` | `60` | Idle ones close after this many seconds. |
+| `DDBT_COPC_NODE_CACHE_MB` | ddb-tilers' default | Memory for decoded COPC nodes that point-cloud tiles share. |
+| `DDBT_COPC_TILE_CACHE_MB` | ddb-tilers' default | Memory for encoded point-cloud tiles kept for the next requests. |
+| `DDB_ARTEFACT_CACHE_MB` | `0` | No effect from version 2.13, which keeps no artefact cache (see below). Still accepted, so an older configuration works. |
+
+A kept raster is used again only while the file has the same modification time, size and (on
+Linux and macOS) inode, so a rebuilt COG is opened again.
+
+#### Raster reads and the cache folder
+
+The library keeps no copy of a user's raster:
+
+- A GeoTIFF is read in place after the raster helper has checked it: in its sandbox, `gdal-util`
+  decodes every block of every level once. The statistics of that pass are kept for the first
+  value info.
+- Any other raster (JPEG 2000, a GeoTIFF that fails the check) is read through a copy that the
+  helper writes into `<cache>/requests` (`<cache>` being `cacheDir`). The copy is removed when its
+  reader closes.
+- A raster that is not the output of a build is tiled from a Cloud Optimized GeoTIFF made in
+  `<cache>/requests` and removed when its tiler closes.
+- A photo is tiled from the photo itself: each tile is drawn from the photo's footprint by the
+  helper, and nothing is kept. A tile asked with a formula, bands, a colormap or a rescale is drawn
+  from one COG of the photo, made at the first such request and shared by every tiler of the photo.
+  The COG is removed with the last of them (DroneDB 2.16.1).
+
+The tiles themselves are kept in `<cache>/tiles`. `DDBCleanupCache` removes, by the last change of
+each entry:
+
+| Kind | Where | Default age |
+|---|---|---|
+| Rendered tiles | `<cache>/tiles/<file>/<zoom>/…` | 5 days |
+| Copies of remote rasters | `<cache>/tiles/*.tif` | 7 days |
+| Elevation tiles of the DSM service | `<cache>/dsm_service_cache` | 30 days |
+| Folders of interrupted requests and the library's folders in the temporary folder | `<cache>/requests`, `$TMPDIR/ddb_*` | 2 days |
+| The artefact cache of version 2.12 and earlier | `<cache>/artefacts` | any age |
+
+Its options are a JSON object: `tileDays`, `downloadDays`, `dsmDays`, `tempDays` (0 to 36500) and
+`dryRun` (count, remove nothing). It returns the entries and bytes of each kind. Tile requests run
+it with the default ages once in a thousand requests; the Registry runs it every night
+([`CacheCleanupCron`](/self-hosting/configuration.mdx#cachecleanupcron)). `DDBRegisterProcess`
+removes `<cache>/artefacts` left by an earlier version.
+
+Tiles are PNG, JPEG or WebP. Thumbnails are WebP at quality 80. A JPEG that holds a smaller copy
+of the photo (the MPF preview of DJI cameras and most phones) is thumbnailed from that copy,
+about three times faster.
+
+### Push and Gaussian splats
+
+| Variable | Default | Description |
+|---|---|---|
+| `DDB_VERIFY_PUSH_HASHES` | on | `0` skips the hash check of pushed files when the host verifies the bytes itself. |
+| `DDB_GSPLAT_SH_BITS` | SPZ defaults | Spherical-harmonics bit depth of `ddb gsplat`. One value (`5`) sets `sh1Bits`; two values (`5,4`) set `sh1Bits` and `shRestBits`. Each from `1` to `8`. |
+
+## Commands
+
+<CLIAutogen />

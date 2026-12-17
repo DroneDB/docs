@@ -1,0 +1,99 @@
+---
+title: "Copy, cut & paste"
+description: "Copy or move files within a dataset and copy them to another dataset, and what happens when names are the same."
+hub_feature: [menu:copy, menu:cut, menu:paste, menu:copy-to-another-dataset]
+datasets: [odm/brighton-beach]
+requires: { access: write }
+---
+
+<Clip id="files/copy-paste--flow" />
+
+<Requires />
+
+<TryLive org="odm" ds="brighton-beach"
+         hint="Sign in, select a file and press Ctrl+C. Open a dataset of your own and press Ctrl+V." />
+
+## When to use it
+
+Copy files to make a second version of them. Move files to put them in another folder or dataset.
+You can copy from any dataset that you can read, also a public one, into one where you can write.
+
+## Steps
+
+<Steps>
+
+1. Select one or more files or folders.
+2. Press Ctrl+C (Cmd+C on a Mac), or right-click and click **Copy**. To move the files, press
+   Ctrl+X or click **Cut**.
+
+   <Screenshot id="files/copy-paste--context-menu" />
+
+3. Items that you cut are dimmed in the file list until you paste them or clear the clipboard. A panel at the bottom right shows **Copy** or **Cut**, the source and the items. Click
+   **Clear clipboard** in it to empty it.
+
+   <Screenshot id="files/copy-paste--clipboard-panel" />
+
+4. Open the destination folder. It can be in another dataset: open that dataset in the same browser
+   tab.
+5. Press Ctrl+V, or right-click and click **Paste**.
+6. If files with the same names are in the destination, the **Paste Conflict** window opens. Click
+   **Skip All**, **Overwrite All** or **Cancel**. A move never replaces a file: when you paste a cut into
+   the dataset it comes from, the window asks, file by file, to **Keep both** (the moved file gets a
+   new name) or **Skip**. Items that were not moved stay on the clipboard.
+
+   <Screenshot id="files/copy-paste--conflict" />
+
+</Steps>
+
+A copy stays on the clipboard, so you can paste it again. A cut is used once.
+
+## Copy to another dataset
+
+**Copy to another dataset...** sends files to another dataset without the clipboard, for everyone who can
+read the source. The window is titled **Copy to Another Dataset**. The files stay in the source,
+unless you check **Delete source**.
+
+1. Select the files, right-click and click **Tools** › **Copy to another dataset...**.
+2. Select the **Destination Organization** and the **Destination Dataset**.
+3. Type a **Destination Path (optional)**, for example `folder/subfolder`, or leave it empty for the
+   root folder. Select **Overwrite existing files** if necessary.
+4. Optional: check **Delete source** to remove the files from this dataset after the copy. It shows
+   only with **Read/Write/Delete** access to the source or more, and it is unchecked each time the
+   window opens.
+5. Click **Copy to dataset**. The result says **copied**, or **copied, source deleted**.
+
+<Screenshot id="files/copy-paste--copy-to-dataset" />
+
+A selected folder is copied whole. Files that go with an item (the `.mtl` and textures of a model,
+the parts of a shapefile) are not added: select them too.
+
+## What happens
+
+| Action | Same dataset | Another dataset |
+|---|---|---|
+| Copy, then paste | A copy in the new folder | A copy; the source stays |
+| Cut, then paste | A move | A move; the files leave the source (needs delete access there) |
+| Copy to another dataset | n/a | A copy; the source stays, or the files leave it with **Delete source** |
+
+A copied or moved file keeps its builds, so Hub does not build it again. Files that a build
+waits for (for example the `.mtl` of a model) start it when they arrive.
+
+## Limits & requirements
+
+- Paste and **Copy to another dataset...** need write access to the destination dataset, and read
+  access to the source.
+- **Delete source** needs **Read/Write/Delete** access to the source. A cut pasted into another
+  dataset needs the same on the dataset it was cut from: without it Hub refuses the paste and
+  suggests **Copy**. A move inside one dataset needs write access.
+- You cannot paste into the folder the items come from.
+- The clipboard is kept in the browser tab. It stays after a reload, and it is empty in a new tab.
+- **Copy to another dataset...** is not available while a file of the selection is building.
+- A paste where some items fail shows a summary window with the moved, skipped and failed items.
+
+## Related
+
+- [Folders, rename & delete](/hub-guide/files/folders.mdx)
+- [Import from a URL or another Registry](/hub-guide/files/import.mdx)
+- [Builds: what Hub generates and why](/hub-guide/processing/builds.mdx)
+
+<ForDevelopers api="/docs/developers/api/workflows" apiLabel="Copy and move with the REST API" />

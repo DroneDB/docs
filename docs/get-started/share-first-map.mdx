@@ -1,0 +1,94 @@
+---
+title: "Share your first map"
+description: "Make a dataset visible, then share a link to a map or embed the map in a web page."
+datasets: [odm/brighton-beach]
+requires: { access: write, data: An orthophoto in your dataset }
+---
+
+<Screenshot id="get-started/share-first-map--embed" />
+
+<Requires />
+
+## When to use it
+
+You uploaded an orthophoto and want a customer or a colleague to see it. They do not need an
+account. You send them a link, or you put the map in your web page.
+
+## Who can see a dataset
+
+Each dataset has a **visibility**:
+
+| Visibility | Who can see and download the data |
+|---|---|
+| **Private** (the default) | Only you and the people in your organization. |
+| **Unlisted** | Anybody who has the link. The dataset does not show in lists or searches. |
+| **Public** | Everybody. People can also find the dataset without the link. |
+
+To share a map with people outside your organization, the dataset must be **Unlisted** or
+**Public**. For a customer, **Unlisted** is usually correct.
+
+## Steps
+
+<Steps>
+
+1. Open your dataset on the **Files** tab and click the orthophoto once to select it.
+
+2. Right-click the orthophoto and click **Share/Embed**. You can also click **Share** in the
+   header, at the top right of the page. The window has the name of the file as its title.
+
+3. If the dataset is private, the window says so and shows
+   **Make the dataset Unlisted...**. Click it, then click **Make Unlisted** in the question. The
+   whole dataset becomes **Unlisted**: anyone with a link can open every file in it.
+
+   <Screenshot id="get-started/share-first-map--private" />
+
+4. In the **Share** list, keep **Link**. Click **Copy to clipboard** next to the
+   **Share link** and send the link. It opens the orthophoto on the map.
+
+   <Screenshot id="get-started/share-first-map--link" />
+
+5. To show the map in a web page, select **Embed** in the **Share** list. Copy the code and
+   paste it into the HTML of your page. The code is an `iframe` of 600 × 400 pixels; change
+   `width` and `height` in the code to change its size.
+
+   The embedded map shows the orthophoto without the Hub header. Visitors can zoom and pan.
+
+</Steps>
+
+## Change the visibility later
+
+<Steps>
+
+1. Open the dataset. In the header, after the name of the dataset, click its visibility (for
+   example **Private**).
+
+2. Select **Private**, **Unlisted** or **Public**. The list says what each one means.
+
+   <Screenshot id="get-started/share-first-map--visibility-menu" />
+
+3. Hub asks first. Click **Make Unlisted** (or **Make Private**, **Make Public**).
+
+</Steps>
+
+You can also click **Settings** (the wrench at the top right). In **Sharing**, select the
+**Visibility** and click **Save**. Hub asks the same question before it saves.
+
+<Screenshot id="get-started/share-first-map--settings" />
+
+When you make a dataset private again, links and embeds stop working for people outside your
+organization.
+
+## Try it on a public dataset
+
+The orthophoto of Brighton Beach is public. Open it, right-click `odm_orthophoto.tif` and click
+**Share/Embed** to see the window without changing anything.
+
+<TryLive org="odm" ds="brighton-beach" path="odm_orthophoto/odm_orthophoto.tif" view="map" />
+
+## Related
+
+- [Visibility: public, unlisted, private](/hub-guide/sharing/visibility.mdx)
+- [Share links & embeds](/hub-guide/sharing/links-embeds.mdx): links to other views, point
+  clouds and 3D models
+- [Open Hub data in QGIS](/hub-guide/sharing/qgis.mdx)
+- [OGC services from the Share dialog](/hub-guide/sharing/ogc.mdx)

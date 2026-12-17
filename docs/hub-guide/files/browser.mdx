@@ -1,0 +1,169 @@
+---
+title: "File browser"
+description: "The dataset page: folder tree, grid and list views, the toolbar, detail panel, search, selection and keyboard keys."
+hub_feature: [route:ViewDataset, route:DatasetFolder, menu:open, menu:select-all, menu:upload, menu:refresh, menu:open-3d-tiles]
+datasets: [odm/zoo]
+requires: { access: read }
+---
+
+<Clip id="files/browser--views" />
+
+<Requires />
+
+<TryLive org="odm" ds="zoo" hint="Open the images folder in the tree, then click List in the toolbar." />
+
+## When to use it
+
+The page of a dataset: its folders and files, every viewer and every file action.
+
+## The page
+
+<Screenshot id="files/browser--grid" />
+
+- **Header** (top): the path of the dataset with its visibility. The tagline is not under the name: it shows as the tooltip of the dataset crumb (point at it) and in the [properties](/hub-guide/files/properties.mdx) of the root.
+- **Folder tree** (left): drag its border to change its width. On a large screen it keeps its width, so the file list and the detail panel get the extra room.
+- **Files** tab: the folder selected in the tree, under the toolbar. The **Folder path** above the
+  list goes back to a parent folder.
+- **README** (under the files of the root folder): the `README.md` of the dataset, drawn as a page, with a
+  button on its title to fold it and **Open** to read it in the viewer. A README you folded stays folded, in every
+  dataset, until you open it again: the choice is kept in this browser. A README over 1 MB says so and waits for **Open**. A long one
+  shows its first part. On a short window only the title bar of the README shows, and the text returns when the tab is taller.
+- **Detail panel** (right): a preview of the selected file, its
+  [properties](/hub-guide/files/properties.mdx), **Open**, **Share/Embed**, **Build** and, for a georaster,
+  **Compare to**. **Used in views** lists the [saved views](/hub-guide/viewing/map-views.mdx) that show the file. It starts at the top
+  for each file, and when its file is deleted, moved or extracted away it shows the next selected item. With nothing
+  selected it shows the folder: a bar for each type of file with its size, and a donut of the number of
+  files of each type. Files of no known type are counted by their extension (**.zip**, **.txt**). Click a bar to
+  select the files of that type, for example to download or delete them. A type has the same colour in both charts. On a large screen it grows with the window, to 45 rem,
+  and you can drag it narrower than before.
+  A selection does not open or close the panel, so the tiles keep their places and the list keeps its scroll
+  position. **Details** at the end of the toolbar, or the close button of the panel, opens or closes it. The
+  choice is kept in this browser. When the list changes width, the tile you clicked stays in view.
+- **Map** tab: the files that have coordinates on a map. See [Map viewer](/hub-guide/viewing/map.mdx).
+- **Tasks** tab: the tasks of the dataset, for the members of its organization only. See [Tasks panel & logs](/hub-guide/processing/tasks.mdx).
+
+On a phone, the page has a navigation bar at the bottom with **Browser** (the tree), **Files**,
+**Properties**, **Map** and **Tasks**; the close button of **Properties** goes back to **Files**. On a tablet, the detail panel opens over the list when you select a file: `Esc`, **Close** or **Details**
+close it, and **Details** (in **More** when the toolbar is short of room) opens it again, also with nothing
+selected to show the folder. Long values, such as a path, wrap instead of being cut.
+
+## Steps
+
+<Steps>
+
+1. Click a folder in the tree. The **Files** tab shows its content as a grid of thumbnails. Click a file in
+   the tree, or Ctrl+click several items, and the **Files** tab shows them alone, selected: **Download** and
+   **Share** at the top right of the page act on them.
+2. Click **List** in the toolbar to see the files as rows. Click **Name**, **Type**, **Size**
+   or **Modified** to sort. **Thumbnails** switches the list between thumbnails and small icons.
+
+   <Screenshot id="files/browser--table" />
+
+3. To find a file in any folder, type in **Search files** above the tree and press Enter (`*` is a
+   wildcard, as in `*.json`). Hub says how many results it found, for example **3 results for "*.json"**,
+   or **No files found**. **Clear search**, or Esc, goes back to the tree.
+
+   <Screenshot id="files/browser--search" />
+
+4. A folder with no files says **This folder is empty**. If you can write, it has **Upload** and **Import from
+   URL** buttons. If your access was removed while you browse, the pane says **This folder cannot be read**
+   and offers neither.
+5. Double-click a file, or select it and press Enter, to open it.
+6. Right-click a file or a folder for its actions, in groups, with **Delete** last in red.
+   Right-click an empty area for the folder's actions: **New folder**, **Upload**, **Paste**,
+   **Select all** and **Refresh**. The tree has the same menu: a right-click on a file or a folder of the
+   tree selects it and shows its actions, and a right-click on the dataset at the top of the tree shows
+   the actions of the dataset (**Download** downloads the whole dataset).
+
+   <Screenshot id="files/browser--context-menu" />
+
+</Steps>
+
+## What opens a file
+
+| File | Double-click opens |
+|---|---|
+| Folder | The folder |
+| Orthophoto, elevation model, vector | The [map viewer](/hub-guide/viewing/map.mdx), in a new tab |
+| CAD drawing (DXF, DWG) without a coordinate system | The [drawing viewer](/hub-guide/viewing/drawing.mdx), or the 3D viewer when it has Z values. With a coordinate system, the map |
+| Point cloud, 3D model, 3D Tiles, splat, panorama | Its viewer, in a new tab |
+| Markdown | The [Markdown viewer](/hub-guide/viewing/markdown-pdf.mdx), in a new tab |
+| Text, JSON, CSV | The [text editor](/hub-guide/files/edit-text.mdx) |
+| PDF | The PDF viewer |
+| Photo, video | A lightbox ([photo viewer](/hub-guide/viewing/photos.mdx)) |
+| ZIP or other archive | **Extract Archive**, if you can write. See [Extract archives](/hub-guide/files/archives.mdx) |
+
+**Open** in the toolbar and the context menu does the same, and names the viewer, for example **Open Map**.
+
+## The toolbar
+
+The toolbar keeps the same buttons: **Upload**, **New folder**, **Open**, **Share/Embed**,
+**Rename**, **Delete**, **Select all** and **Clear selection** on the left. On the right are the options of the view
+(**Thumbnails** in the list view, **S**, **M** and **L** in the grid view), **Grid** and **List**, and last **Details** (on a large screen and on a tablet).
+A button that does not apply to the selection is dimmed. Point at it, give it the keyboard focus or tap it, and
+a tooltip says why. A button for something you may not do is not shown: a reader has no **Upload**.
+An option that is on is filled. On a narrow screen, the buttons that do not fit go into **More** (⋮).
+
+The address of the page follows the open folder, so a reload and the **Back** button of the browser keep it. See
+[the address of a folder](/hub-guide/datasets/browse.mdx#the-address-of-a-folder).
+
+Below the toolbar, the path of the open folder starts with the home icon (the root of the dataset). Click a folder of the
+path to go back to it. **Refresh** (⟳), at the right end of the path, loads the open folder again. It is there in every
+folder and on every screen size.
+
+Next to **Refresh**, the page shows how many files and folders the list holds and the size of the files, for example
+`173 files (1.2 GB) and 2 folders`. The size does not include the content of the folders. On a narrow screen this text is
+under the path.
+
+## Selection and keys
+
+| Action | What it does |
+|---|---|
+| Click | Selects one file |
+| Ctrl+click (Cmd+click on a Mac) | Adds or removes a file |
+| Shift+click | Selects a range |
+| **Select all** / **Clear selection** | Selects all the files of the folder, or none |
+| Esc | Clears the selection |
+| Tab | Moves the focus to the file list (the grid or the list is one stop), and out of it |
+| Arrow keys (list) | Move the focus in the grid or the list; Home and End go to the first and the last item, Page Up and Page Down move by several rows. The item that has the focus is selected |
+| Shift+arrow keys | Extend the selection |
+| Ctrl+arrow keys (Cmd on a Mac) | Move the focus without changing the selection |
+| Space / Enter | Toggles the selection of / opens the item that has the focus |
+| Ctrl+A (Cmd+A on a Mac) | Selects all the files of the folder, when the focus is on the page or the list |
+| F2 | Renames the one selected item |
+| Arrow keys (tree) | Move in the tree, expand or collapse a folder |
+| Ctrl+C, Ctrl+X, Ctrl+V | Copy, cut, paste. See [Copy, cut & paste](/hub-guide/files/copy-paste.mdx) |
+| Delete (the delete key on a Mac) | Deletes the selection, after a question |
+
+A selected tile has a tint and an outline; a selected row has a bar on its left.
+
+When you select several items, the detail panel shows a summary instead of one file: **4 items selected**,
+the total size, the types, the first five names and "and N more", with **Download** and **Delete**. The size
+counts the files you selected; it does not count what is inside a selected folder. **Deselect** in the header of
+the panel, next to its close button, clears the selection (of one file too): the panel then shows the folder again.
+
+## Options
+
+| Option | What it does | Default |
+|---|---|---|
+| **Grid** / **List** | The layout of the **Files** tab | Grid |
+| **Thumbnails** | Thumbnails and relative times in the list. A tile shows the whole picture in its square, with a grey margin above and below a landscape photo | On |
+| **S** / **M** / **L** (**Small**, **Medium**, **Large thumbnails**) | The size of the thumbnails of the grid: 128, 192 or 256 px. The list has fixed thumbnails. Hub keeps the choice for this browser | **S**; **M** on a screen 2560 px wide or more |
+| Sort button next to **Search files** | Sorts the tree A→Z or Z→A, folders first | A→Z |
+
+Hub saves the view to your account ([Preferences](/hub-guide/account/preferences.mdx)).
+
+## Limits & requirements
+
+- Read access shows the files; every change (upload, new folder, rename, delete...) needs write access.
+- In a folder of 200 files or more, Hub draws only the rows on the screen.
+- Hub asks for each thumbnail and preview at the size it draws times the pixel ratio of the screen, so they are sharp on a high-DPI screen. The detail panel can be wider than 400 px, and the preview follows its width. When you change the size of the thumbnails, only the tiles in view load again, and each keeps its old image until the new one is there.
+- Saved map views show under the tree, in **Views**. See [Map views & saved views](/hub-guide/viewing/map-views.mdx).
+- Reports show under the tree, in **Reports**. See [Reports](/hub-guide/measure/reports.mdx).
+
+## Related
+
+- [File properties & entry types](/hub-guide/files/properties.mdx)
+- [Folders, rename & delete](/hub-guide/files/folders.mdx)
+- [Download files & ZIP export](/hub-guide/files/download.mdx)
+- [Upload your data](/docs/get-started/upload)

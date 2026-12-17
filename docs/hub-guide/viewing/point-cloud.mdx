@@ -1,0 +1,100 @@
+---
+title: "Point cloud viewer"
+description: "Navigate, colour and measure point clouds in the Potree viewer."
+hub_feature: [route:PointCloud, menu:open-point-cloud]
+datasets: [odm/waterbury]
+requires: { access: read, data: "A point cloud (LAS, LAZ, E57, PTS, XYZ or a point-cloud PLY)" }
+---
+
+<Clip id="viewing/point-cloud--orbit" />
+
+<Requires />
+
+<TryLive org="odm" ds="waterbury" path="odm_georeferencing/odm_georeferenced_model.laz" view="pointcloud"
+         hint="Drag to orbit, right-drag to pan, scroll to zoom." />
+
+## When to use it
+
+Use the point cloud viewer to look at a point cloud in 3D, change how its points are coloured and measure it. Hub streams the points: it loads the coarse points first and adds detail where you look, so a large cloud opens quickly.
+
+<LiveEmbed org="odm" ds="waterbury" path="odm_georeferencing/odm_georeferenced_model.laz" view="pointcloud"
+           poster="viewing/point-cloud--embed" />
+
+## Steps
+
+<Steps>
+
+1. In the file list, double-click a point cloud, or right-click it and choose **Open Point Cloud**. The viewer opens in a new browser tab.
+
+   <Screenshot id="viewing/point-cloud--overview" />
+
+2. Move around the cloud:
+   - Drag with the left mouse button to orbit.
+   - Drag with the right mouse button to pan.
+   - Turn the mouse wheel to zoom.
+   - Double-click a point to fly to it. A double-click on a measurement opens its properties instead.
+   - Click **Fullscreen** (the last button of the view bar) or press `F` to fill the screen; press it again to leave. An embed has the button in a corner of the view. In fly navigation `F` flies down, so use the button.
+
+3. Use the two bars over the view. The toolbar at the top left has the tools, with their names (icons only on a phone): the measuring tools **Point**, **Distance**, **Height** and **Area**, and **Clip volume** with the eraser that removes the clip volumes. The bar at the bottom left sets how the cloud is shown: the views **Top**, **Front**, **Left** and **Right**, **Colour by** and the units. The menu button (top right) opens the side menu, for the advanced settings. Its sections are **Appearance**, **Tools**, **Scene**, **Filters** and **About**. It follows what you do in the two bars.
+
+   <Screenshot id="viewing/point-cloud--menu" />
+
+4. To colour the points, choose a value in **Colour by**: **Colour**, **Elevation**, **Intensity**, **Classification** or **Return number**. The list offers an attribute when the file has it (it can take a moment while the first points load). For other attributes, open **Scene**, click the point cloud in the tree and use **Attribute**.
+
+   <Screenshot id="viewing/point-cloud--attribute" />
+
+5. To look at the cloud from a side, click **Top**, **Front**, **Left** or **Right**. To clip the cloud with a box, click **Clip volume**, then click to place the box (`Esc` or **Cancel** stops placing it). Once there is a box, a choice beside the eraser sets what the boxes do: **Show inside** (the default) shows only the points inside them, **Show outside** hides the points inside them, and **Highlight** shows every point and colours the ones inside them. The eraser, **Remove the clip volumes**, removes the boxes. To change the navigation, open **Tools** in the side menu. Under **Navigation**, choose orbit, fly, helicopter or earth controls.
+
+6. To save the clipped points as a file, click **Export** in the clip volume group (after **Show inside**, **Show outside** and **Highlight**). The dialog **Export clipped points** asks:
+   - **Inside the clip volumes** or **Outside the clip volumes**. It opens on **Outside** when the view shows the outside.
+   - **Save to**: **This dataset, as a new file** (for editors, chosen first) or **My computer**. When only one of them is offered, there is no choice.
+   - **File name**: Hub proposes `<name>_clip.laz`, or a free name such as `<name>_clip (2).laz` in the dataset folder. A name you type always ends in `.laz`. In the dataset you also choose the **Folder** (**Browse** opens the folder tree). When a file has the name, the dialog says **This file exists and will be replaced** and asks before it replaces the file.
+
+   The dialog names the coordinate system of the file, or says that it is in the local coordinates of the cloud. Points that the **Filters** of the side menu hide are exported too. Click **Export**. The progress shows under the toolbar, with **Cancel**. When the file is ready, **Export ready** names the download, or says **Saved in the dataset** with the path of the new file. A failure stays under the toolbar until you click **Dismiss**.
+
+   <Screenshot id="viewing/point-cloud--clip-export" />
+
+7. To measure, click **Point**, **Distance**, **Height** or **Area** in the toolbar. Click the points; double-click, right-click or press `Enter` to finish, and `Esc` to cancel. For the other tools (angle, circle, volume), open **Tools** in the side menu. See [Measurements in 3D](/hub-guide/measure/3d.mdx). With a measurement in the view, the toolbar also has **Undo** (`Ctrl+Z`) and **Redo** (`Ctrl+Y`), which undo and redo adding and deleting a measurement.
+
+</Steps>
+
+## Options
+
+| Option | Where | What it does |
+|---|---|---|
+| **Units** | Bottom bar | **Metric (m)** or **Imperial (ft)** for the measurements. The map uses the same setting |
+| **Point budget** | **Appearance** | The most points drawn at one time. A lower value is faster |
+| **Field of view** | **Appearance** | The angle of the camera |
+| **Eye-Dome-Lighting** | **Appearance** | Shading that makes the shape of the points easier to see. Off when the viewer opens |
+| **Point size**, **Opacity** | **Scene**, point cloud | The size and the transparency of the points |
+| **Colour by** | Bottom bar | How the points are coloured: **Colour**, **Elevation**, **Intensity**, **Classification** or **Return number** |
+| **Attribute** | **Scene**, point cloud | The same, with every attribute of the file |
+| **Clip volume**, **Remove the clip volumes**, **Show inside** / **Show outside** / **Highlight** | Toolbar | Places a box that shows only the points inside it, hides them or colours them, and removes the boxes |
+| **Top**, **Front**, **Left**, **Right** | Bottom bar | Looks at the point cloud from that side |
+| **Export** | Toolbar, clip volume group | Saves the points inside or outside the clip boxes as a LAZ file, to your computer or as a new file of the dataset |
+| **Clipping** | **Tools** | Shows only the points inside or outside a box or a polygon |
+| **Classification**, **Returns** | **Filters** | Shows or hides the classes and the returns of a LiDAR cloud |
+
+## Limits & requirements
+
+- The point cloud opens after its build is done. Until then the viewer says that the file is still being processed. See [Builds](/hub-guide/processing/builds.mdx).
+- The viewer needs a browser with WebGL. On phones and tablets it draws fewer points.
+- On a high-DPI screen the viewer draws at the pixel ratio of the screen, up to 2x. A point keeps its size on the screen, and the lines and labels of the measurements grow with the window, from 12 to 18 px for the labels, so they stay readable on a large screen.
+- Everyone who can read the dataset can measure. To save measurements you need write access.
+- **Export** writes every point inside (or outside) the boxes at full resolution, not only the points that the viewer shows. The file is LAZ (LAS 1.4, compressed), in the coordinate system of the built cloud: a cloud in longitude and latitude is exported in UTM. With the side menu method **Inside all**, a point must be inside every box.
+- Only boxes are exported. While a clip polygon exists, **Export** is off: remove the polygons to export the boxes. **Export** is also off while you place a box and while an export runs.
+- To save in the dataset you need write access, and the file counts in the storage quota of the owner. A download is limited by the export size limit of the server: a larger clip fails, so use smaller clip volumes or download the original file.
+- If you cannot open the tasks of the dataset, keep the page open until the download starts.
+
+## Related
+
+- [Measurements in 3D](/hub-guide/measure/3d.mdx)
+- [3D viewer](/hub-guide/viewing/3d-viewer.mdx): the same point cloud on a globe, with rasters and vectors
+- [Map viewer](/hub-guide/viewing/map.mdx)
+- [Open Hub data in QGIS](/hub-guide/sharing/qgis.mdx)
+
+<ForDevelopers api="/docs/developers/api/workflows">
+
+Hub builds a COPC file (`copc/cloud.copc.laz`) from each point cloud and the viewer reads it with HTTP range requests. The viewer is Potree 1.8.
+
+</ForDevelopers>

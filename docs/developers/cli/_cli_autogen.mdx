@@ -1,0 +1,680 @@
+### 3dtiles
+
+```
+Generate OGC 3D Tiles (tileset.json + b3dm) from 3D models (OBJ/GLTF/GLB/PLY/STL) using Obj2Tiles.
+Usage:
+  ddb 3dtiles model.obj [output_dir] [args]
+
+  -i, --input arg       Model to process (OBJ/GLTF/GLB/PLY/STL)
+  -o, --output arg      Output 3D Tiles directory (defaults to a 3dtiles/ 
+                        folder next to the input)
+      --lat arg         Latitude of the model origin (WGS84). With --lon, 
+                        forces a georeferenced tileset
+      --lon arg         Longitude of the model origin (WGS84). With --lat, 
+                        forces a georeferenced tileset
+      --alt arg         Altitude of the model origin in meters (used with 
+                        --lat/--lon) (default: 0)
+      --local           Force a non-georeferenced (local) tileset, skipping 
+                        sidecar auto-detection
+      --force-defaults  Skip face-count heuristic and use default Obj2Tiles 
+                        parameters (divisions=3, lods=3, octree=true) for 
+                        testing
+      --overwrite       Replace the output if it already exists
+  -h, --help            Print help
+      --debug           Show debug output
+
+```
+
+### add
+
+```
+Add files and directories to an index.
+Usage:
+  ddb add *.JPG [args] [PATHS]
+
+  -w, --working-dir arg  Working directory (default: .)
+  -p, --paths arg        Paths or shell-style glob patterns to add to index 
+                         (e.g. *.JPG, **/*.tif)
+  -h, --help             Print help
+      --debug            Show debug output
+
+```
+
+### align
+
+```
+Align a GeoTIFF (ortho or DEM) to a reference GeoTIFF, correcting georeferencing offset.
+Usage:
+  ddb align -i source.tif -r reference.tif -o aligned.tif
+
+  -i, --input arg      Source GeoTIFF to align
+  -r, --reference arg  Reference GeoTIFF (ground truth, more accurate)
+  -o, --output arg     Output aligned GeoTIFF (in the CRS and at the 
+                       resolution of the source)
+  -m, --mode arg       similarity (default) | translation (default: 
+                       similarity)
+      --validate       Only validate inputs; do not align
+      --no-seed        Disable phase-correlation seed (slower NCC search)
+      --overwrite      Replace the output if it already exists
+  -h, --help           Print help
+      --debug          Show debug output
+
+```
+
+### bm3d
+
+```
+Generate bm3d multiresolution model files from 3D models (OBJ/PLY/STL/GLTF/GLB).
+Usage:
+  ddb bm3d model.obj [output.bm3d] [args]
+
+  -i, --input arg   File to process
+  -o, --output arg  bm3d output file
+      --overwrite   Replace the output if it already exists
+  -h, --help        Print help
+      --debug       Show debug output
+
+```
+
+### build
+
+```
+Build DroneDB files for efficient streaming over a network.
+Usage:
+  ddb build [-p path/to/file.laz] [--output out_dir] [--threads n] [args]
+
+  -o, --output arg       Output folder (default: .ddb/build)
+  -p, --path arg         File to process
+  -w, --working-dir arg  Working directory (default: .)
+  -f, --force            Force rebuild
+      --threads arg      Most threads one build may use, 1 to 4096 
+                         (default: the DDB_BUILD_THREADS budget)
+  -h, --help             Print help
+      --debug            Show debug output
+
+```
+
+### cleanup
+
+```
+Remove DB entries whose files no longer exist and orphaned build artifacts.
+Usage:
+  ddb cleanup [-w working-dir]
+
+  -w, --working-dir arg  Working directory (default: .)
+  -h, --help             Print help
+      --debug            Show debug output
+
+```
+
+### clone
+
+```
+Clone a repository into a new directory
+
+Clones a repository into a newly created directory.
+Usage:
+  ddb clone (tag|url) folder [args]
+
+  -t, --target arg  Repository tag or full url
+  -f, --folder arg  Target folder (default: "")
+  -k, --insecure    Disable SSL certificate verification
+  -h, --help        Print help
+      --debug       Show debug output
+
+```
+
+### cog
+
+```
+Build a Cloud Optimized GeoTIFF from a georeferenced raster (GeoTIFF, JPEG 2000, ...).
+Usage:
+  ddb cog cog.tif input.tif [args]
+
+  -o, --output arg  Output Cloud Optimized GeoTIFF
+  -i, --input arg   Input georeferenced raster (GeoTIFF, JPEG 2000, ...) to 
+                    process
+      --overwrite   Replace the output if it already exists
+  -h, --help        Print help
+      --debug       Show debug output
+
+```
+
+### contour
+
+```
+Generate contour lines (GeoJSON) from a DEM/DSM/DTM raster.
+Usage:
+  ddb contour [options] input.tif [args]
+
+      --input arg     Input single-band raster (DEM/DSM/DTM)
+  -o, --output arg    Output GeoJSON file (default: stdout)
+  -i, --interval arg  Vertical interval between contour levels (raster 
+                      units) (default: 0)
+  -n, --count arg     Target number of contour levels (used when --interval 
+                      is 0) (default: 0)
+  -b, --base arg      Reference base elevation (default: 0)
+      --min arg       Drop contours below this elevation
+      --max arg       Drop contours above this elevation
+  -s, --simplify arg  Geometry simplification tolerance (raster CRS units) 
+                      (default: 0)
+      --band arg      1-based raster band index (default: 1)
+  -h, --help          Print help
+      --debug         Show debug output
+
+```
+
+### copc
+
+```
+Build a COPC (Cloud Optimized Point Cloud) file from point cloud inputs.
+Usage:
+  ddb copc outdir/ *.las [args]
+
+  -o, --output arg  Output directory where to store the COPC file 
+                    (cloud.copc.laz)
+  -i, --input arg   File(s) to process
+      --overwrite   Replace the output if it already exists
+  -h, --help        Print help
+      --debug       Show debug output
+
+```
+
+### delta
+
+```
+Generate delta between two ddb databases
+
+Outputs the delta that applied to target turns it into source
+Usage:
+  ddb delta source target [args]
+
+  -s, --source arg  Source ddb
+  -t, --target arg  Target ddb (default: .)
+  -f, --format arg  Output format (text|json) (default: text)
+  -h, --help        Print help
+      --debug       Show debug output
+
+```
+
+### geoproj
+
+```
+Project images to georeferenced rasters
+Usage:
+  ddb geoproj output/ *.JPG
+       geoproj -o output/ *.JPG [args]
+
+  -o, --output arg  Output path (file, or directory: one that exists or 
+                    ends with /)
+  -i, --images arg  Images to project
+  -s, --size arg    Output image size (size[%]|0) (default: 100%)
+      --overwrite   Replace the output if it already exists
+  -h, --help        Print help
+      --debug       Show debug output
+
+```
+
+### gsplat
+
+```
+Convert a Gaussian Splat (.ply, .splat or .spz) to the compressed .spz format, or export the training data of a splat from an ODM project.
+Usage:
+  ddb gsplat input.{ply|splat|spz} [output.spz]
+       gsplat --training-data <output folder> [--max-image-size <pixels>] [--max-points <count>] <ODM project folder> [args]
+
+  -i, --input arg           Gaussian Splat file to convert (.ply, .splat or 
+                            .spz), or with --training-data the ODM project 
+                            folder
+  -o, --output arg          Output .spz file (default: the input with the 
+                            .spz extension; a .spz input needs another 
+                            path)
+      --training-data arg   Write the training data of a Gaussian splat 
+                            from the outputs of an ODM project 
+                            (cameras.json, odm_report/shots.geojson, 
+                            images/, odm_georeferencing/coords.txt and its 
+                            point cloud) into this folder, which must be 
+                            new or empty and apart from the project: a 
+                            COLMAP model (sparse/0), the images (images/) 
+                            and georef.json, which makes a splat trained 
+                            from it and put next to it georeferenced
+      --max-image-size arg  With --training-data: longest side in pixels of 
+                            the exported images (default: the originals)
+      --max-points arg      With --training-data: most points of the sparse 
+                            model (at most 10000000) (default: 100000)
+      --overwrite           Replace the output if it already exists
+  -h, --help                Print help
+      --debug               Show debug output
+
+```
+
+### info
+
+```
+Retrieve information about files and directories
+Usage:
+  ddb info *.JPG [args]
+
+  -i, --input arg     File(s) to examine
+  -o, --output arg    Output file to write results to (default: stdout)
+  -f, --format arg    Output format (text|json|geojson) (default: text)
+      --geometry arg  Geometry to output (for geojson format only) 
+                      (auto|point|polygon) (default: auto)
+      --with-hash     Compute SHA256 hashes
+  -h, --help          Print help
+      --debug         Show debug output
+
+```
+
+### init
+
+```
+Initialize an index. If a directory is not specified, initializes the index in the current directory
+Usage:
+  ddb init [args] [DIRECTORY]
+
+  -w, --working-dir arg  Working directory (default: .)
+      --from-scratch     Create the index database from scratch instead of 
+                         using a prebuilt one (slower)
+  -h, --help             Print help
+      --debug            Show debug output
+
+```
+
+### list
+
+```
+List indexed files and directories
+Usage:
+  ddb list *.JPG [args]
+
+  -i, --input arg        File(s) to list
+  -o, --output arg       Output file to write results to (default: stdout)
+  -w, --working-dir arg  Working directory (default: .)
+  -f, --format arg       Output format (text|json) (default: text)
+  -h, --help             Print help
+      --debug            Show debug output
+
+```
+
+### login
+
+```
+Authenticate with a registry.
+Usage:
+  ddb login [args]
+
+      --server arg    Registry server to authenticate to (default: 
+                      hub.dronedb.app)
+  -u, --username arg  Username
+  -p, --password arg  Password
+  -k, --insecure      Disable SSL certificate verification
+  -h, --help          Print help
+      --debug         Show debug output
+
+```
+
+### logout
+
+```
+Logout from all registries. To logout from a single registry, use the --server option.
+Usage:
+  ddb logout [args]
+
+      --server arg  Registry server to logout from (default: 
+                    hub.dronedb.app)
+  -h, --help        Print help
+      --debug       Show debug output
+
+```
+
+### mask
+
+```
+Mask orthophoto borders making them transparent.
+Usage:
+  ddb mask input.tif [-o output.tif] [-n 15] [-w] [-c r,g,b] [args]
+
+  -i, --input arg   Input GeoTIFF file
+  -o, --output arg  Output GeoTIFF file (default: <input>_masked.tif) 
+                    (default: "")
+  -n, --near arg    Tolerance in grey levels (default: 15)
+  -w, --white       Search for white borders instead of black
+  -c, --color arg   Custom color r,g,b (e.g. 0,0,0) (default: "")
+      --overwrite   Replace the output if it already exists
+  -h, --help        Print help
+      --debug       Show debug output
+
+```
+
+### merge-multispectral
+
+```
+Merge single-band raster files into a multi-band GeoTIFF.
+Usage:
+  ddb merge-multispectral -o output.tif band1.tif band2.tif ... [args]
+
+  -o, --output arg  Output Cloud Optimized GeoTIFF path
+      --validate    Only validate inputs, don't merge
+  -i, --input arg   Input single-band raster files
+      --overwrite   Replace the output if it already exists
+  -h, --help        Print help
+      --debug       Show debug output
+
+```
+
+### meta
+
+```
+Manage database metadata
+Usage:
+  ddb meta [add|set|rm|get|unset|ls|dump|restore] [key|ID] [data] [-p path] [args]
+
+  -c, --command arg      Command
+  -k, --key arg          Metadata key/ID (default: "")
+  -p, --path arg         Path to associate metadata with (default: "")
+  -d, --data arg         Data string|number|JSON to set (default: "")
+  -w, --working-dir arg  Working directory (default: .)
+  -f, --format arg       Output format (text|json) (default: text)
+  -h, --help             Print help
+      --debug            Show debug output
+
+```
+
+### move
+
+```
+Move or rename a file or directory of a dataset, on the disk and in the index. The metadata of the entries moves with them
+Usage:
+  ddb move image1.JPG photos/image1.JPG [args] SOURCE DEST
+
+  -w, --working-dir arg  Working directory (default: .)
+  -s, --source arg       The file or folder to move
+  -d, --dest arg         Where to move it to (an existing folder takes it 
+                         in)
+  -h, --help             Print help
+      --debug            Show debug output
+
+```
+
+### password
+
+```
+Manage database passwords
+Usage:
+  ddb password [a,append|v,verify|c,clear] [password] [args]
+
+  -w, --working-dir arg  Working directory (default: .)
+  -c, --command arg      Command to execute
+  -a, --argument arg     Command argument (default: "")
+  -h, --help             Print help
+      --debug            Show debug output
+
+```
+
+### pull
+
+```
+Pulls changes from a remote repository.
+Usage:
+  ddb pull
+
+  -r, --remote arg   The remote Registry (default: "")
+  -t, --keep-theirs  Keep changes from remote registry and override local 
+                     ones
+  -o, --keep-ours    Keep local changes override remote ones
+  -k, --insecure     Disable SSL certificate verification
+  -h, --help         Print help
+      --debug        Show debug output
+
+```
+
+### push
+
+```
+Pushes changes to a remote repository.
+Usage:
+  ddb push [remote] [args]
+
+  -r, --remote arg  The remote Registry (default: "")
+  -k, --insecure    Disable SSL certificate verification
+  -h, --help        Print help
+      --debug       Show debug output
+
+```
+
+### remove
+
+```
+Remove files and directories from an index. The filesystem is left unchanged (actual files and directories will not be removed)
+Usage:
+  ddb rm image1.JPG image2.JPG [...] [args] [PATHS]
+
+  -w, --working-dir arg  Working directory (default: .)
+  -p, --paths arg        Paths to remove from index (files or directories)
+  -h, --help             Print help
+      --debug            Show debug output
+
+```
+
+### rescan
+
+```
+Re-process indexed files (all, or the given ones) to update metadata.
+
+Useful when upgrading DroneDB to a version that extracts more metadata or supports new file types.
+
+Valid type filters: generic, geoimage, georaster, pointcloud, image, dronedb, markdown, video, geovideo, model, panorama, geopanorama, vector, gaussiansplat, tiles3d
+Usage:
+  ddb rescan [args] [PATHS]
+
+  -w, --working-dir arg    Working directory (default: .)
+  -t, --type arg           Entry types to rescan (comma-separated). Valid 
+                           types: generic, geoimage, georaster, pointcloud, 
+                           image, dronedb, markdown, video, geovideo, 
+                           model, panorama, geopanorama, vector, 
+                           gaussiansplat, tiles3d (default: "")
+  -e, --ext arg            File extensions to rescan (comma-separated, e.g. 
+                           dwg,dxf). Combined with --type, an entry must 
+                           match both (default: "")
+      --continue-on-error  Continue processing if an error occurs
+  -p, --paths arg          Files or folders to rescan (a folder rescans the 
+                           files below it). Default: all
+  -h, --help               Print help
+      --debug              Show debug output
+
+```
+
+### search
+
+```
+Search indexed files and directories
+Usage:
+  ddb search '*file*' [args]
+
+  -q, --query arg        Search query
+  -w, --working-dir arg  Working directory (default: .)
+  -f, --format arg       Output format (text|json) (default: text)
+  -h, --help             Print help
+      --debug            Show debug output
+
+```
+
+### setexif
+
+```
+Modify EXIF values in files.
+Usage:
+  ddb setexif *.JPG [args]
+
+  -i, --input arg    File(s) to modify
+      --gps-alt arg  Set GPS Altitude (decimal degrees)
+      --gps-lon arg  Set GPS Longitude (decimal degrees)
+      --gps-lat arg  Set GPS Latitude (decimal degrees)
+      --gps arg      Set GPS Latitude,Longitude,Altitude (decimal degrees, 
+                     comma separated)
+  -h, --help         Print help
+      --debug        Show debug output
+
+```
+
+### share
+
+```
+Share files and folders to a registry
+Usage:
+  ddb share *.JPG [args]
+
+  -i, --input arg        Files, directories and glob patterns to share 
+                         (e.g. *.JPG, **/*.tif)
+  -t, --tag arg          Tag to use (organization/dataset or 
+                         server[:port]/organization/dataset) (default: 
+                         hub.dronedb.app//)
+  -p, --password arg     Optional password to protect dataset (default: "")
+  -s, --server arg       Registry server to share dataset with (alias of: 
+                         -t <server>//)
+  -q, --quiet            Do not display progress
+  -k, --insecure         Disable SSL certificate verification
+      --non-interactive  Do not prompt for credentials. Uses DDB_USERNAME 
+                         and DDB_PASSWORD env vars if available.
+  -h, --help             Print help
+      --debug            Show debug output
+
+```
+
+### stac
+
+```
+Generate STAC catalogs
+Usage:
+  ddb stac
+
+  -w, --working-dir arg         Working directory (default: .)
+  -p, --path arg                Entry path to generate a STAC item for 
+                                (which must be part of the DroneDB index) 
+                                (default: "")
+      --stac-catalog-root arg   STAC Catalog absolute URL (default: "")
+      --stac-collection-root arg
+                                STAC Collection absolute URL (default: .)
+      --id arg                  Set STAC id explicitely instead of using 
+                                the directory name (default: "")
+  -h, --help                    Print help
+      --debug                   Show debug output
+
+```
+
+### stamp
+
+```
+Generate a stamp of the current index.
+Usage:
+  ddb stamp
+
+  -w, --working-dir arg  Working directory (default: .)
+  -f, --format arg       Output format (text|json) (default: text)
+  -h, --help             Print help
+      --debug            Show debug output
+
+```
+
+### status
+
+```
+Show files and directories index status compared to the filesystem
+Usage:
+  ddb status [directory] [args]
+
+  -w, --working-dir arg  Working directory (default: .)
+  -h, --help             Print help
+      --debug            Show debug output
+
+```
+
+### sync
+
+```
+Sync files and directories in the index with changes from the filesystem
+Usage:
+  ddb sync
+
+  -w, --working-dir arg  Working directory (default: .)
+  -h, --help             Print help
+      --debug            Show debug output
+
+```
+
+### system
+
+```
+Manage ddb
+
+Commands:
+	clean	Cleanup user cache files
+
+Usage:
+  ddb system COMMAND
+
+  -c, --command arg  Command (default: "")
+  -h, --help         Print help
+      --debug        Show debug output
+
+```
+
+### tag
+
+```
+Gets or sets the dataset tag.
+Usage:
+  ddb tag [tag] [args]
+
+  -t, --tag arg  New tag (default: "")
+  -h, --help     Print help
+      --debug    Show debug output
+
+```
+
+### thumbs
+
+```
+Generate thumbnails for images and rasters
+Usage:
+  ddb thumbs [image.tif | *.JPG] -o [thumb.jpg | output/] [args]
+
+  -i, --input arg   File(s) to process
+  -o, --output arg  Output file or directory where to store thumbnail(s)
+  -s, --size arg    Size of the largest side of the images (default: 512)
+      --use-crc     Use CRC for output filenames
+      --overwrite   Replace the output if it already exists
+  -h, --help        Print help
+      --debug       Show debug output
+
+```
+
+### tile
+
+```
+Generate tiles for GeoTIFFs, GeoImages and COPC point clouds
+Usage:
+  ddb tile [geo.tif | image.jpg | cloud.copc.laz | https://host.com/cog.tif | https://host.com/image.jpg | https://host.com/cloud.copc.laz] [output directory] [args]
+
+  -i, --input arg   Path or URL to file to tile
+  -o, --output arg  Output directory where to store tiles (default: 
+                    {filename}_tiles/)
+  -f, --format arg  Output format (text|json) (default: text)
+  -z arg            Zoom levels, either a single zoom level "N" or a range 
+                    "min-max" or "auto" to generate all zoom levels 
+                    (default: auto)
+  -x arg            Generate a single tile with the specified coordinate 
+                    (XYZ, unless --tms is used). Must be used with -y 
+                    (default: auto)
+  -y arg            Generate a single tile with the specified coordinate 
+                    (XYZ, unless --tms is used). Must be used with -x 
+                    (default: auto)
+  -s, --size arg    Tile size (default: 256)
+      --tms         Generate TMS tiles instead of XYZ
+      --overwrite   Replace the output if it already exists
+  -h, --help        Print help
+      --debug       Show debug output
+
+```
+

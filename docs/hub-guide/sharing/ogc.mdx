@@ -1,0 +1,91 @@
+---
+title: OGC services from the Share dialog
+description: Copy the WMS, WMTS, WFS, WCS and OGC API URLs of a file or a folder, and see how to use them in QGIS, ArcGIS Pro and GDAL.
+hub_feature: []
+datasets: [odm/brighton-beach, odm/vector]
+requires: { access: read, data: A georaster or a vector }
+---
+
+<Screenshot id="sharing/ogc--wfs-vector" />
+
+<Requires />
+
+<TryLive org="odm" ds="vector" path="civil_war/civil_war_by_campaign.kmz" view="map"
+         hint="In the file browser, right-click the KMZ, click Share/Embed and select Share: WFS (Web Feature Service)." />
+
+## When to use it
+
+GIS programs and web maps speak the OGC standards. Every dataset of Hub offers them for its georasters and
+vectors. Copy a service URL from the Share dialog and add it to QGIS, ArcGIS Pro, GeoServer, OpenLayers or
+any other OGC client.
+
+## Steps
+
+<Steps>
+
+1. Right-click a file or a folder and click **Share/Embed**. For a folder, the window is **Share Folder**.
+
+2. Open the **Share** list. The services are under **OGC services**. A service that the file or folder cannot
+   offer is greyed out, with the reason under it, and you cannot select it.
+
+3. Select a service. The window shows its URLs. Click the copy button of the URL you need, usually the
+   **GetCapabilities URL**.
+
+4. Click the question mark next to the list (**How to use this service**). The window shows what the service
+   returns and the steps for QGIS, ArcGIS Pro and GDAL, with your URL.
+
+   <Screenshot id="sharing/ogc--hints" />
+
+5. Follow the steps in your program.
+
+</Steps>
+
+## Services
+
+| Service | Gives | For |
+|---|---|---|
+| **WMS (Web Map Service)** | Map images, rendered by the server | Georasters only (**WMS is only available for GeoRaster entries.** for a vector) |
+| **WMTS (Web Map Tile Service)** | Ready-made map tiles | Georasters, and vectors as vector tiles through the tile template (use WFS or OGC API Features for their features) |
+| **WFS (Web Feature Service)** | The vector features themselves | Vectors only |
+| **WCS (Web Coverage Service)** | The raster values, for example as GeoTIFF | Georasters only |
+| **OGC API Features** | Vector features as JSON (GeoJSON) | Vectors, from a file (not from a folder) |
+| **OGC API Tiles** | Tiles, through the newer OGC API | Georasters and vectors, from a file (not from a folder) |
+
+The window shows the URLs that the service has, for example **GetCapabilities URL**, **Landing page**,
+**Collections**, **RESTful tile template**, **GetMap (sample)**, **GetFeature (sample)** or **GetCoverage
+(sample)**. A *sample* URL is an example request. Replace its placeholders, such as the bounding box of
+GetMap, before you use it. The **RESTful tile template** uses the tile matrix set `GoogleMapsCompatible`
+and the real path of the file, as `GetCapabilities` of the service does. The **GetCoverage (sample)**
+asks for the whole raster at its full resolution (`SCALESIZE`, keeping the aspect ratio), as long as the
+size is within the WCS limit of the server (a budget of 8192 × 8192 pixels by default; for a larger raster the
+sample asks for a size within it). The WCS gives the native size of the raster, so a client such as QGIS
+or GDAL reads the whole coverage.
+
+For a multispectral raster, WMS also offers index styles such as NDVI, when the bands allow them.
+
+## Limits & requirements
+
+- Only georasters and vectors can be shared through OGC services. For other files, all the OGC services are
+  greyed out.
+- Share a folder to get one service for all the georasters and vectors in it. The Share dialog shares one
+  file or one folder; it has no services for a whole dataset.
+- For a private dataset, the window shows **Make the dataset Unlisted...**. Hub asks first: the whole
+  dataset becomes **Unlisted** (see [Visibility](/hub-guide/sharing/visibility.mdx)). Programs can also sign in with your user name and
+  password (Basic authentication).
+
+## Related
+
+- [Open Hub data in QGIS](/hub-guide/sharing/qgis.mdx)
+- [Share links & embeds](/hub-guide/sharing/links-embeds.mdx)
+- [STAC catalog](/hub-guide/sharing/stac.mdx)
+
+<ForDevelopers api="/docs/developers/ogc" apiLabel="OGC services reference">
+
+The services of a dataset are under `https://hub.dronedb.app/orgs/<org>/ds/<dataset>/`. For example, the WMS
+capabilities of the public showcase dataset odm/brighton-beach:
+
+```text
+https://hub.dronedb.app/orgs/odm/ds/brighton-beach/wms?service=WMS&request=GetCapabilities&version=1.3.0
+```
+
+</ForDevelopers>

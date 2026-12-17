@@ -1,0 +1,427 @@
+# Shots of the Hub guide → Processing pages (docs/hub-guide/processing/*.mdx).
+#
+# Demo inputs that reset-demo.mjs must create in the organization acme-surveys (private, owner docsdemo):
+#   builds          (dataset)  orthophoto.tif           a copy of odm/brighton-beach odm_orthophoto/odm_orthophoto.tif (built)
+#                              house.obj                an OBJ uploaded WITHOUT its house.mtl (build "Waiting for files")
+#                              broken.obj               an OBJ with a face that names a missing vertex (build "Failed")
+#   photogrammetry  (dataset)  images/*.JPG             the 18 images of odm/brighton-beach images/
+#   multispectral   (dataset)  bands/IMG_0180_1.tif … bands/IMG_0180_5.tif
+#                                                       the five band files of one capture of odx/micasense images/
+#   align           (dataset)  orthos/sheffield-park-1.tif, orthos/sheffield-park-2.tif
+#                                                       odm_orthophoto/odm_orthophoto.tif of odm/sheffield-park-1 and -2
+#   mask-borders    (dataset)  ortho-black-border.tif, ortho-black-border_masked.tif
+#                                                       the Brighton Beach orthophoto with a real black border and its
+#                                                       masked copy (local/generate-data.sh mask-borders)
+#
+# The Photogrammetry shots need a processing node: the local Registry of media-capture/local has one (NodeODX
+# `local`); without a node the "Run Photogrammetry" button is hidden. The clip starts a Fast Orthophoto run of the
+# 18 images (about 2.5 minutes locally); capture processing/photogrammetry--progress right after it and
+# processing/photogrammetry--results when the task has ended. It uses processing quota on a real node: capture it
+# only when it changes. A running task shows a duration of 90 minutes or more: the page clock of the capture
+# starts 90 minutes after the last demo reset.
+#
+# Folders are clicked in the tree ([aria-label='Folders']) and files by their tile ([role='option']:has-text(...)):
+# the accessible names of the tiles and tabs start with their icon glyph. Context menu entries are menu items:
+# select them by role and name.
+
+# ---- Builds -------------------------------------------------------------------------------------------------
+
+- id: processing/builds--badges
+  type: screenshot
+  alt: File browser with a failed build badge on broken.obj and a Waiting for files badge on house.obj
+  page: hub-guide/processing/builds
+  url: /r/acme-surveys/builds
+  base: hub
+  auth: demo
+  waitFor:
+    # the tile of a failed build shows its file icon as soon as its thumbnail does not load
+    selector: "[role='option']:has-text('broken.obj') i.icon-file"   # the file icon; no name to select it by
+    networkIdle: true
+    extraMs: 1000
+  actions: []                           # the reason of a badge is a browser tooltip (title): not in a screenshot
+  highlight: null
+  crop: { x: 0, y: 0, width: 1440, height: 360 }
+  blocked: null
+
+- id: processing/builds--details-panel
+  type: screenshot
+  alt: Details panel of an OBJ whose build waits for its .mtl file
+  page: hub-guide/processing/builds
+  url: /r/acme-surveys/builds
+  base: hub
+  auth: demo
+  waitFor:
+    selector: "text=house.obj"
+    networkIdle: true
+  actions:
+    - click: "text=house.obj"           # file browser items have no aria-label: visible text
+    - wait: "text=Waiting for files"
+  highlight: "text=Waiting for files"
+  crop: "[aria-label='File details']"
+  blocked: null
+
+- id: processing/builds--rebuild
+  type: screenshot
+  alt: The Rebuild File window with the Rebuild Anyway button
+  page: hub-guide/processing/builds
+  url: /r/acme-surveys/builds
+  base: hub
+  auth: demo
+  waitFor:
+    selector: "text=orthophoto.tif"
+    networkIdle: true
+  actions:
+    - click: "text=orthophoto.tif"
+    - click: "role=button[name='Build']"
+    - wait: "role=dialog[name='Rebuild File']"
+  highlight: "role=button[name='Rebuild Anyway']"
+  crop: "role=dialog[name='Rebuild File']"
+  blocked: null
+
+- id: processing/builds--download-menu
+  type: screenshot
+  alt: The Tools menu of an orthophoto with Download COG
+  page: hub-guide/processing/builds
+  url: /r/odm/brighton-beach
+  base: hub
+  auth: none
+  waitFor:
+    selector: "[aria-label='Files'] [role='option']"
+    networkIdle: true
+  actions:
+    - click: "[aria-label='Folders'] >> text=odm_orthophoto"
+    - wait: 1500
+    - rightClick: "[role='option']:has-text('odm_orthophoto.tif')"
+    - hover: "role=menuitem[name='Tools']"
+    - wait: "role=menuitem[name='Download COG']"
+  highlight: "role=menuitem[name='Download COG']"
+  crop: null
+  blocked: null
+
+# ---- Photogrammetry -----------------------------------------------------------------------------------------
+
+- id: processing/photogrammetry--run
+  type: clip
+  alt: Start photogrammetry on the 18 images of a folder and follow the task in the Tasks tab
+  page: hub-guide/processing/photogrammetry
+  url: /r/acme-surveys/photogrammetry
+  base: hub
+  auth: demo
+  waitFor:
+    selector: "[role='tab']:has-text('Tasks')"
+    networkIdle: true
+  actions:
+    - click: "[role='tab']:has-text('Tasks')"
+    - click: "role=button[name='Run Photogrammetry']"
+    - fill: { selector: "#task-history-image-folder", value: images }
+    - click: "[aria-labelledby='task-history-processing-profile-label']"
+    - click: "role=option[name='Fast Orthophoto']"
+    - click: "role=button[name='Start']"
+    - wait: "text=Photogrammetry (NodeODX)"
+    - wait: 15000                        # the recording is trimmed by encode.sh; the run itself takes minutes
+  highlight: "role=button[name='Run Photogrammetry']"
+  maxSeconds: 40
+  blocked: null
+  youtubeId: null
+
+- id: processing/photogrammetry--tasks-button
+  type: screenshot
+  alt: The Tasks tab of a dataset with the Run Photogrammetry button
+  page: hub-guide/processing/photogrammetry
+  url: /r/acme-surveys/photogrammetry
+  base: hub
+  auth: demo
+  waitFor:
+    selector: "[role='tab']:has-text('Tasks')"
+    networkIdle: true
+  actions:
+    - click: "[role='tab']:has-text('Tasks')"
+    - wait: "role=button[name='Run Photogrammetry']"
+  highlight: "role=button[name='Run Photogrammetry']"
+  crop: null
+  blocked: null
+
+- id: processing/photogrammetry--dialog
+  type: screenshot
+  alt: The Run Photogrammetry window with the processing profile list open
+  page: hub-guide/processing/photogrammetry
+  url: /r/acme-surveys/photogrammetry
+  base: hub
+  auth: demo
+  waitFor:
+    selector: "[role='tab']:has-text('Tasks')"
+    networkIdle: true
+  actions:
+    - click: "[role='tab']:has-text('Tasks')"
+    - click: "role=button[name='Run Photogrammetry']"
+    - wait: "#photogrammetry"
+    - fill: { selector: "#task-history-image-folder", value: images }
+    - click: "[aria-labelledby='task-history-processing-profile-label']"
+    - wait: "role=option[name='DSM + DTM (terrain)']"
+  highlight: "div:has(> [aria-labelledby='task-history-processing-profile-label'])"   # the whole list, arrow included
+  crop: "#photogrammetry"
+  blocked: null
+
+- id: processing/photogrammetry--progress
+  type: screenshot
+  alt: A running photogrammetry task with its progress bar in the Tasks tab
+  page: hub-guide/processing/photogrammetry
+  url: /r/acme-surveys/photogrammetry
+  base: hub
+  auth: demo
+  waitFor:
+    selector: "[role='tab']:has-text('Tasks')"
+    networkIdle: true
+    stable: false                              # the progress bar and the elapsed time move
+  actions:
+    - click: "[role='tab']:has-text('Tasks')"
+    - wait: "role=progressbar"                 # the task that processing/photogrammetry--run started
+  highlight: "role=progressbar"
+  crop: null
+  blocked: null
+
+- id: processing/photogrammetry--results
+  type: screenshot
+  alt: The photogrammetry_output folder with the odm_orthophoto folder and the other results of a Fast Orthophoto run
+  page: hub-guide/processing/photogrammetry
+  url: /r/acme-surveys/photogrammetry
+  base: hub
+  auth: demo
+  waitFor:
+    selector: "[aria-label='Folders'] >> text=photogrammetry_output"   # after processing/photogrammetry--run has finished
+    networkIdle: true
+  actions:
+    - click: "[aria-label='Folders'] >> text=photogrammetry_output"
+    - wait: "[role='option']:has-text('odm_orthophoto')"
+  highlight: null
+  crop: { x: 0, y: 0, width: 1440, height: 600 }
+  blocked: null
+
+# ---- Merge multispectral ------------------------------------------------------------------------------------
+
+- id: processing/merge-multispectral--menu
+  type: screenshot
+  alt: Five band files selected, with Tools → Merge Multispectral Bands
+  page: hub-guide/processing/merge-multispectral
+  url: /r/acme-surveys/multispectral
+  base: hub
+  auth: demo
+  waitFor:
+    selector: "[aria-label='Folders'] >> text=bands"
+    networkIdle: true
+  actions:
+    - click: "[aria-label='Folders'] >> text=bands"
+    - wait: "[role='option']:has-text('IMG_0180_1.tif')"
+    - click: "[role='option']:has-text('IMG_0180_1.tif')"
+    - click: { selector: "[role='option']:has-text('IMG_0180_2.tif')", modifiers: [Control] }
+    - click: { selector: "[role='option']:has-text('IMG_0180_3.tif')", modifiers: [Control] }
+    - click: { selector: "[role='option']:has-text('IMG_0180_4.tif')", modifiers: [Control] }
+    - click: { selector: "[role='option']:has-text('IMG_0180_5.tif')", modifiers: [Control] }
+    - rightClick: "[role='option']:has-text('IMG_0180_1.tif')"
+    - hover: "role=menuitem[name='Tools']"
+    - wait: "role=menuitem[name='Merge Multispectral Bands']"
+  highlight: "role=menuitem[name='Merge Multispectral Bands']"
+  crop: null
+  blocked: null
+
+- id: processing/merge-multispectral--dialog
+  type: screenshot
+  alt: The Merge Multispectral Bands window with the band order, the check and the preview
+  page: hub-guide/processing/merge-multispectral
+  url: /r/acme-surveys/multispectral
+  base: hub
+  auth: demo
+  waitFor:
+    selector: "[aria-label='Folders'] >> text=bands"
+    networkIdle: true
+  actions:
+    - click: "[aria-label='Folders'] >> text=bands"
+    - wait: "[role='option']:has-text('IMG_0180_1.tif')"
+    - click: "[role='option']:has-text('IMG_0180_1.tif')"
+    - click: { selector: "[role='option']:has-text('IMG_0180_2.tif')", modifiers: [Control] }
+    - click: { selector: "[role='option']:has-text('IMG_0180_3.tif')", modifiers: [Control] }
+    - click: { selector: "[role='option']:has-text('IMG_0180_4.tif')", modifiers: [Control] }
+    - click: { selector: "[role='option']:has-text('IMG_0180_5.tif')", modifiers: [Control] }
+    - rightClick: "[role='option']:has-text('IMG_0180_1.tif')"
+    - hover: "role=menuitem[name='Tools']"
+    - click: "role=menuitem[name='Merge Multispectral Bands']"
+    - wait: "img[alt='Merge preview']"
+  highlight: null
+  crop: "#merge-multispectral"
+  blocked: null
+
+# ---- Mask borders -------------------------------------------------------------------------------------------
+
+- id: processing/mask-borders--dialog
+  type: screenshot
+  alt: The Mask Borders window with the source file
+  page: hub-guide/processing/mask-borders
+  url: /r/acme-surveys/mask-borders
+  base: hub
+  auth: demo
+  waitFor:
+    selector: "[role='option']:has-text('ortho-black-border.tif')"
+    networkIdle: true
+  actions:
+    - rightClick: "[role='option']:has-text('ortho-black-border.tif')"
+    - hover: "role=menuitem[name='Tools']"
+    - click: "role=menuitem[name='Mask Borders']"
+    - wait: "#mask-borders-dialog"
+  highlight: "role=button[name='Mask Borders']"
+  crop: "#mask-borders-dialog"
+  blocked: null
+
+- id: processing/mask-borders--before-after
+  type: screenshot
+  alt: An orthophoto with a black border next to its masked copy, whose border is transparent, side by side on the map
+  page: hub-guide/processing/mask-borders
+  open:
+    org: acme-surveys
+    ds: mask-borders
+    compare: [ortho-black-border.tif, ortho-black-border_masked.tif]
+  base: hub
+  auth: demo
+  waitFor:
+    selector: "canvas"
+    networkIdle: true
+    extraMs: 2500
+  actions:
+    - click: "[title='Zoom in']"         # the OpenLayers zoom control (the divider handle takes the wheel)
+    - wait: 3000
+  highlight: null
+  crop: null
+  blocked: null
+
+# ---- Align a raster -----------------------------------------------------------------------------------------
+
+- id: processing/align-raster--dialog
+  type: screenshot
+  alt: The Align GeoTIFF to Reference window with a reference selected
+  page: hub-guide/processing/align-raster
+  url: /r/acme-surveys/align
+  base: hub
+  auth: demo
+  waitFor:
+    selector: "[aria-label='Folders'] >> text=orthos"
+    networkIdle: true
+  actions:
+    - click: "[aria-label='Folders'] >> text=orthos"
+    - wait: "[role='option']:has-text('sheffield-park-2.tif')"
+    - rightClick: "[role='option']:has-text('sheffield-park-2.tif')"
+    - hover: "role=menuitem[name='Tools']"
+    - click: "role=menuitem[name='Align to Reference...']"
+    - wait: "#align-georaster"
+    - click: "[aria-labelledby='align-dialog-reference-geotiff-label']"
+    - click: "role=option[name='orthos/sheffield-park-1.tif']"
+  highlight: "div:has(> [aria-labelledby='align-dialog-reference-geotiff-label'])"   # the whole list, arrow included
+  crop: "#align-georaster"
+  blocked: null
+
+- id: processing/align-raster--validated
+  type: screenshot
+  alt: The alignment check says Compatible with the overlap and the ground resolution
+  page: hub-guide/processing/align-raster
+  url: /r/acme-surveys/align
+  base: hub
+  auth: demo
+  waitFor:
+    selector: "[aria-label='Folders'] >> text=orthos"
+    networkIdle: true
+  actions:
+    - click: "[aria-label='Folders'] >> text=orthos"
+    - wait: "[role='option']:has-text('sheffield-park-2.tif')"
+    - rightClick: "[role='option']:has-text('sheffield-park-2.tif')"
+    - hover: "role=menuitem[name='Tools']"
+    - click: "role=menuitem[name='Align to Reference...']"
+    - click: "[aria-labelledby='align-dialog-reference-geotiff-label']"
+    - click: "role=option[name='orthos/sheffield-park-1.tif']"
+    - click: "role=button[name='Validate']"
+    - wait: "text=Compatible"
+  highlight: "role=button[name='Align']"
+  crop: "#align-georaster"
+  blocked: null
+
+# ---- Export a raster ----------------------------------------------------------------------------------------
+
+- id: processing/export-raster--panel
+  type: screenshot
+  alt: The Plant Health panel with its Export menu open, the export of the whole file and Export visible extent
+  page: hub-guide/processing/export-raster
+  open:
+    org: odx
+    ds: micasense
+    path: odm_orthophoto/odm_orthophoto.tif
+    view: map
+  base: hub
+  auth: none
+  waitFor:
+    selector: ".ol-layer canvas"
+    networkIdle: true
+    extraMs: 1500
+  actions:
+    - click: "[aria-label='Plant Health']"
+    - click: "[data-testid='raster-export-menu-btn']"           # the Export button opens a menu of the two exports
+    - wait: "role=menuitem[name='Export visible extent']"
+  highlight: "[data-testid='raster-export-menu']"
+  crop: null
+  blocked: null
+
+- id: processing/export-raster--formula
+  type: screenshot
+  alt: NDVI with a colormap in the Plant Health panel, ready to export
+  page: hub-guide/processing/export-raster
+  open:
+    org: odx
+    ds: micasense
+    path: odm_orthophoto/odm_orthophoto.tif
+    view: map
+  base: hub
+  auth: none
+  waitFor:
+    selector: ".ol-layer canvas"
+    networkIdle: true
+    extraMs: 1500
+  actions:
+    - click: "[aria-label='Plant Health']"
+    - select: { selector: "#plant-health-panel-formula", value: NDVI }   # the option value is the formula id
+    - wait: 2500
+  highlight: "#plant-health-panel-formula"
+  crop: null
+  blocked: null
+
+# ---- Tasks panel --------------------------------------------------------------------------------------------
+
+- id: processing/tasks--table
+  type: screenshot
+  alt: The Tasks tab with a failed build, a build waiting for files and a finished build, their state, progress and actions
+  page: hub-guide/processing/tasks
+  url: /r/acme-surveys/builds
+  base: hub
+  auth: demo
+  waitFor:
+    selector: "[role='tab']:has-text('Tasks')"
+    networkIdle: true
+  actions:
+    - click: "[role='tab']:has-text('Tasks')"
+    - wait: "role=button[name='View log']"
+  highlight: "div:has(> [aria-label='Filter by state'])"   # the whole list, arrow included
+  crop: null
+  blocked: null
+
+- id: processing/tasks--log
+  type: screenshot
+  alt: The log window of a failed build, with Auto-scroll (Auto-refresh shows only while a task runs)
+  page: hub-guide/processing/tasks
+  url: /r/acme-surveys/builds
+  base: hub
+  auth: demo
+  waitFor:
+    selector: "[role='tab']:has-text('Tasks')"
+    networkIdle: true
+  actions:
+    - click: "[role='tab']:has-text('Tasks')"
+    - click: "role=button[name='View log'] >> nth=0"
+    - wait: "#task-log"
+  highlight: null
+  crop: "#task-log"
+  blocked: null

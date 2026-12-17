@@ -1,0 +1,89 @@
+---
+title: Align a raster to a reference
+description: Move an orthophoto or a DEM onto a reference raster of the same area, to correct GPS drift between two surveys.
+hub_feature: [menu:align-to-reference, task:align-raster]
+datasets: [odm/sheffield-park-1, odm/sheffield-park-2]
+requires: { access: write, data: Two GeoTIFFs of the same area in one dataset }
+---
+
+<Screenshot id="processing/align-raster--dialog" />
+
+<Requires />
+
+<TryLive org="odm" ds="sheffield-park-1" path="odm_orthophoto/odm_orthophoto.tif" view="map"
+         hint="Two flights of the same park: copy this orthophoto and the one of sheffield-park-2 into your own dataset to try the tool." />
+
+## When to use it
+
+Two surveys of the same site rarely line up exactly: GPS drift moves one of them by some metres. Before you
+compare them, measure a change or compute a volume difference, align the less accurate raster (the
+**source**) to the more accurate one (the **reference**). Hub writes a new, aligned file. The source does not
+change. The new file is a GeoTIFF in the coordinate system, at the pixel size and with the bands (an
+alpha band too) of the source, compressed without loss. Only its georeference changes: it is not reprojected
+to Web Mercator and not resampled.
+
+## Steps
+
+<Steps>
+
+1. Put the source and the reference GeoTIFF in the same dataset. They can be in different folders.
+
+2. Right-click the source and click **Tools** → **Align to Reference...**. The **Align GeoTIFF to
+   Reference** window opens.
+
+3. Select the **Reference GeoTIFF**. The list shows every other GeoTIFF of the dataset, with its path. If the
+   list cannot be read, the window says why: click **Try again**.
+
+4. Select the **Alignment mode** (see **Options**).
+
+5. Check the **Output file name**. The default is the source name with `_aligned.tif` at the end, in the folder
+   of the source. If that name is taken, Hub proposes the next free one, for example `_aligned (2).tif`.
+
+6. Click **Validate**. Hub checks that the two rasters can be aligned. It shows **Compatible** with the
+   overlap in percent and the ground resolution, or the reason why not. When the coordinate systems
+   differ, the overlap is measured after the reference is reprojected. An overlap under 5 % is an error:
+   **Insufficient overlap (N%)**, or **Insufficient overlap after reprojection (N%)** when the coordinate
+   systems differ.
+
+   <Screenshot id="processing/align-raster--validated" />
+
+7. Click **Align**. The window shows the state of the task: **Queued…** (also while it waits for a processing
+   node), then the phase and the percent, and **Done**, **Failed** with the reason, or **Cancelled**. While it
+   runs the window is locked: **Close**, `Esc` and `Enter` do nothing. Click **Cancel** to stop it.
+
+8. Read the result. The window stays open and shows it: the shift along x (tx) and y (ty) in metres, the
+   rotation (θ), the scale (s) and the confidence (conf), **Output saved as** the path of the new file, and
+   its build. Click **Open on map** to see the new file, or **Close**.
+
+</Steps>
+
+The new file appears in the folder. Compare it with the reference in the
+[map views](/hub-guide/viewing/map-views.mdx) or with [split and swipe](/hub-guide/analyse/compare-layers.mdx).
+
+## Options
+
+| Option | What it does | Default |
+|---|---|---|
+| **Alignment mode: Similarity (tx, ty, rotation, scale)** | Corrects the position, the rotation and the scale | Yes |
+| **Alignment mode: Translation only (fast, no rotation)** | Corrects the position only. Faster, for small offsets | |
+| **Output file name** | The new file. It must end in `.tif` and be a relative path | `<source>_aligned.tif` |
+
+## Limits & requirements
+
+- You need write access to the dataset.
+- Both files must be georasters in GeoTIFF format (`.tif` or `.tiff`) in the same dataset.
+- The rasters must overlap (**Validate** refuses an overlap under 5 %) and have compatible coordinate systems. **Validate** tells you what is wrong.
+- **Align** is active only after a validation without errors.
+- The new file counts toward your storage.
+- If a file with the output name exists, the window says **This file exists and will be replaced**, and **Align** asks **Replace “aligned.tif”?** first (with the name of that file). Click **Replace** to go on, or **Cancel**. If the alignment fails or you cancel it, that file stays as it was.
+- If you cancel the alignment, or it fails, Hub deletes the new file. The source and the reference stay.
+
+## Related
+
+- [Map views & saved views](/hub-guide/viewing/map-views.mdx)
+- [Compare layers (split / swipe)](/hub-guide/analyse/compare-layers.mdx)
+- [Stockpile volume](/hub-guide/analyse/stockpile.mdx)
+- [Tasks panel & logs](/hub-guide/processing/tasks.mdx)
+
+<ForDevelopers cli={`ddb align -i source.tif -r reference.tif --validate
+ddb align -i source.tif -r reference.tif -o aligned.tif -m translation`} />

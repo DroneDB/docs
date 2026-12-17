@@ -1,0 +1,89 @@
+---
+title: "Edit text & Markdown"
+description: "Edit text files, JSON, GeoJSON and the README of a dataset in the browser."
+hub_feature: [menu:edit]
+datasets: [odm/aukerman]
+requires: { access: write }
+---
+
+<Screenshot id="files/edit-text--markdown" />
+
+<Requires />
+
+<TryLive org="odm" ds="aukerman" path="README.md" view="markdown"
+         hint="Visitors can read the README. In a dataset where you can write, Edit above the text opens the editor." />
+
+## When to use it
+
+Fix a typo in a README, add notes to a dataset, or correct a value in a JSON or GeoJSON file,
+without a download and a new upload.
+
+## Edit a Markdown file
+
+<Steps>
+
+1. Double-click the Markdown file (for example `README.md`). It opens in the Markdown viewer.
+2. Click **Edit** above the text, at the right. The editor shows the Markdown source on the left and the
+   formatted page on the right. The page changes as you type.
+3. Change the text. Click **Save**, or press Ctrl+S (Cmd+S on a Mac). **Cancel** (or Esc) leaves the editor; with
+   unsaved changes, Hub asks first.
+
+</Steps>
+
+The buttons at the top left of the editor select what it shows:
+
+| Button | What it shows |
+|---|---|
+| **Markdown** | The source only |
+| **Split** | The source and the formatted page side by side. When you scroll one side, the other side scrolls to the same part of the text. Drag the bar between them to change their widths |
+| **Preview** | The formatted page only |
+
+Hub keeps your choice and the widths on this device. On a phone there is no **Split**: the editor shows the source or
+the page. In a very long file, the page follows your typing when you pause.
+
+To add a README to a dataset, click **Settings** (the wrench button), then **Add Readme**. Hub
+creates `README.md` in the root of the dataset and opens it in the text editor (with **Markdown**, **Split** and
+**Preview**, as above), in the same page, so the new file
+shows in the list at once, also when you were in a subfolder. After you save it, the README shows under the files of the
+root folder. In **Settings**, **Open** and **Edit** reach the README later.
+
+## Edit a text file
+
+<Steps>
+
+1. Double-click a text file, such as `.txt`, `.json`, `.csv`, `.xml`, `.yml` or `.prj`. It opens in the
+   text editor.
+2. For a file that does not open as text, for example `.geojson`, `.kml` or `.gpx`, right-click it
+   and click **Edit**.
+
+   <Screenshot id="files/edit-text--editor" />
+
+3. Change the text. For a JSON or GeoJSON file, click **Format** (Shift+Alt+F) to indent it.
+4. Click **Save**, or press Ctrl+S (Cmd+S on a Mac).
+5. Click **Close**. With unsaved changes, Hub asks: **Save and Close**, **Discard and Close** or
+   **Cancel**.
+
+</Steps>
+
+## Options
+
+| Option | What it does |
+|---|---|
+| Syntax colors | JSON and GeoJSON; Markdown; XML, KML, GPX, HTML and SVG |
+| **Format** | Indents a JSON or GeoJSON file. Shows only for these files |
+
+## Limits & requirements
+
+- Without write access, the editor opens the file read-only, and the Markdown viewer has no
+  **Edit** button.
+- The text editor opens files up to 5 MB. A larger text file opens in a new browser tab, and
+  **Edit** does not show for it.
+- **Edit** does not show for binary files: images, rasters, point clouds, models, archives,
+  videos and office documents.
+- Hub indexes a saved file again, so its properties follow the new content.
+
+## Related
+
+- [Markdown & PDF](/hub-guide/viewing/markdown-pdf.mdx)
+- [Create & configure a dataset](/hub-guide/datasets/create.mdx)
+- [File browser](/hub-guide/files/browser.mdx)

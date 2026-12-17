@@ -1,0 +1,82 @@
+---
+title: "Extract archives"
+description: "Extract a ZIP, 7z, RAR or TAR archive in a dataset, so that each file is indexed and built."
+hub_feature: [menu:extract]
+requires: { access: write, data: An archive file in the dataset }
+---
+
+<Screenshot id="files/archives--extract-dialog" />
+
+<Requires />
+
+<TryLive hint="Sign in, upload a ZIP to a dataset of your own and double-click it." />
+
+## When to use it
+
+Upload one archive instead of thousands of files, then extract it on the server. Each extracted
+file becomes a normal file of the dataset, with its properties, thumbnail and builds.
+
+## Steps
+
+<Steps>
+
+1. Upload the archive to the dataset. See [Upload your data](/docs/get-started/upload).
+2. Double-click the archive. You can also right-click it and click **Tools** › **Extract**.
+3. In **Extract to**, keep the folder of the archive, type another folder, or click **Browse folders**.
+   Leave it empty for the root of the dataset. Hub says if the folder exists or will be created.
+4. Select **Overwrite existing files** and **Delete archive after extraction** if necessary.
+5. Click **Extract**. The window shows the state of the task (**Queued…**, the progress, **Done**, **Failed** with the reason or **Cancelled**), and **Cancel** stops it. When the extraction is complete, a toast says **Archive extracted to** and the folder, and Hub
+   opens the destination folder: the tree shows its new folders and the file browser the new files. With **Delete archive after
+   extraction**, the archive leaves the list and the detail panel.
+
+   <Screenshot id="files/archives--extracted" />
+
+</Steps>
+
+## Options
+
+| Option | What it does | Default |
+|---|---|---|
+| **Extract to** | The destination folder, relative to the root of the dataset | The folder of the archive |
+| **Overwrite existing files** | Replaces files with the same path. Off: Hub keeps the existing files and skips those entries | Off |
+| **Delete archive after extraction** | Deletes the archive when all files are extracted. Shows only with **Read/Write/Delete** access or more | Off |
+
+## Formats
+
+ZIP (`.zip`), 7-Zip (`.7z`), RAR (`.rar`), TAR (`.tar`), compressed TAR (`.tar.gz`, `.tgz`,
+`.tar.bz2`, `.tbz2`, `.tar.xz`, `.txz`), and one compressed file (`.gz`, `.bz2`, `.xz`).
+
+## What happens
+
+- The extraction is all or nothing. If it fails, or if you cancel it, Hub removes every file it wrote and
+  puts back every file it replaced. A cancelled extraction does not report **Extraction complete**. The files that were in the dataset before, and the files that other
+  users add meanwhile, stay. The confirmation of **Cancel** says what is deleted. The same happens if
+  the server restarts during the extraction.
+- With **Delete archive after extraction**, **Cancel** is not offered once Hub has started to delete the
+  archive. If the server restarts at that point, the task ends **Failed** and names the files that
+  remain, and **Retry** answers that the task cannot run again.
+- Hub skips entries with a file type that the server does not allow, entries that already exist when **Overwrite
+  existing files** is off, and reserved names such as `.ddb`. An entry with an unsafe path, for example one that
+  contains `..`, stops the extraction.
+- The skipped entries are not hidden. A toast names them with the reason, for example **Skipped 1 entry:
+  vectors/tool.exe (file type not allowed)** (the first three, then a count), and the log lists each one
+  (**Skipped: path (reason)**, the first 50) before the line **Extraction complete: 8 extracted, 1 skipped**.
+- The space of the owner of the organization counts: an extraction that does not fit is refused, and one that
+  runs out of space fails and is rolled back.
+- Hub starts a build for each extracted file that it builds (orthophotos, point clouds, models …).
+
+## Limits & requirements
+
+- The server administrator sets the largest archive that Hub extracts. The server also needs free
+  disk space for the extracted files.
+- The extraction runs as a task: follow it in the [Tasks](/hub-guide/processing/tasks.mdx) tab.
+- To import an archive from a web address, use **Import Dataset** › **Archive URL**. See
+  [Import from a URL or another Registry](/hub-guide/files/import.mdx).
+
+## Related
+
+- [Upload your data](/docs/get-started/upload)
+- [Import from a URL or another Registry](/hub-guide/files/import.mdx)
+- [Builds: what Hub generates and why](/hub-guide/processing/builds.mdx)
+
+<ForDevelopers api="/docs/developers/api/workflows" apiLabel="Run the archive-extract task with the REST API" />

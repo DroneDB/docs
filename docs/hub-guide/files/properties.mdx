@@ -1,0 +1,99 @@
+---
+title: "File properties & entry types"
+description: "Read the properties of a file, learn what its entry type means, and copy its hash or coordinates."
+hub_feature: [menu:properties, entry-type-dialog]
+datasets: [odm/brighton-beach]
+requires: { access: read }
+---
+
+<Screenshot id="files/properties--detail-panel" />
+
+<Requires />
+
+<TryLive org="odm" ds="brighton-beach" hint="Open odm_orthophoto in the tree and click odm_orthophoto.tif." />
+
+## When to use it
+
+Read the properties of a file to check what DroneDB found in it: its type, size, position,
+coordinate system, camera, bands or point count. Use the entry type help to learn what Hub can do
+with the file.
+
+## Steps
+
+<Steps>
+
+1. Click a file. The detail panel on the right shows its preview and its properties. If you closed the panel, click **Details** at the end of the toolbar.
+2. To see the properties in a window, right-click the file and click **Properties**. With more than
+   one file selected, the window shows the number of items, their total **Size** and their **Type**.
+3. Click the question mark next to the **Type** value (**What is GeoRaster?**, for example). A window
+   explains the entry type.
+
+   <Screenshot id="files/properties--entry-type" />
+
+4. Click the copy button in the **Size** row to copy the hash of the file. Click the copy button in
+   the **Coordinates** row to copy the latitude and longitude, and the altitude when the entry has one (a photo does,
+   a raster has none).
+5. Click the question mark next to a coordinate system code, such as `EPSG:4326` in the
+   **Coordinates** row, to open its page on epsg.io.
+6. A value with many fields shows as a button. Click it to open the fields in a larger window.
+
+</Steps>
+
+## The rows
+
+The rows are in sections, each under a heading bar with an icon: **File** (with the **Capture Time** of a photo),
+**Location**, **Camera**, **Thermal**, **Orientation**, **Flight**, **Raster**, **Point Cloud**, **Vector**, **3D**,
+**Metadata** and **Other**. A section shows only when the file has rows for it. The section of the type of the file,
+for example **Raster** for an orthophoto, comes right after **File**.
+
+| Row | What it shows |
+|---|---|
+| **Type** | The entry type: Folder, File, GeoImage, GeoRaster, Point Cloud, Image, Markdown, Video, GeoVideo, 3D Model, Panorama, GeoPanorama, Vector, Gaussian Splat or 3D Tiles |
+| **Path** | The path in the dataset |
+| **Size** | The file size |
+| **Modified** | The date of the file, and how long ago that was |
+| **Coordinates** | The position of a geotagged file, with its altitude |
+| **Coordinate system** | For a CAD drawing: where its coordinate system comes from. See [Set a coordinate system (CAD)](/hub-guide/files/coordinate-system.mdx). For a point cloud: its system by name and code (for example **WGS 84 / UTM zone 17N (EPSG:32617)**), or its kind (**Projected**, **Geographic**, **Geocentric**, or **None** for a local system or a file that states none) |
+| **Streamed in** | For a point cloud whose build is in another coordinate system than the file (a cloud in longitude and latitude is built in its UTM zone): that system, for example **WGS 84 / UTM zone 33N (EPSG:32633) (the uploaded file is unchanged)** |
+| **Resolution** | For a georeferenced raster: the ground size of one pixel |
+| **Dimensions** | Width × height in pixels, and the megapixels |
+| **Band Name**, **Central Wavelength** | For a photo of one band of a multispectral camera: the name of the band and its wavelength in nanometres |
+| Other rows | What DroneDB read from the file: camera make and model, bands, camera angles (**Pitch / Roll / Yaw**), **GPS Horizontal Accuracy**, **GPS Vertical Accuracy** and the flight speed |
+
+To read the properties of the dataset itself, right-click the dataset (the root of the tree) and click
+**Properties**. A left click on the root only lists its files. The window shows its own properties as words: its name, tagline,
+**Visibility** (**Private**, **Unlisted** or **Public**), license by name, the number of entries, size, when it was
+created and changed, and its README. **Show raw metadata** in the Properties window lists the metadata as it is stored (ids, times in
+seconds and the visibility as a number); **Hide raw metadata** goes back.
+
+A file that DroneDB could read only in part shows a warning in yellow above its properties. A DWG drawing on a server that has no
+`dwg2dxf` converter says **DWG drawings cannot be read on this server; export the drawing as DXF and upload that.**
+
+DroneDB reads the capture time of a photo from the first of these that the file has: the video time,
+the GPS date and time, the exposure time in UTC that DJI writes, the camera time with its time zone
+offset, the time zone of the creation date, the camera time as UTC for the cameras that write it
+(MicaSense), and last the camera time in the time zone of the position. A date of 1970 or earlier is
+ignored.
+
+Altitudes, GPS accuracies and speeds show in the units of
+[Preferences](/hub-guide/account/preferences.mdx) (**Units** tab).
+
+## The entry type window
+
+It has five parts: **How DroneDB recognizes it**, **What its properties show**, **What you can do with
+it**, **Examples** and, for some types, **Learn more in the documentation**. Each type and the file
+formats it covers are in [Supported formats & entry types](/docs/reference/formats).
+
+## Limits & requirements
+
+- DroneDB decides the entry type when it indexes the file. You cannot change it in Hub. A file that
+  DroneDB cannot read is **File**.
+- After an upgrade that reads more from some files, a [rescan](/hub-guide/files/rescan.mdx) updates the properties. Photos that are already indexed need a rescan to get the new footprint, capture time, camera angles, **Band Name** and **Central Wavelength** (DroneDB 2.14.0).
+
+## Related
+
+- [File browser](/hub-guide/files/browser.mdx)
+- [Supported formats & entry types](/docs/reference/formats)
+- [Builds: what Hub generates and why](/hub-guide/processing/builds.mdx)
+
+<ForDevelopers cli="ddb info odm_orthophoto/odm_orthophoto.tif -f json" api="/docs/developers/api/workflows" />

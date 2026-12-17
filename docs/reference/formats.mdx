@@ -1,0 +1,151 @@
+---
+title: "Supported formats & entry types"
+description: "Every file format DroneDB reads, the entry type it gets, the viewer that opens it and what Hub builds from it."
+---
+
+DroneDB stores every file you upload. It also reads the files of the formats on this page,
+gives each one an **entry type**, and builds streaming versions of them so that Hub can show
+them in the browser.
+
+## How DroneDB decides the type
+
+1. The file extension selects a family of types (for example `.tif` is a raster or a photo).
+2. DroneDB then reads the file:
+   - A TIFF or JPEG 2000 with a coordinate system is a **GeoRaster**. Without one it is a photo.
+   - A photo or a video with a GPS position in its metadata is a **GeoImage** or **GeoVideo**.
+   - An image at least twice as wide as it is high is a **Panorama** (or **GeoPanorama**).
+   - A `.ply` is a **PointCloud**, a **Model** or a **GaussianSplat**, from its header.
+   - A glTF without a mesh, or an STL that holds no triangles, is a **Generic** file.
+3. A file that is not of any other type is **Generic**: Hub stores it and you can download it.
+
+The type is set when the file is indexed. After an upgrade that reads a format in a new way,
+rescan the dataset to update the type of existing files.
+
+## Rasters
+
+<FormatTable category="raster" />
+
+## Point clouds
+
+<FormatTable category="pointcloud" />
+
+## 3D models and 3D Tiles
+
+A model build also writes OGC 3D Tiles, which you can download as a ZIP for CesiumJS, QGIS or
+ArcGIS. A model built before DroneDB 2.0 opens in the previous (Nexus) viewer until Registry
+rebuilds it in the background. The 3D Tiles of a georeferenced model that were built before DroneDB
+2.16.3 lie on their side in CesiumJS and other 3D Tiles viewers: [rescan](/hub-guide/files/rescan.mdx)
+the model to build them again.
+
+<FormatTable category="model" />
+
+A model exported in blocks, as DJI Terra and ContextCapture export a large mesh, is one folder with a
+`metadata.xml` and one folder per block (`terra_obj/metadata.xml`, `terra_obj/Block0/Block0.obj`, ...).
+DroneDB builds each block, and the `metadata.xml` places every block on the Earth. The 3D viewer opens the
+blocks together as one model: see [Models exported in blocks](/hub-guide/viewing/models-in-blocks.mdx).
+
+## Gaussian splats
+
+<FormatTable category="splat" />
+
+DroneDB does not read a SOG level-of-detail folder (a `lod-meta.json` with `.webp` files) as a
+splat. Bundle it into one `.sog` file first, then upload that file. When a selection that you upload holds a
+`lod-meta.json`, Hub warns once (**Splat folder not supported**) and says to bundle it, and still uploads the files. Since DroneDB 2.4 the
+`.webp` textures of such a folder are indexed as ordinary files, not as photos or panoramas,  also when the folder is
+uploaded file by file in any order; a photo `.webp` in another folder stays an image.
+
+## Vector data and CAD drawings
+
+<FormatTable category="vector" />
+
+## Photos
+
+<FormatTable category="image" />
+
+## Panoramas
+
+<FormatTable category="panorama" />
+
+## Videos
+
+<FormatTable category="video" />
+
+## Documents
+
+<FormatTable category="document" />
+
+## Archives
+
+<FormatTable category="archive" />
+
+## Other
+
+<FormatTable category="other" />
+
+## Companion files
+
+Some formats need other files next to them. Upload them to the same folder. A build that
+misses a required companion file waits. It starts when the missing file arrives.
+
+| Main file | Companion files | Required |
+|---|---|---|
+| `.obj` | `.mtl` and the textures it names | Yes |
+| `.shp` | `.shx` | Yes |
+| `.shp` | `.dbf` (the attributes), `.prj` (the coordinate system), `.cpg` | No |
+| `.dxf`, `.dwg` | `.prj` with the same name: the coordinate system of the drawing | No |
+| `.gml` | `.xsd` (the application schema) or `.gfs` (the GDAL feature schema) with the same name: the fields and geometries | No |
+| 3D model, Gaussian splat | `<name>.geo.json`, `georef.json`, `reference_lla.json`, ODM's `coords.txt` or the `metadata.xml` of a model exported in blocks: the georeference | No |
+| Gaussian splat | `<name>_cameras.json`: saved camera views, pins and measurements | No |
+
+The companion files of a vector file can arrive after it, for example when a shapefile is uploaded one
+file at a time with the `.shp` first. Each companion file that arrives or is replaced makes DroneDB read
+the main file again and build it again: a `.shp` gets its layers when its `.shx` arrives, its attributes
+when its `.dbf` arrives and its position on the map when its `.prj` arrives. When you delete a companion
+file, or move it to another folder or name, DroneDB reads the main file again and deletes what was built
+with the companion file. The main file in the same folder is then built again by itself, without the
+companion file: it shows **Queued**, then **Building…**. A main file whose `.shx` is gone waits for it
+(**Waiting for files**). A companion file that you replace on disk, outside Hub or
+`ddb add`, counts as replaced once you [rescan](/hub-guide/files/rescan.mdx) it: a rescan of the companion
+file alone is enough to read and build the main file again. A companion file that arrives, changes or is
+deleted while the main file is being built makes that build start again with the files as they are, so a
+build never keeps an output made without a file that is there. A build of a companion file is the build of
+its main file: when the main file is already built with the companion files as they are, it builds nothing.
+
+The georeference sidecars and the order in which DroneDB looks for them are in the
+[CLI cookbook](/developers/cli/cookbook.mdx#georeference-a-splat-or-a-model). A model or a splat
+that arrives before its georeference sidecar, for example when a folder is uploaded several files at
+a time, takes the georeference when the sidecar arrives, and loses it when the sidecar is deleted or
+moved away. When the sidecar arrives, the model or the splat is built again in its place. When you
+edit the sidecar on disk, [rescan](/hub-guide/files/rescan.mdx) the file you changed, or the model or
+the splat: the rescan of the sidecar alone gives the model or the splat the new georeference and builds
+it again in its new place (DroneDB 2.16.2; before, only a rescan of the model or the splat did). When you
+delete or move the sidecar later, the model or the splat changes its georeference. When the sidecar was
+in the folder of the model or the splat, the model or the splat is built again by itself. When the sidecar
+was in another folder (ODM's `coords.txt` in `odm_georeferencing/`), the model or the splat shows
+**Not built**: rescan the model or the splat to build it again.
+
+## Entry types
+
+Programs that read the [REST API](/developers/api/reference.mdx) or the
+[library](/developers/library.mdx) get the type as a number.
+
+| Number | Type | What it is |
+|---|---|---|
+| 1 | Directory | A folder of the dataset |
+| 2 | Generic | A file DroneDB stores but does not interpret |
+| 3 | GeoImage | A photo with a GPS position |
+| 4 | GeoRaster | A raster with a coordinate system |
+| 5 | PointCloud | A point cloud |
+| 6 | Image | A photo without a GPS position |
+| 7 | DroneDB | A folder that is a DroneDB dataset itself |
+| 8 | Markdown | A Markdown document |
+| 9 | Video | A video without a GPS position |
+| 10 | GeoVideo | A video with a GPS position |
+| 11 | Model | A 3D mesh |
+| 12 | Panorama | A panorama without a GPS position |
+| 13 | GeoPanorama | A panorama with a GPS position |
+| 14 | Vector | Points, lines and polygons with attributes |
+| 15 | GaussianSplat | A Gaussian splat scene |
+| 16 | Tiles3D | An OGC 3D Tiles archive |
+
+Hub shows the type of a file and what it means in the file properties.
