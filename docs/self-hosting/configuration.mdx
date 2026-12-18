@@ -209,8 +209,14 @@ Relative paths are relative to the storage folder.
 ### StoragePath
 
 The folder of the files that Registry keeps for itself: the [branding](#huboptions) files
-(`branding/`, served at `/branding/`), the instance ID (`.instance-id`) and the saved e-mail
-templates (`.email-templates.json`). Default: `./data`.
+(`branding/`, served at `/branding/`), the instance ID (`.instance-id`), the saved e-mail
+templates (`.email-templates.json`), the logos of the organizations (`org-assets/`), the state of
+the [update check](/self-hosting/update-check.mdx) and the record of the rescans an upgrade runs once
+(`.upgrade-rescans.json`). Default: `./data`.
+
+In a container it must be on a mounted volume, or a recreated container loses these files and
+rescans every dataset again: see
+[Mount the whole `/data`](/self-hosting/production.mdx#mount-the-whole-data).
 
 ### DatasetsPath
 

@@ -143,7 +143,40 @@ images that declared `VOLUME /data`, to an anonymous Docker volume on the root f
 `docker compose down` and `up` never remove those volumes. Current images do not declare
 `VOLUME /data`.
 
+The [`StoragePath`](/self-hosting/configuration.mdx#storagepath) folder (`/data/data` by default)
+is then in the writable layer too. A recreated container (a new image, a changed Compose file)
+starts without what Registry keeps there: its instance ID changes, it rescans every dataset again as
+after an upgrade, and the saved e-mail templates, the organization logos and the files served at
+`/branding/` are gone. Registry 3.0.4 and later log a warning at start when `StoragePath` is in the
+container's own file system.
+
 :::
+
+#### A deployment that mounts sub-folders
+
+If you keep the sub-folder mounts, mount the `StoragePath` folder too, on every Registry service, and
+let the container give it to its user:
+
+```yaml
+    volumes:
+      - ./data/App_Data/registry-state:/data/data
+      - ./data/App_Data/branding:/data/data/branding
+    environment:
+      - REGISTRY_EXTRA_OWNED_PATHS=/data/data
+```
+
+Before you recreate the containers the first time, copy what the running web server already keeps
+there, so that it keeps its instance ID and does not rescan the datasets again:
+
+```bash
+mkdir -p ./data/App_Data/registry-state
+docker cp <web server container>:/data/data/. ./data/App_Data/registry-state/
+rm -rf ./data/App_Data/registry-state/branding ./data/App_Data/registry-state/.upgrade-rescans.lock
+```
+
+Without `REGISTRY_EXTRA_OWNED_PATHS` the folder stays owned by your host user: Registry starts and
+serves the branding files, but cannot write the folder and logs
+`Upgrade rescans skipped: cannot open ./data/.upgrade-rescans.lock`.
 
 On macOS, use a named volume, not a host folder: see
 [macOS: use a named volume](/self-hosting/install.mdx#macos-use-a-named-volume).
