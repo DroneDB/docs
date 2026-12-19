@@ -99,6 +99,7 @@ any data it shows, and saves them for a 3D model, a 3D Tiles file or a model exp
 | **Delete measurement tool** | Click a measurement to delete it. |
 | **Units** | In the bar at the bottom left. **Metric (m)** or **Imperial (ft)**. The same setting as the **Measurement units** of the map and the **Units** tab of the [preferences](/docs/hub-guide/account/preferences). |
 | **Save** | Makes the saved file the same as the viewer. It is off, and its tooltip says why, while the saved measurements are read, when they could not be read (a notice offers **Reload**) and when some cannot be placed on the point cloud. |
+| **Delete measurements not shown** | In the menu beside **Save**, only when some saved measurements cannot be placed. Deletes those from the dataset and keeps all the others; **Save** is then on again. |
 | **Delete saved measurements** | In the menu beside **Save** (the three dots). Deletes the saved 3D measurements from the dataset. |
 
 ### 3D viewer
@@ -110,6 +111,7 @@ any data it shows, and saves them for a 3D model, a 3D Tiles file or a model exp
 | **Measure an area** | A polygon and its area. |
 | **Clear measurements** | Removes all measurements. |
 | **Save** | For a 3D model, a 3D Tiles file or a model exported in blocks. Makes the saved file the same as the viewer; after **Clear measurements**, it removes the saved ones. It is off, and its tooltip says why, while the saved measurements are read, when they could not be read (a notice offers **Reload**) and when some cannot be placed. |
+| **Delete measurements not shown** | In the menu beside **Save**, only when some saved measurements cannot be placed. Deletes those from the dataset and keeps all the others; **Save** is then on again. |
 | **Delete saved measurements** | In the menu beside **Save** (the three dots). Deletes the saved measurements of this viewer from the dataset. |
 
 The 3D viewer writes lengths and areas in the units of your
@@ -120,7 +122,7 @@ change at once.
 
 ## Limits & requirements
 
-- **Save** shows only for users with write access to the dataset.
+- **Save** and **Delete measurements not shown** show only for users with write access to the dataset.
   **Delete saved measurements** shows only for users who can delete in the dataset.
 - The lines and the labels of the measurements grow with the size of the view, from 12 to 18 px for the labels and 3 px for the lines, so they stay readable on a 4K screen.
 - The point cloud viewer saves next to the point cloud, with `_measurements.geojson` in place of
@@ -154,8 +156,11 @@ change at once.
   each save and delete only their own measurements and keep those of the others in the file.
 - A model with a position (georeferenced) saves its measurements on the Earth, in longitude and latitude. A model
   without a position saves them in its own coordinates, with no coordinate system, so a map or a GIS program
-  does not place them on the Earth. If a saved measurement cannot be placed on the model (for example, measurements on the Earth for a
-  model without a position), Hub does not show it, tells you so, and turns **Save** off so that the file keeps it (**Delete saved measurements** stays on).
+  does not place them on the Earth.
+- If a saved measurement cannot be placed on the point cloud or the model, Hub does not show it, tells you so, and turns **Save** off
+  so that the file keeps it. This happens when its coordinate system cannot be converted (for example, measurements on the Earth for a
+  model without a position) or when its data is damaged. To save again, use **Delete it** in the message or **Delete measurements not shown**
+  in the menu beside **Save**: Hub asks first, deletes only those measurements, and keeps the others and your unsaved changes.
 - A user without delete access who clears every measurement and saves leaves an empty
   `_measurements.geojson` file: removing the file needs delete access.
 - The 3D viewer is experimental.

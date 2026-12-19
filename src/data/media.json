@@ -106,8 +106,8 @@
   },
   "analyse/area-statistics--area": {
     "type": "screenshot",
-    "width": 2160,
-    "height": 1350,
+    "width": 1928,
+    "height": 1206,
     "alt": "A rectangle drawn on a DSM with Area, and its minimum, maximum, mean, median, standard deviation and pixel count in the Raster Analysis panel",
     "youtubeId": null
   },
@@ -787,7 +787,7 @@
     "type": "screenshot",
     "width": 1440,
     "height": 900,
-    "alt": "The second row of the measure toolbar with Export Measurements as GeoJSON and Export Measurements as CSV",
+    "alt": "The Export Measurements menu of the measure toolbar with GeoJSON, CSV, KML and DXF",
     "youtubeId": null
   },
   "measure/map--length-area-save": {
