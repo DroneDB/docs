@@ -35,6 +35,7 @@ The ABI follows semantic versioning: a removed or changed export needs a new maj
 | 2.15 | 2.15.0 | No export: `DDBBuildEx2` reports the phase `model` of a model build ([Builds](#builds)) |
 | 2.16 | 2.16.0 | No export: the rescans are cancellable ([Cancellation](#cancellation)), and the statistics count only the pixels that a raster shows fully opaque ([Raster statistics](#raster-statistics)) |
 | 2.17 | 2.17.0 | `DDBClipPointCloud` (133 in all): the points of a built point cloud inside or outside boxes, as a LAZ file ([Clip a point cloud](#clip-a-point-cloud)); the error reason `outputTooLarge` |
+| 2.19 | 2.19.0 | No export: photos with damaged or unreadable metadata have a `warningCode`, and no guessed footprint ([Output contract](#output-contract)) |
 
 Every release publishes, next to the `.deb` and the Windows zip:
 
@@ -422,3 +423,12 @@ Since 2.16.2 a rescan (`DDBRescan`, `DDBRescanEx`, `DDBRescanEx2`) of a sidecar 
 ## Output contract
 
 The JSON outputs Registry reads (listings, entries, build manifest, STAC, raster information, capabilities, effective configuration) have JSON Schemas and golden fixtures in DroneDB's `tests/contract` folder. Field names and types are frozen within a major version; times are integer Unix seconds. Since 2.14 a photo entry has the optional properties `cameraRollAxis` (`"forward"` for a camera fixed to the airframe; absent for a gimbal), `bandName` (the name of its band, as the camera wrote it) and `centralWavelength` (nanometres), `cameraPitch` is -90 at nadir for every make, and `polygon_geom` is the ground that the four corners of the photo see. Since 2.4 the `properties` of a DWG entry that cannot be converted because `dwg2dxf` is missing have `warningCode` `dwg-converter-missing`, a stable value a host words in its own language, next to the `warning` text.
+
+Since 2.19 a photo entry can have two more values of `warningCode`:
+
+| `warningCode` | Meaning |
+|---|---|
+| `xmp-damaged` | The XMP metadata of the photo is not valid XML. The entry has the fields that could be recovered, and `warning` says how many. A photo whose flight height or camera angles could not be recovered keeps its position but has no footprint (`polygon_geom`), and `warning` says so. |
+| `metadata-unreadable` | The metadata of the photo could not be read at all. Only for the extensions `jpg`, `jpeg`, `dng`, `png`, `gif` and `webp`. |
+
+Photos indexed by an earlier version get these values when they are rescanned: see [Check the metadata of indexed photos](/developers/processing-api.mdx#check-the-metadata-of-indexed-photos). Since 2.19 `ddb setexif` also keeps a damaged XMP packet as it is in the file; before, it deleted the packet.

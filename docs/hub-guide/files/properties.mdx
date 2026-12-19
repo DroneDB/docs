@@ -68,6 +68,8 @@ seconds and the visibility as a number); **Hide raw metadata** goes back.
 
 A file that DroneDB could read only in part shows a warning in yellow above its properties. A DWG drawing on a server that has no
 `dwg2dxf` converter says **DWG drawings cannot be read on this server; export the drawing as DXF and upload that.**
+A photo whose XMP metadata is damaged says **XMP metadata damaged** and how many fields were recovered. If the flight height
+or the camera angles are missing, the photo is on the map as a point, without a footprint.
 
 DroneDB reads the capture time of a photo from the first of these that the file has: the video time,
 the GPS date and time, the exposure time in UTC that DJI writes, the camera time with its time zone

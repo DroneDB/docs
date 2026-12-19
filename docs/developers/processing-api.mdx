@@ -430,6 +430,46 @@ At least one of `types` and `extensions` is required. The answer is `202` with t
 background job, which starts a `rescan-index` task for each dataset with matching entries. The
 tasks run on the build queue.
 
+### Check the metadata of indexed photos
+
+DroneDB 2.19 recovers the camera data of a photo whose XMP metadata is damaged, and puts a warning on it
+(see [Output contract](/developers/library.mdx#output-contract)). Photos indexed before keep their old values,
+which can include a footprint of the wrong size and direction, until they are rescanned. An administrator finds
+and corrects them with `POST /sys/check-image-metadata`, in a Registry that uses DroneDB 2.19 or later:
+
+```bash
+curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" -H "Content-Type: application/json" \
+     -d '{"organizationSlug": "acme", "datasetSlug": "quarry"}' https://registry.example.com/sys/check-image-metadata
+```
+
+| Field | Description |
+|---|---|
+| `organizationSlug` | Only this organization (optional) |
+| `datasetSlug` | Only this dataset; needs `organizationSlug` (optional) |
+
+Without a body the job checks every dataset. The answer is `202` with the `jobId` of a background job. The job never
+starts on its own.
+
+- **What it does:** it reads the metadata of every photo and panorama, one dataset at a time and 100 photos at a
+  time, and rescans only the photos with damaged or unreadable metadata. It queues no builds and does not change the
+  photo files.
+- **Load:** a check reads the metadata of a photo, not the whole file: about 200 KB for each photo, so about 20 GB for
+  100,000 photos. A rescan reads the whole file, for the affected photos only. On mechanical disks, start with one
+  dataset at a quiet time.
+- **During the job** the datasets stay usable. A dataset that is busy with an import or a `rescan-index` is skipped, or
+  left at that point, and the report names it.
+- **Report:** the console of the job in the Hangfire dashboard and the Registry log have, for each dataset, the number of
+  photos checked, rescanned, damaged, unreadable and failed, with the path of each damaged, unreadable and failed
+  photo, then the totals. The log has all of it at the level `Information` (the level of the Docker template); at the
+  default level `Warning` it has only the failures and the datasets that were skipped or not completed. A photo that
+  cannot be checked or rescanned does not stop the job.
+- **One run at a time:** if another run is working, the answer is still `202`, but the new job ends without doing
+  anything and Hangfire shows it as **Deleted**. Send the request again when the other run has ended.
+- **Restart:** if Registry stops during a run, the rescans already done are kept, and the job starts again from the
+  beginning when Registry is back. After a failure it does not start again: send the request again.
+
+Without a Registry, `ddb rescan -t image,geoimage,panorama,geopanorama` rescans all the photos of one dataset.
+
 ### rescan-entries
 
 Reads the metadata of some entries again, as `rescan-index` does, and queues a forced `build` task,
