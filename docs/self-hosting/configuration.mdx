@@ -870,21 +870,29 @@ Every cron key follows the same rules:
 - **`disabled`, `off` or `none`** (any case): the job is removed from Hangfire.
 - **Any other value**: a cron expression, used as written.
 
-The default schedules:
+The schedules are in **UTC**, not in the time zone of the server. The default schedules, with the name of
+each job in the [Hangfire dashboard](/self-hosting/admin-pages.mdx#hangfire):
 
-| Key | Default |
-|-----|---------|
-| [`CleanupExpiredJobsCron`](#cleanupexpiredjobscron) | `0 0 * * *` (daily, at midnight) |
-| [`SyncJobIndexStatesCron`](#syncjobindexstatescron) | `0 * * * *` (hourly) |
-| [`RecoverIndexedJobPublicationsCron`](#recoverindexedjobpublicationscron) | `* * * * *` (every minute) |
-| [`ProcessPendingBuildsCron`](#processpendingbuildscron) | `0 */6 * * *` (every 6 hours) |
-| [`DatasetCleanupCron`](#datasetcleanupcron) | `0 0 * * *` |
-| [`ArtifactCompletenessCheckerCron`](#artifactcompletenesscheckercron) | `0 2 * * *` |
-| [`OrphanedDatasetCleanupCron`](#orphaneddatasetcleanupcron) | `0 3 * * *` |
-| [`JobIndexCleanupCron`](#jobindexcleanupcron) | `0 4 * * *` |
-| [`CacheCleanupCron`](#cachecleanupcron) | `30 4 * * *` |
-| [`IndexReconciliationCron`](#indexreconciliationcron) | `0 * * * *` (hourly) |
-| [`UpdateCheckCron`](#updatecheckcron) | once a day, at a time that depends on the instance |
+| Key | Job in Hangfire | Default |
+|-----|-----------------|---------|
+| [`CleanupExpiredJobsCron`](#cleanupexpiredjobscron) | `cleanup-expired-jobs` | `0 0 * * *` (daily, at midnight) |
+| [`SyncJobIndexStatesCron`](#syncjobindexstatescron) | `sync-jobindex-states` | `0 * * * *` (hourly) |
+| [`RecoverIndexedJobPublicationsCron`](#recoverindexedjobpublicationscron) | `recover-indexed-job-publications` | `* * * * *` (every minute) |
+| [`ProcessPendingBuildsCron`](#processpendingbuildscron) | `process-pending-builds` | `0 */6 * * *` (every 6 hours) |
+| [`DatasetCleanupCron`](#datasetcleanupcron) | `recurring-dataset-cleanup` | `0 0 * * *` (daily, at midnight) |
+| [`ArtifactCompletenessCheckerCron`](#artifactcompletenesscheckercron) | `check-artifact-completeness` | `0 2 * * *` (daily, at 2:00) |
+| [`OrphanedDatasetCleanupCron`](#orphaneddatasetcleanupcron) | `cleanup-orphaned-datasets` | `0 3 * * *` (daily, at 3:00) |
+| [`JobIndexCleanupCron`](#jobindexcleanupcron) | `cleanup-old-jobindices` | `0 4 * * *` (daily, at 4:00) |
+| [`CacheCleanupCron`](#cachecleanupcron) | `cleanup-cache` | `30 4 * * *` (daily, at 4:30) |
+| [`IndexReconciliationCron`](#indexreconciliationcron) | `index-reconciliation` | `0 * * * *` (hourly) |
+| [`UpdateCheckCron`](#updatecheckcron) | `check-updates` | once a day, at a time that depends on the instance |
+| none: [not a setting](#abandoned-share-batches) | `rollback-abandoned-share-batches` | `0 * * * *` (hourly) |
+
+Registry writes these schedules to Hangfire at every start, so change them here and not in Hangfire.
+
+Most of these jobs have only one run at a time, on all the nodes together. A run that starts while
+another one is working ends without doing anything, and Hangfire shows it as **Deleted**. This is not
+an error: the other run does the work.
 
 A new `appsettings.json` leaves out `CleanupExpiredJobsCron`, `SyncJobIndexStatesCron` and
 `ProcessPendingBuildsCron`, so their defaults apply. An `appsettings.json` from an earlier version
@@ -893,12 +901,15 @@ Remove those keys to use the defaults.
 
 ### CleanupExpiredJobsCron
 
-The job that deletes expired Hangfire jobs.
+The job that removes abandoned recurring jobs from Hangfire: those created more than 30 days ago whose
+last run failed. It never removes the jobs of the table above. The records of finished jobs are not its
+work: they expire after [`HangfireJobRetentionDays`](#hangfirejobretentiondays).
 
 ### SyncJobIndexStatesCron
 
 The job that corrects the job index. Job states are written as they change; this job only fixes
-entries that missed a change (for example across a restart).
+entries that missed a change (for example across a restart). It also frees the task slots of users
+that a finished task still holds, so their waiting tasks can start.
 
 ### RecoverIndexedJobPublicationsCron
 
@@ -921,17 +932,35 @@ delete).
 
 ### DatasetCleanupCron
 
-The job that runs the DroneDB clean-up on every dataset of every organization: it removes stale
-entries and unused build files. `POST /sys/cleanup` (administrators) runs the same operation once.
-The job also deletes what interrupted uploads leave in a dataset when nothing was written to it for
-24 hours: push folders that were never committed (`.ddb/tmp/push-*`) and temporary upload files
-(`.uploads/*.tmp`).
+The job that runs the DroneDB clean-up on every dataset of every organization: it removes the index
+entries whose file is no longer on disk, and the build files that no entry uses. `POST /sys/cleanup`
+(administrators) runs the same operation once.
+
+:::warning Files that disappear from the disk
+If files of a dataset go missing by accident, restore them before the next run of this job, or set it to
+`disabled` (and restart Registry) until they are back. The job removes their entries from the index,
+with their metadata and build files.
+:::
+
+The job also deletes:
+
+- what interrupted uploads leave in a dataset when nothing was written to it for 24 hours: push folders
+  that were never committed (`.ddb/tmp/push-*`) and temporary upload files (`.uploads/*.tmp`);
+- uploads in chunks that can be resumed (`.uploads/chunks/*`), 7 days after their last chunk;
+- the expired receipts of uploads, from the database.
 
 ### ArtifactCompletenessCheckerCron
 
 The job that checks every buildable entry of every dataset and queues a build for each entry whose
 built files are missing or empty. It brings old datasets to a new build format (for example EPT to
 COPC, or Nexus to bm3d). `POST /sys/check-artifact-completeness` (administrators) runs it once.
+
+The job also queues the missing statistics of rasters that were built without them (for example by an older
+version), on the background `rebuilds` queue.
+
+An entry whose builds keep failing is tried less and less often: 1 day after the first failure, then 2, 4, 8
+and 16 days, and at most every 30 days. Temporary failures (for example no disk space) do not count. A new
+version of the file or a build that succeeds starts the count again.
 
 An entry whose build has only files of an older layout (a 3D model with only the Nexus file
 `nxs/model.nxz`, from before bm3d) goes to the background `rebuilds` queue, not to the queue of the
@@ -973,6 +1002,16 @@ logs what it removed of each kind.
 The job that compares the index of each dataset with its files: it queues again the files on disk
 that are not in the index, reports (never deletes) indexed entries whose file is missing, and
 deletes quarantined files after their retention. See [`Reconciliation`](#reconciliation).
+
+The entries that it reports do not stay: the next run of [`DatasetCleanupCron`](#datasetcleanupcron)
+removes them from the index if their file is still missing.
+
+### Abandoned share batches
+
+The job `rollback-abandoned-share-batches` has no key: it runs every hour and cannot be turned off here. It
+rolls back the uploads of the `/upload` page and of `ddb share` that had no activity for 24 hours. It
+removes the files that the upload added, and the dataset when the upload created it and it holds nothing
+else. A file that the upload replaced stays.
 
 ### JobIndexRetentionDays
 
