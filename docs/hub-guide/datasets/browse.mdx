@@ -21,7 +21,7 @@ the organizations you work in. Use the datasets page of an organization to find 
 <Steps>
 
 1. Sign in and click **Organizations** in the header (on a server with one organization the link is **Datasets**).
-   Hub lists the organizations that you own, that you are a member of, or that are public, in a table:
+   Hub lists the organizations that you own or that you are a member of, in a table:
    **Organization** (the logo, the name and the description), **Owner**, **Visibility**, **Datasets**,
    **Modified**, **Created** and the **Actions** that you may use. Click a row to open the organization.
    **My Datasets** in the user menu (your user name, top right) opens the datasets of your personal organization.
@@ -31,8 +31,8 @@ the organizations you work in. Use the datasets page of an organization to find 
 
    <Screenshot id="datasets/browse--organizations" />
 
-2. To see every organization that you can open, turn on **Show all**. For a server
-   administrator, this lists every organization of the server.
+2. To see the public organizations of other users too, turn on **Show public**. For a server
+   administrator, the switch is **Show all** and lists every organization of the server.
 3. Type in **Search organizations** to filter the list by name, slug, description or owner. The x button
    (**Clear search**) or Esc empties the field. When nothing matches, the list says **No organizations found**
    and **No organizations match "your text"**, with a **Clear search** button.
@@ -59,7 +59,7 @@ the organizations you work in. Use the datasets page of an organization to find 
 
 You do not need an account to open a public organization. Open its address directly, for example
 `hub.dronedb.app/r/odm`. Hub then shows its public datasets. A signed-in user who is not a member
-sees a public organization in the list and opens it read-only: there is no **Create Dataset** or
+finds a public organization in the list with **Show public** on, and opens it read-only: there is no **Create Dataset** or
 **Import**.
 
 ## Options
@@ -67,7 +67,7 @@ sees a public organization in the list and opens it read-only: there is no **Cre
 | Option | What it does | Default |
 |---|---|---|
 | **List** / **Map** | Shows the organizations or datasets as a list, or as pins on a map | List |
-| **Show all** | Lists every organization that you can open (every organization, for a server administrator) | Off |
+| **Show public** (**Show all** for a server administrator) | Adds the public organizations of other users to the list (every organization, for a server administrator) | Off |
 | Sort control | Sorts the organizations (in the list only) | Name, ascending |
 | **No location** | On the map: opens the list of the datasets that have no pin | — |
 | Rows per page | **N (fit)** (as many as fit the height of the window, 10 to 100), or 5, 10, 25, 50 or 100 rows | **N (fit)** |

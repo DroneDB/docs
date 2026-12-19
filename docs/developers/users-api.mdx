@@ -154,7 +154,7 @@ These act on the signed-in user.
 
 | Request | Access | What it does |
 |---|---|---|
-| `GET /orgs` | Signed in | The organizations you can read, by name then slug (all of them for an administrator). With `ownedOnly=true`: the organizations you own, belong to, or that are Public. |
+| `GET /orgs` | Signed in | The organizations you can read, the Public ones included, by name then slug (all of them for an administrator). With `ownedOnly=true`: only the organizations you own or belong to. |
 | `GET /orgs/public` | Anyone | The public organizations |
 | `GET /orgs/{orgSlug}` | Read access | One organization |
 | `POST /orgs` | Signed in | Create an organization (form fields) |
@@ -187,7 +187,7 @@ curl -X POST -H "$AUTH" $REG/orgs \
 | `slug` | Required. 2 to 128 lowercase letters, digits, `_` and `-`; starts with a letter or digit; no `--`. |
 | `name` | Required |
 | `description` | Optional |
-| `isPublic` | Public: anyone, signed in or not, can read the organization and its public datasets, and `GET /orgs` lists it to every signed-in user |
+| `isPublic` | Public: anyone, signed in or not, can read the organization and its public datasets, and `GET /orgs` (without `ownedOnly=true`) lists it to every signed-in user |
 | `owner` | A user id. Only an administrator may set an owner other than the caller. |
 
 An organization has `slug`, `name`, `description`, `creationDate`, `owner`, `isPublic`, `logoUrl`,

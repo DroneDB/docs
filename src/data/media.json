@@ -318,7 +318,7 @@
     "type": "screenshot",
     "width": 2880,
     "height": 1800,
-    "alt": "The Organizations page with the table of the organizations of the signed-in user, the search box, Show all and the sort control",
+    "alt": "The Organizations page with the table of the organizations of the signed-in user, the search box, Show public and the sort control",
     "youtubeId": null
   },
   "datasets/create--dialog": {

@@ -17,7 +17,7 @@
 
 - id: datasets/browse--organizations
   type: screenshot
-  alt: The Organizations page with the table of the organizations of the signed-in user, the search box, Show all and the sort control
+  alt: The Organizations page with the table of the organizations of the signed-in user, the search box, Show public and the sort control
   page: hub-guide/datasets/browse
   url: /r
   auth: demo
