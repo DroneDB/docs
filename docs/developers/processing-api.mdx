@@ -181,7 +181,8 @@ The lines that the run wrote after the cancel are left out, and the cancel line 
 (`(the 22 lines the run wrote after the cancel are not shown)`). A task whose run was lost to a
 server stop or crash runs again from the start: its log keeps the lines of the lost run, then
 `The server stopped while this task ran; it runs again from the start`, and `startedAt` stays its
-first start.
+first start. After a second crash it fails with the error type `ServerFailedWhileRunningException`; a planned stop
+does not count.
 
 To read the log as it grows, pass the `cursor` of each answer as `since` of the next request:
 

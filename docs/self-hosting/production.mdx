@@ -225,9 +225,10 @@ them in [`HostBudget`](/self-hosting/configuration.mdx#hostbudget). The Compose 
 Registry service: keep these numbers equal to the services you run. **Admin → Configuration**
 shows the effective budget.
 
-If a build can take longer than 4 hours (a very large point cloud, mesh or orthophoto), raise
-[`HangfireInvisibilityTimeoutHours`](/self-hosting/configuration.mdx#hangfireinvisibilitytimeouthours). A job
-that runs longer can start a second time on another worker.
+A running job keeps its place in the queue however long it takes. When the server process ends while a job
+runs (a crash, or not enough memory), another worker takes the job after
+[`HangfireInvisibilityTimeoutHours`](/self-hosting/configuration.mdx#hangfireinvisibilitytimeouthours) (4 hours).
+A job whose server fails twice is not run again.
 
 ## Health checks and monitoring
 

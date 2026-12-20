@@ -259,11 +259,13 @@ A build that misses a companion file (the `.mtl` of an `.obj`, a texture, the `.
 `.shp`) is not a failure. It runs when a file with the missing name is added to the dataset. Users
 with [build notifications](/self-hosting/email.mdx#build-notifications) get the missing names by e-mail.
 
-**A build runs twice, or collides with itself**
+**A task fails with "The server failed 2 times while this task ran"**
 
-With MySQL, Hangfire hands a job that runs longer than
+The server process ended twice while the task ran, most often because the file needs more memory than the
+server or its container has. After the first time, the task runs again when
 [`HangfireInvisibilityTimeoutHours`](/self-hosting/configuration.mdx#hangfireinvisibilitytimeouthours) (4 hours)
-to another worker. Raise it for very long builds.
+have passed. After the second time it fails, so that one file cannot stop the server again and again. Give the
+processing node more memory, then start the build again. A planned stop or restart does not count.
 
 **A build fails on Windows with a long path**
 

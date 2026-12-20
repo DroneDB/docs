@@ -1029,10 +1029,9 @@ keep the MySQL tablespace small. Default: `2`.
 
 ### HangfireInvisibilityTimeoutHours
 
-MySQL job store only. The hours a running job counts as active (a value below 1 is read as 1). After that, the store treats it as
-abandoned and another worker can start it again, which collides with the build lock of DroneDB.
-Raise it if a build can take longer (a large point cloud, mesh or orthophoto). No effect with
-`HangfireProvider` `InMemory`. Default: `4`.
+MySQL job store only. The hours after which another worker takes a job whose server process ended while it
+ran (a value below 1 is read as 1). A job that is still running keeps its place, however long it takes. A job whose
+server fails twice is not run again. No effect with `HangfireProvider` `InMemory`. Default: `4`.
 
 ## Import
 
