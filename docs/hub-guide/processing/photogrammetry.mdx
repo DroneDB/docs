@@ -16,21 +16,26 @@ requires: { access: write, node: true, data: Drone images with GPS positions }
 ## When to use it
 
 You have the photos of a drone flight and you want an orthophoto, a DSM or DTM, a point cloud or a textured
-3D model. Hub sends the images to a processing node (NodeODX, the engine of OpenDroneMap) and puts the results
-back into a dataset.
+3D model. Hub sends the photos, and the other files that you choose, to a processing node (NodeODX, the engine of
+OpenDroneMap) and puts the results back into a dataset.
 
 ## Steps
 
 <Steps>
 
-1. [Upload the images](/docs/get-started/upload) into a folder of a dataset, for example `images`.
+1. [Upload the images](/docs/get-started/upload) into a folder of a dataset, for example `images`. Upload
+   also the files that the run needs, for example `gcp_list.txt`.
 
-2. Open the **Tasks** tab of the dataset. Click **Run Photogrammetry**.
+2. Open the window in one of these ways:
+   - In the file list or in the tree, select folders or files. Right-click the selection and choose
+     **Tools** › **Run photogrammetry**. The selection is the source of the run.
+   - Open the **Tasks** tab of the dataset and click **Run Photogrammetry**. The source is the whole
+     dataset.
 
    <Screenshot id="processing/photogrammetry--tasks-button" />
 
-3. In **Image folder**, type the folder or click the folder button to find it. Leave it empty to use
-   every image of the dataset. All images under the folder are processed.
+3. Look at the **Source** list: it shows what Hub sends to the node. Clear the check box of an item to
+   leave it out, or select it to send it. See [The source of a run](#the-source-of-a-run).
 
 4. If there is more than one node, select the **Processing node**. When the organization or you have nodes of
    your own, a badge shows where a node comes from: **Default** (the server) or **Organization** (added by an
@@ -62,10 +67,11 @@ back into a dataset.
      with a letter or a digit, with no `--`. The line under the field shows the rule of your server. The
      dataset is made in the same organization, when the results are imported at the end of the run.
 
-8. Click **Start**. Hub checks the node first and shows one toast. If the node does not answer, Hub asks
-   before it starts the task.
+8. Click **Start**. Hub checks the node first. If the node does not answer, Hub asks before it starts
+   the task. The window closes, a notice says that the task started, and you stay on the same page.
 
-9. Follow the task in the **Tasks** tab. The row shows the current stage of the run next to the bar, for example
+9. Follow the task in the **Tasks** tab. Hub first uploads the files to the node, and the log shows how
+   much is uploaded. Then the row shows the current stage of the run next to the bar, for example
    **opensfm**, **openmvs**, **meshing**, **texturing**, **DEM** or **orthophoto**, and the stage never goes back.
    A task that waits for the node says so. Click **View log** (the terminal button) to read what the node does.
 
@@ -79,6 +85,60 @@ back into a dataset.
     <Screenshot id="processing/photogrammetry--results" />
 
 </Steps>
+
+## The source of a run
+
+**Source** lists the folders and files of the source. When the source is one folder or the whole dataset,
+the list has its folders and files. When you selected several items, the list has these items.
+
+- A folder shows its number of files and images, and its size. Click the arrow to open it.
+- The line under the list shows how many files and images Hub sends, and their size. When Hub knows the
+  image limit of the node, the line shows it too.
+- **Choose folder** takes another folder as the source. **Whole dataset** takes the whole dataset.
+- **Everything** selects or clears all the items.
+
+Hub sends every selected file, of any type. NodeODX uses the photos and some text files, and ignores files
+such as PDF documents. A dataset inside the dataset is not sent. With nothing selected, **Start** is off.
+
+### Items that are not selected at first
+
+| Item | Why |
+|---|---|
+| The results of an earlier run: folders such as `odm_orthophoto`, `odm_texturing` or `odm_georeferencing`. Also a folder that holds them and no photos of its own, such as `photogrammetry_output` | NodeODX would use their images, for example the textures of the 3D model, as photos of the flight |
+| A `.txt` file whose first line is not a coordinate system, except `gcp_list.txt`, `geo.txt` and `image_groups.txt` | NodeODX would read it as ground control points, and the run would fail |
+| A georeferenced GeoTIFF, such as an orthophoto or an elevation model | NodeODX would use it as a photo |
+| The **Output folder** of the run, when it is inside the source | It holds the results of the runs |
+
+An item that you selected to start the window is selected in the list. You can select any other item of
+the list.
+
+### Text files
+
+| File | What NodeODX does with it |
+|---|---|
+| `gcp_list.txt`, or another `.txt` file whose first line is a coordinate system | Uses it as ground control points. The first line is, for example, `EPSG:32632`, `WGS84 UTM 32N` or a PROJ string |
+| `geo.txt` | Reads the positions of the photos from it |
+| `image_groups.txt` | Reads the groups of photos from it |
+| Another `.txt` file | Reads it as ground control points |
+
+Keep one ground control file in the source. With more than one, NodeODX takes the first one by name.
+
+### A JSON file as an option
+
+A selected `.json` or `.geojson` file of the list has **Use as**. Choose `boundary` or `cameras` to give
+the content of the file to that option. The file can have 1 MB at most. **Use as** is not there with the
+**Custom (JSON array)** profile.
+
+### Warnings
+
+The window shows these warnings. You can still click **Start**.
+
+| Warning | Meaning |
+|---|---|
+| **No images found in the source. The run will probably fail.** | No selected file is an image |
+| **Only one image found in the source. The run will probably fail.** | One selected file is an image |
+| **Several text files could be the ground control file. NodeODX takes …** | The warning names the file that NodeODX uses |
+| **This node takes at most … images in one task and this task has …. Choose fewer images, or use another node.** | Hub refuses this run: select fewer images, or another node |
 
 ## Processing profiles
 
@@ -108,7 +168,7 @@ The options editor lists the options of the node, in groups. An option that Hub 
 | **Flat View** / **Grouped View** | Shows the options in one list or in groups |
 | **Expand All** / **Collapse All** | Opens or closes every group |
 | **… changed** | The number of options you changed |
-| **Load file** (on `boundary` and `cameras`) | Fills the option with a `.json` or `.geojson` file of your computer. You can also paste the JSON. A file that is not valid JSON changes nothing |
+| **Load file** (on `boundary` and `cameras`) | Fills the option with a `.json` or `.geojson` file of your computer. For a file of the dataset, see [A JSON file as an option](#a-json-file-as-an-option). You can also paste the JSON. A file that is not valid JSON changes nothing |
 | **Customized options** | One button per changed option. Click it to go to that option |
 | **Reset … to default** (the arrow on a changed option) | Puts the option back to the value of the profile and removes it from **Customized options** |
 
@@ -122,9 +182,11 @@ options of its own.
 ## Limits & requirements
 
 - You need write access to the dataset.
-- A run needs at least 2 images. With fewer, **Start** is refused.
+- A run needs at least one file to send. NodeODX needs two or more photos: with fewer, the run will
+  probably fail.
 - The server, or your organization, needs a processing node. Without one, the **Run Photogrammetry** button is not shown. When
-  your account or organization cannot use processing, the button is grey and its tooltip says why.
+  your account or organization cannot use processing, the button is grey and its tooltip says why. The same
+  applies to **Run photogrammetry** in the context menu.
 - On DroneDB Hub, every [plan](/hub-guide/account/plans.mdx) includes processing. The plan sets the priority.
 - The results count toward the storage of the owner of the organization, also when you are a member. **Start** is
   refused when the owner has no space left or the estimate does not fit, and a run that runs out of space fails and

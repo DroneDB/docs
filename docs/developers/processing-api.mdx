@@ -56,6 +56,7 @@ signed-in user their own task, a visitor a task of no user of a read tool (an an
 |---|---|
 | `GET …/tasks/tools` | The tools of this dataset: id, version, title, required access, artifact flag, JSON Schema, and `hidden`, `disabled`, `disabledMessage` |
 | `POST …/tasks` | Start a task: `202`, or `200` for a deduplicated one |
+| `POST …/tasks/photogrammetry/preview` | What a [photogrammetry](#photogrammetry) run would send. It starts nothing |
 | `GET …/tasks` | The tasks of the dataset: `toolId`, `state`, `skip`, `take` (default 50, at most 200). Sends an `ETag`; `If-None-Match` gets `304` while nothing changed. |
 | `GET …/tasks/events` | Server-sent events (`text/event-stream`): a `tasks` event when the task list changes, and a comment every 25 seconds to keep the connection open |
 | `GET …/tasks/{id}` | State, progress, log tail and artifact of a task |
@@ -553,13 +554,15 @@ To copy datasets or organizations between Registries as an administrator, see
 
 ### photogrammetry
 
-Sends images to a NodeODX processing node and extracts the results (orthophoto, DEM, point
+Sends files of the dataset to a NodeODX processing node and extracts the results (orthophoto, DEM, point
 cloud, model…) into the dataset, or into a new dataset.
 
 | Parameter | Type | Description |
 |---|---|---|
-| `folder` | string | The folder to take the images from (default: the whole dataset) |
-| `images` | string[] | The image paths, instead of a folder |
+| `paths` | string[] | The files and folders of the source, of any type. `""` is the whole dataset. Not with `folder`, `images` or a task `path` |
+| `exclude` | string[] | The files and folders to leave out of `paths`. Needs `paths` |
+| `folder` | string | Without `paths`: the folder to take the images from (default: the whole dataset) |
+| `images` | string[] | Without `paths`: the image paths, instead of a folder |
 | `nodeId` | string | The processing node: a default node, a node of the organization of the dataset (`o_` and 16 characters) or a node with a token of each user for which you stored a token. Default: the first default node that needs no token of each user. A node that you cannot use answers `404` `NodeODX node '…' is not configured.` |
 | `name` | string | The task name on the node |
 | `profile` | string | The name of the processing profile that the options come from. It is shown in the label of the task (`targetLabel`) |
@@ -569,6 +572,109 @@ cloud, model…) into the dataset, or into a new dataset.
 | `newDatasetName` | string | The slug of the new dataset (generated when missing) |
 | `newDatasetOrgSlug` | string | Its organization (default: the same one) |
 | `newDatasetVisibility` | string | `PRIVATE` (default), `UNLISTED` or `PUBLIC` |
+
+#### The source
+
+A request names its source in one of two ways.
+
+**With `paths`**, Registry sends every file of the source once, of any type. Folders and datasets inside
+the dataset are not files of the source. For each file, the nearest ancestor that is in `paths` or in
+`exclude` decides, or the file itself. So `"paths": ["", "out/a.jpg"], "exclude": ["out"]` sends
+`out/a.jpg` and nothing else from `out`. Paths match whole segments and letter case. A request without
+`exclude` sends everything under `paths`: the default exclusions come only from the preview.
+
+```json
+{
+  "toolId": "photogrammetry",
+  "params": {
+    "paths": [""],
+    "exclude": ["photogrammetry_output", "README.txt"],
+    "destPath": "photogrammetry_output"
+  }
+}
+```
+
+**Without `paths`**, Registry sends only the images of `folder`, or the `images`, and needs at least 2.
+
+The submit answers `400` when:
+
+- `paths` or `exclude` is not an array of strings, or a path breaks the rule of
+  [dataset paths](/developers/api/reference.mdx#requests)
+- `paths` is empty, or `exclude` comes without `paths`
+- the same path is in `paths` and in `exclude`
+- `paths` comes with `folder`, `images` or a task `path`
+- a path of `paths` is not in the dataset (the message names up to 10). A path of `exclude` that is not
+  in the dataset has no effect
+- the source has no file to send
+- the source has more images than the `MaxImages` of the node
+
+The stored parameters of the task have `paths` and `exclude` normalized, without duplicates and sorted,
+with a `/` after each folder. The `targetLabel` of the task names the first selected paths, for example
+`images/, gcp_list.txt`.
+
+#### Preview
+
+```http
+POST /orgs/my-org/ds/survey-2026/tasks/photogrammetry/preview
+Content-Type: application/json
+
+{ "paths": [""], "exclude": null, "folder": null, "nodeId": "default" }
+```
+
+The preview needs the same access as the start of the task. It starts nothing and does not call the
+processing node.
+
+| Field | Description |
+|---|---|
+| `paths` | Required, with the rules of the submit |
+| `exclude` | `null` (or no field): the preview proposes what to leave out, and returns it. `[]`: nothing is left out |
+| `folder` | The folder to list. `null` is the top level: the content of the source when it is one folder, else the selected items |
+| `nodeId` | The node of the run, for its image limit |
+
+The default exclusions are the results of earlier runs, the `.txt` files that NodeODX would read as ground
+control points by mistake, and georeferenced GeoTIFFs. A path that is in `paths` is not excluded by default.
+
+```json
+{
+  "paths": [""],
+  "exclude": ["photogrammetry_output", "README.txt"],
+  "folder": null,
+  "items": [
+    {
+      "path": "photogrammetry_output",
+      "name": "photogrammetry_output",
+      "type": "folder",
+      "files": 168,
+      "images": 160,
+      "size": 3650722201,
+      "state": "excluded",
+      "hasChildren": true,
+      "reason": { "code": "earlier-results", "text": "Results of an earlier run" }
+    }
+  ],
+  "moreItems": 0,
+  "totals": { "files": 241, "images": 240, "size": 2254857830 },
+  "maxImages": null,
+  "warnings": []
+}
+```
+
+| Field | Description |
+|---|---|
+| `items` | The folders, then the nested datasets, then the files of the level, at most 500. When there are more, the items with a reason are kept. `moreItems` counts the others |
+| `type` | `folder`, `file` or `dataset` |
+| `state` | `included`, `excluded`, `partial` or `not-sent` |
+| `reason` | `null`, or `{code, text}`: `earlier-results`, `read-as-gcp`, `raster-as-photo`, `gcp`, `geolocation`, `image-groups` or `nested-dataset` |
+| `totals` | What the run sends: `files`, `images` and `size` in bytes |
+| `maxImages` | The `MaxImages` of the node, or `null` when Registry does not know a limit |
+| `warnings` | `{code, text}`: `no-images`, `one-image`, `several-gcp-files` or `too-many-images`. A warning does not refuse the preview |
+
+To find the ground control files, Registry reads the first line of at most 100 text files. The preview
+answers `400` for a malformed `paths` or `exclude`, for a path of `paths` or a `folder` that is not in the
+dataset and for a node that is refused; `401` and `403` as for the submit; `404` for a dataset or a node that does not
+exist; and `409` while the dataset is busy.
+
+#### Parameters and nodes
 
 A request that has `url` or `token` in its parameters is refused with `400`
 (`'url' is not a parameter of this tool: the node is named by its id.`): the address and the token of
@@ -623,7 +729,7 @@ photogrammetry task on that node fails with the same sentence. A new token repla
 A photogrammetry submit on these nodes can be refused for four more reasons. A task with more images than the
 node takes answers `400` with **This node takes at most … images in one task and this task has …. Choose fewer
 images, or use another node.** The cap is `MaxImages` of the node in `NodeOdx`, which is the only one that a submit
-can know. The node's own `maxImages` of its `/info` is read when the task starts, before any image is uploaded, and
+can know. The node's own `maxImages` of its `/info` is read when the task starts, before any file is uploaded, and
 a task over it fails with the same sentence. A node with a token of each user for which you stored no token answers
 `400` with **Add your token for … to use this node.** A user who has the most unfinished tasks that
 `MaxConcurrentTasksOnUserDefinedNodes` allows (not set: `MaxConcurrentTasksPerUser`) on these nodes gets `429` with
@@ -647,7 +753,9 @@ Common NodeODX options: `dsm`, `dtm`, `3d-tiles`, `fast-orthophoto`, `feature-qu
 `medium`, `low`, `lowest`), `pc-quality` and `orthophoto-resolution`. Read the list of your node, as the
 options depend on its version.
 
-The progress of a run follows the stages of the node: its `phase` is one of `opensfm`, `openmvs`,
+A run first uploads the files to the node: the log of the task shows the upload in steps of 10 %. A file of
+the source that is missing in the storage of the dataset fails the task before the upload. Then the
+progress of the run follows the stages of the node: its `phase` is one of `opensfm`, `openmvs`,
 `filtering points`, `meshing`, `texturing`, `georeferencing`, `DEM`, `orthophoto`, `report` and
 `postprocess`, and the percent does not go back. A failed or cancelled run is removed from the node after its
 output is copied to the log of the task (see

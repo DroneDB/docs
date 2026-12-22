@@ -74,18 +74,17 @@ The code looks like this. Change `width` and `height` to fit your page:
 - The page that holds the code must be served over http or https, from a web server or a web host. A file opened from disk does not show the embed.
 - Keep `?embed=1` at the end of the address. Without it, the browser does not show the Hub inside another
   site.
-- In an embed, the Hub hides its header, the back arrow and the buttons that add or remove layers, as
-  with [Viewer only](#viewer-only): only the viewer shows.
+- In an embed, the Hub hides the same things as with [Viewer only](#viewer-only): only the viewer shows.
 - Copy the code from the window, do not write the address by hand: the path of the file is encoded in it.
 - The map decides its layout from its own size, not from the window. In the default 600 × 400 embed, and in
   any map less than 576 px wide or 560 px high, the measure tools fold behind one **Measure** button and
-  the layer panel starts folded, so the toolbar is not cut. Make the frame bigger to see them all. In
-  a map with a saved view, **Save** and **Save as new** are in the **View actions** menu (the three dots).
+  the layer panel starts folded, so the toolbar is not cut. Make the frame bigger to see them all.
 
 ## Viewer only
 
 **Viewer only** is off when the window opens. Check it, and the link has `embed=1`: the Hub hides its
-header and the back arrow. The window says: *Hides the Hub header, the back button and the buttons that
+header, the back button, the name of the file or view, the buttons that save a view and the buttons that
+add or remove layers. The window says: *Hides the Hub header, the back button and the buttons that
 add or remove layers. Anyone with the link can still open the rest of the dataset.*
 
 People who open a viewer-only link see the layers of the link. They can hide them or change their
@@ -98,10 +97,11 @@ link** in the toolbar of the map.
 
 <Steps>
 
-1. Open the file on the map. Add layers with **Add layer**. A user with write access clicks **Save** and
-   types a name (see [Map views & saved views](/hub-guide/viewing/map-views.mdx)).
+1. Open the file on the map. Add layers with **Add layer**. A user with write access clicks **Save view**
+   in the toolbar of the map and types a name (see [Map views & saved views](/hub-guide/viewing/map-views.mdx)).
 
-2. Click **Copy link**. For a saved view, the panel shows its link. It opens the layers, their order
+2. Click **Copy link**. On a narrow map, a user with write access finds it in the **View actions** menu
+   (the three dots). For a saved view, the panel shows its link. It opens the layers, their order
    and opacity, the split, the position and the basemap you saved.
 
 3. Optional: check **Viewer only**. Click the copy button.

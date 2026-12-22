@@ -16,7 +16,7 @@ requires: { access: read }
 ## When to use it
 
 Use a point annotation to mark a place on the map: a defect, a ground control point, a tree to
-check. The annotation has a name, a description and a colour, and a callout on the map shows them.
+check. The annotation has a name, a description and a colour, and a label on the map shows them.
 It is a measurement, so you save, list and export it with the other
 [measurements on the map](/hub-guide/measure/map.mdx).
 
@@ -38,11 +38,12 @@ inspection fields (category, severity, status, who must act and by when) and pho
 
    <Screenshot id="measure/annotations--dialog" />
 
-4. The callout of the point shows its name and its description. A point with neither shows its
-   coordinates. To add more points, click on the map again. Press `Esc` to stop.
+4. The label of the point shows its name. A point with no name shows its coordinates. To add more
+   points, click on the map again. Press `Esc` to stop. Then point at a label, or tap it, to see the
+   description and the buttons.
 
 5. The dialog has two tabs: **Details** and **Photos**. To fill the inspection fields and to add
-   photos later, double-click the point, or click **Edit annotation** on its callout. See
+   photos later, double-click the point, or click **Edit annotation** on its label. See
    [Inspection fields](#inspection-fields) and [Photos](#photos).
 
    <Screenshot id="measure/annotations--fields" />
@@ -57,30 +58,46 @@ The **Details** tab of the dialog has these fields:
 
 | Field | What it does |
 |---|---|
-| **Name** | The title of the callout. |
+| **Name** | The title of the label. |
 | **Reference** | Next to the name. See [References](#references). |
-| **Description** | Text in Markdown. The callout shows it, with its links and its formatting. |
+| **Description** | Text in Markdown. The open label shows it, with its links and its formatting. |
 | **Coordinates** | The latitude and the longitude of the point in decimal degrees, with the same position in degrees, minutes and seconds under the field. Type or paste other coordinates, in either format, to move the point. The button next to the field copies them. |
 | **Group** | The group of the point. **New** makes a group, as in the [measurement list](/hub-guide/measure/map.mdx). |
-| **Color** | In **Appearance**: the colour of the point and of its callout. |
+| **Color** | In **Appearance**: the colour of the point and of the edge of its label. |
 
-The callout of a saved point has these buttons:
+### Labels
+
+Point annotations, lengths and areas have a label on the map, with the colour of the annotation on its
+left edge.
+
+- A label shows the name and, for a length or an area, the value. A point with no name shows its
+  coordinates.
+- A label opens when you point at it or at its annotation, when you tap it, or when you select the
+  annotation in the [measurement list](/hub-guide/measure/map.mdx). An open label also shows the
+  description and the buttons.
+- While a measuring tool or **Edit/Move Measurements** is active, you cannot use the labels.
+- Contours, stockpiles and elevation profiles show their label only while you point at them.
+
+The open label of an annotation has these buttons:
 
 | Button | What it does |
 |---|---|
-| **Move point** | Drag it to put the point in another place. |
-| **Edit annotation** | Opens the dialog of the point again. |
-| **Copy coordinates** | Copies `latitude, longitude` in decimal degrees. Its tooltip shows them. |
-| **Delete point** | Asks first, then removes the point from the map. Save to remove it from the dataset. The **Delete** button of the dialog asks the same question. |
+| **Move point** (points) | Drag it to put the point in another place. |
+| **Edit annotation** | Opens the dialog of the annotation. |
+| **Copy coordinates** (points) | Copies `latitude, longitude` in decimal degrees. Its tooltip shows them. |
+| **Delete point** or **Delete annotation** | Asks first, then removes the annotation from the map. Save to remove it from the dataset. The **Delete** button of the dialog asks first too. |
 
-### Callouts
+The labels of all the points, lengths and areas show at the start. Click **Always show labels** in the
+second row of the measure toolbar to show a label only while you point at its annotation, or after a tap
+on it. Click it again to show them all. This is the **Always show the labels of annotations** switch in
+the **Map** tab of the [preferences](/hub-guide/account/preferences.mdx), so it follows your account.
 
-The callouts of all the points show at the start. Click **Always Show Point Callouts** in the second
-row of the measure toolbar to show a callout only while the pointer is over its point, or after a
-tap on it. Click it again to show them all. This is the **Always show the callouts of point
-annotations** switch in the **Map** tab of the [preferences](/hub-guide/account/preferences.mdx),
-so it follows your account. Callouts move so that they do not cover each other or the controls of the
-map. Click a callout to bring it to the front.
+Labels move so that they do not cover each other or the controls of the map. When there is no free place
+for a label, it does not show until you move or zoom the map. The label that you opened or selected last
+has priority.
+
+To take all annotations and measurements off the map for a time, see
+[Hide annotations and measurements](/hub-guide/measure/map.mdx#hide-annotations-and-measurements).
 
 ### References
 
@@ -145,7 +162,8 @@ change them.
 
 ## Limits & requirements
 
-- On the callout of a saved point, a user without write access has only **Copy coordinates**.
+- On the label of a point, a user without write access has only **Copy coordinates**. The labels of
+  lengths and areas have no buttons for this user.
 - Anyone who can open the map can add points. Only users with write access to the dataset can
   save them.
 - Point annotations are saved in the same file as the other measurements of the map. See

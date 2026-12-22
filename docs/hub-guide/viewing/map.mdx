@@ -20,6 +20,9 @@ Use the map to see the files of a dataset that have a position: orthophotos, ele
 - The **Map** tab of a dataset shows every file with a position in the folder on show.
 - The map of one file opens in a new browser tab when you double-click a georaster or a vector file, or when you choose **Open Map** in its context menu.
 
+On the map of one file and on a [saved view](/hub-guide/viewing/map-views.mdx), the back button and the
+name of the file or view are at the top left. The back button goes back to the dataset.
+
 <LiveEmbed org="odm" ds="zoo" path="odm_orthophoto/odm_orthophoto.tif" view="map" poster="viewing/map--embed" />
 
 ## Steps
@@ -42,7 +45,7 @@ Use the map to see the files of a dataset that have a position: orthophotos, ele
 
 3. Click **Show direction and speed indicators** (top center) to draw each photo that records its camera direction as an arrow. The tooltip then also shows the speed.
 
-4. Drag the opacity slider at the bottom to see the basemap through a raster. On a phone or in a small embed the layer panel starts folded. With many layers, click the arrow beside **Layers** to fold the panel to one line; it stays folded for the next maps you open on this computer. Long layer names are shortened in the middle, so two dates of one orthophoto can still be told apart. With more than one raster, a layer panel sets the opacity, the order and the eye (hide or show) of each one (see [Compare layers](/hub-guide/analyse/compare-layers.mdx)). On the map of one file, **Add layer** puts another georaster of the dataset on top of it (the picker greys out a file that cannot be a layer and says why: **Already on the map** or **Not a map layer**; a layer that lands outside the part of the map that you are looking at is announced with a notice that has a **Zoom to layer** button, and every layer row has a **Zoom to layer** button too), and **Save view** in the bar above the map keeps the view (see [Map views & saved views](/hub-guide/viewing/map-views.mdx)). A raster whose build waits for its turn is in the layer panel as **Queued:** and its path, then as **Building 40 %:** and its path while it builds, with a **Zoom to layer** button to its footprint; it is drawn by itself when its build ends, without reloading the page. If the build fails, the row says **Build failed:** and its path; read why in the [Tasks tab](/hub-guide/processing/tasks.mdx).
+4. Drag the opacity slider at the bottom to see the basemap through a raster. On a phone or in a small embed the layer panel starts folded. With many layers, click the arrow beside **Layers** to fold the panel to one line; it stays folded for the next maps you open on this computer. Long layer names are shortened in the middle, so two dates of one orthophoto can still be told apart. With more than one raster, a layer panel sets the opacity, the order and the eye (hide or show) of each one (see [Compare layers](/hub-guide/analyse/compare-layers.mdx)). On the map of one file, **Add layer** puts another georaster of the dataset on top of it (the picker greys out a file that cannot be a layer and says why: **Already on the map** or **Not a map layer**; a layer that lands outside the part of the map that you are looking at is announced with a notice that has a **Zoom to layer** button, and every layer row has a **Zoom to layer** button too), and **Save view** in the map toolbar keeps the view (see [Map views & saved views](/hub-guide/viewing/map-views.mdx)). A raster whose build waits for its turn is in the layer panel as **Queued:** and its path, then as **Building 40 %:** and its path while it builds, with a **Zoom to layer** button to its footprint; it is drawn by itself when its build ends, without reloading the page. If the build fails, the row says **Build failed:** and its path; read why in the [Tasks tab](/hub-guide/processing/tasks.mdx).
 
 5. Click the gear button (bottom left) to open **Map Settings**. Choose a **Basemap** and the **Measurement units**.
 
@@ -60,6 +63,8 @@ Use the map to see the files of a dataset that have a position: orthophotos, ele
 
 | Control | What it does | Default |
 |---|---|---|
+| **Back to the dataset** (top left; not on the **Map** tab or in **Viewer only** mode) | Goes back to the folder of the file, with the file selected | - |
+| **Save view**, **Save as new view** (users with write access; not on the **Map** tab or in **Viewer only** mode) | Keep the map as a [saved view](/hub-guide/viewing/map-views.mdx) | - |
 | **Basemap** | **Satellite**, **Hybrid**, **OpenStreetMap** or **Custom** (an XYZ or WMS source) | Satellite |
 | **Measurement units** | **Metric** or **Imperial**, for measurements and speeds | Metric |
 | **Show drone flight path** | The path through the timed photos, with start and finish flags | On |
@@ -78,7 +83,9 @@ The basemap, the custom basemap, the flight path and the direction indicators ar
 
 **Save map image** in the map toolbar downloads the map as it is on the screen, as a PNG file for a
 report or a message. The picture shows the same area, rotation and visible layers, and the labels of
-the measurements that are on the map. It adds a scale bar in your units, a north arrow that follows
+the measurements that are on the map. When you
+[hide the annotations and measurements](/hub-guide/measure/map.mdx#hide-annotations-and-measurements),
+the picture does not show them. It adds a scale bar in your units, a north arrow that follows
 the rotation, the date of the day and the attribution of the basemap. It is twice the size of the
 map, with its longest side at most 4096 px. The file is named after the saved view, or the dataset,
 with the date: `<view or dataset name>_<date>.png`.

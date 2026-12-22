@@ -32,7 +32,9 @@ to all endpoints.
   says which one each endpoint takes.
 - **Dataset paths** (`path`) are relative to the root of the dataset, with `/` or `\` as the
   separator. An absolute path, a `..` segment, the reserved `.ddb` folder or a path that is not
-  valid UTF-8 is refused with `400`.
+  valid UTF-8 is refused with `400`. The `paths` and `exclude` of a
+  [photogrammetry source](/developers/processing-api.mdx#photogrammetry) follow the same rule, and
+  `""` is the root of the dataset.
 - **Enumerations** are numbers in JSON: dataset visibility `0` private, `1` unlisted, `2`
   public; organization permissions `0` read only, `1` read and write, `2` read, write and
   delete, `3` admin. Entry types are numbers too:

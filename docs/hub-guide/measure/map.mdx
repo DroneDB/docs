@@ -35,8 +35,8 @@ turns the measurements into a page and a PDF.
    `Enter` to finish. Press `Esc` to cancel: the half-drawn line is removed. A hint on the map says the same
    for each tool.
 
-3. Click **Measure Area**. Click the corners of the area (three or more) and finish the same way. The area
-   shows in the middle of the polygon.
+3. Click **Measure Area**. Click the corners of the area (three or more) and finish the same way. A
+   [label](/hub-guide/measure/annotations.mdx#labels) in the polygon shows the area.
 
    <Screenshot id="measure/map--area" />
 
@@ -135,7 +135,8 @@ measurements.
 | **Edit/Move Measurements** | Drag a point to move it. `Shift`+drag moves the whole measurement. Double-click opens the properties. `Ctrl+Z` undoes. `Esc` exits. |
 | **Stop Measuring** | Cancels the current tool (`Esc`), and the shape you were drawing. |
 | **Measurement List** | Opens the list of measurements and groups. |
-| **Always Show Point Callouts** | Shows the callouts of all the point annotations, or only the callout of the point under the pointer. On at the start. See [Callouts](/hub-guide/measure/annotations.mdx#callouts). |
+| **Hide annotations and measurements** | Hides every shape, label and reference. The button is then **Show annotations and measurements**. See [Hide annotations and measurements](#hide-annotations-and-measurements). |
+| **Always show labels** | Shows the labels of all points, lengths and areas, or only the label of the annotation under the pointer. On at the start. See [Labels](/hub-guide/measure/annotations.mdx#labels). |
 | **Show References** | Draws the reference of each annotation next to it, or hides it. On at the start. |
 | **Save Measurements** | Makes the saved file the same as the map. With nothing left on the map, it removes the saved measurements; for a user without delete access, the file stays with none of the map's measurements. |
 | **Clear All Measurements** | Removes all measurements from the map. The saved file does not change until you save again. |
@@ -145,6 +146,23 @@ measurements.
 **Report** is not in the measure toolbar. It is a button of the map toolbar, for users with write
 access. It starts a [report](/hub-guide/measure/reports.mdx#create-a-report) from the measurements
 and the view of the map.
+
+### Hide annotations and measurements
+
+Click the eye button, **Hide annotations and measurements**, in the second row of the toolbar to see
+the map without them. Click it again to show them. A group that you hid in the **Measurement List** stays
+hidden.
+
+Hub shows them again when you:
+
+- select a drawing tool, **Edit/Move Measurements** or **Erase Measurement**;
+- start an analysis tool, or the tool adds a result;
+- open the properties of a measurement;
+- use **Show on map** in the measurement list.
+
+The button does not change the measurements: **Save Measurements**, the exports and the reports have all
+of them. [Save map image](/hub-guide/viewing/map.mdx#save-a-map-image) draws the map as you see it. The
+choice is not saved: after you reload the page, everything shows again.
 
 ### How lengths and areas are measured
 
@@ -217,7 +235,7 @@ The four new columns have values for points only. Other properties of the measur
 ### Coordinates of a point
 
 Hub writes the position of a point in WGS84 in two formats: decimal degrees (6 decimals) and
-degrees, minutes and seconds. The callout of a point with no name and no description shows its
+degrees, minutes and seconds. The label of a point with no name shows its
 decimal degrees; point at them to see the other format. In the **Measurement List**, a point shows a globe in place of
 its coordinates: point at the globe to see them in the two formats. The **Coordinates** field of the
 properties of a point has a button that copies them as `latitude, longitude`. Type or paste other
