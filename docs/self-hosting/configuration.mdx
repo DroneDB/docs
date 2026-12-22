@@ -39,7 +39,7 @@ In the Hub, administrators can read the effective configuration in **Admin → C
 
 | Group | Keys |
 |-------|------|
-| [Authentication](#authentication) | `AuthCookieName`, `AuthProvider`, `Secret`, `TokenExpirationInDays`, `RevokedTokens`, `ExternalAuthUrl`, `LdapSettings`, `MonitorToken` |
+| [Authentication](#authentication) | `AuthCookieName`, `AuthProvider`, `Secret`, `TokenExpirationInDays`, `RevokedTokens`, `ExternalAuthUrl`, `ExternalAuthAcceptsEmail`, `LdapSettings`, `MonitorToken` |
 | [Database](#database) | `RegistryProvider`, `HangfireProvider`, `MySqlServerVersion`, `ConnectionStrings` |
 | [Storage](#storage) | `StoragePath`, `DatasetsPath`, `TempPath`, `CachePath` |
 | [Cache](#cache) | `CacheProvider`, `ClearCacheInterval`, `ThumbnailsCacheExpiration`, `TilesCacheExpiration`, `DatasetVisibilityCacheExpiration`, `AuthorizationCacheExpiration`, `DatasetLookupCacheExpiration` |
@@ -93,7 +93,65 @@ A list of tokens that Registry no longer accepts. Default: `[]`.
 
 The URL of an external authentication service. When it is set, Registry sends the credentials of a
 sign-in to it, and users, roles and metadata come from its answer: local user management is off.
-It cannot be used with `LdapSettings`. Default: `null`.
+It cannot be used with `LdapSettings`. Default: `null`. See
+[External authentication service](#external-authentication-service) for what the service receives and
+returns.
+
+### ExternalAuthAcceptsEmail
+
+When `true`, users can type their e-mail address as well as their user name on the sign-in page.
+Registry then sends `acceptEmail=1` to the external authentication service, which must support it.
+It is valid only with `ExternalAuthUrl`: without it, Registry does not start. Default: `false`.
+
+### External authentication service
+
+Registry sends each sign-in to `ExternalAuthUrl` as a form `POST`:
+
+| Sign-in | Form fields |
+|---|---|
+| User name and password | `username`, `password`, and `acceptEmail=1` only when `ExternalAuthAcceptsEmail` is `true` |
+| Token | `token` |
+
+The service answers a successful sign-in with a `2xx` status and a JSON object:
+
+| Field | Description |
+|---|---|
+| `username` | The user name of the account. It is required for a token sign-in and with `matchedBy`. |
+| `email` | The e-mail address of the user. Registry stores it. A missing or invalid address keeps the stored one. |
+| `maxStorageMB` | The storage quota in MB, a whole number. See [`EnableStorageLimiter`](#enablestoragelimiter). |
+| `roles` | An array of role names. `admin` makes the user an administrator. Without this field, the roles do not change. |
+| `matchedBy` | `"email"` when the service found the user by the e-mail address and not by the user name. Otherwise, leave it out. |
+
+Registry keeps the answer, without `matchedBy`, as the metadata of the user. For a password sign-in,
+it chooses its user as follows:
+
+1. With `matchedBy`: the `username` of the answer.
+2. Without `matchedBy`: the user with exactly the typed name, if there is one. Upper and lower case
+   must be the same.
+3. Otherwise: the `username` of the answer, or the typed name if the answer has none.
+
+Registry creates the user if it does not exist.
+
+:::warning
+
+A service that accepts e-mail addresses must do so only when the request has `acceptEmail=1`, and its
+answer to such a match must have `matchedBy` and `username`. Without them, a user can get a second,
+empty account.
+
+:::
+
+The status of the answer sets the result of the sign-in, for a password and for a token:
+
+| Answer of the service | Result of the sign-in |
+|---|---|
+| Success (`2xx`) | The user is signed in. |
+| `402` | `402`: the account has no active plan. |
+| `5xx`, a network failure, a timeout or an unreadable answer | `503`: sign-in is not available. |
+| Any other answer, `401` and `403` included | `401`: the sign-in is refused. |
+
+Answer `402` only after you checked the password or the token, so that it does not show which accounts
+exist. The [API page](/developers/api/authentication.mdx#external-authentication-answers) shows what a
+client gets.
 
 ### LdapSettings
 
@@ -796,6 +854,7 @@ loads. E-mails use the same branding (see [E-mail → Branding](/self-hosting/em
 | `AppName` | `string` | `null` | Name next to `AppIcon`, and the title of the page. `null`: no text next to the banner. |
 | `AppIcon` | `string` | `null` | Icon class shown when there is no logo: `dronedb` for the DroneDB mark, or a [Semantic UI icon](https://semantic-ui.com/elements/icon.html) name. |
 | `ShowRegistrationLink` | `bool` | `true` | Shows the **Sign up** link on the sign-in page |
+| `PasswordResetUrl` | `string` | `null` | The page where users reset a forgotten password. When it is set, the sign-in page shows a **Forgot password?** link. It must be an `http` or `https` URL: with any other value, Registry does not start. A Registry with local accounts has no reset page of its own. |
 | `DisableDatasetCreation` | `bool` | `false` | Hides every way to create a dataset |
 | `DisableStorageInfo` | `bool` | `false` | Hides the storage use of the user in the header |
 | `DisableAccountManagement` | `bool` | `false` | Hides account management (for example when an external service manages accounts) |

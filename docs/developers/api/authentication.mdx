@@ -37,6 +37,16 @@ users against LDAP, send the LDAP user name and password the same way. When the 
 external authentication service, that service decides, and the form field `token` can replace
 the user name and the password.
 
+### External authentication answers
+
+When the Registry uses an [external authentication service](/self-hosting/configuration.mdx#external-authentication-service),
+`POST /users/authenticate` can also answer:
+
+| Status | `detail` | What to do |
+|---|---|---|
+| `402` | Your account has no active plan or trial. Renew it on the website where you registered, then sign in again. | Do not retry. |
+| `503` | Sign-in is not available at the moment. Try again in a few minutes. | Wait for the time in `Retry-After`, then try again. |
+
 ## Send the token
 
 Put the token in the `Authorization` header of every request:
@@ -85,6 +95,8 @@ Wrong or missing Basic credentials leave the request anonymous, so public data s
 Each wrong password counts toward the sign-in limit of the client address: after 10 failures in a
 minute, Basic requests from that address answer `429` with `Retry-After`. Valid credentials never
 count, so a client can send them with every request.
+When a sign-in would answer `402` or `503` (see [External authentication answers](#external-authentication-answers)),
+a Basic request stays anonymous and does not count toward the limit: public datasets still work.
 When an anonymous request is denied, the answer is `401` with a `WWW-Authenticate: Basic`
 challenge, so the client asks for credentials. A signed-in user without access gets `403`.
 
