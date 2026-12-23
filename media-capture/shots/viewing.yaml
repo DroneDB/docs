@@ -19,7 +19,8 @@
 #   local Registry, folder cadds/: floor_plan_m.dxf, utm32n_site_styled.dxf (+ .prj) and cube_colours.dxf
 #   (+ .prj). The first two are drawings of the DroneDB test data (vector/autocad); cube_colours is its
 #   cube.dxf (+ cube.prj) with the colour of each edge by axis (ACI 1 for X, 3 for Y, 5 for Z), because
-#   cube.dxf has only white lines. The dataset is not in the mirrored showcase datasets yet.
+#   cube.dxf has only white lines. The dataset is not in the mirrored showcase datasets yet:
+#   when it is missing, make it (public) from the files in /mnt/data/docs-capture/inputs/cadds.
 # - The model in blocks shots (models-in-blocks--*) read the demo dataset acme-surveys/terra-blocks
 #   (demo-inputs.yaml): the textured model of odm/brighton-beach cut in a 2 by 2 grid of blocks with
 #   a DJI Terra metadata.xml, made by docs-generated/terra-blocks/split_blocks.py under the inputs
@@ -148,7 +149,7 @@
     - wait: 1500
     - scroll: { selector: "[aria-label='Map'] canvas", y: -300 }
     - wait: 1500
-    - drag: { from: [700, 800], to: [540, 501] }   # the green hatch and the text "TILE EDGE" at its left
+    - drag: { from: [700, 800], to: [579, 481] }   # the green hatch and the text "TILE EDGE" at its left
     - mouse: { move: [150, 650] }                  # off the features: no hover label
     - wait: 3000
   crop: "[aria-label='Map']"         # the basemap makes the whole page over the size limit
@@ -178,7 +179,7 @@
     - wait: 2500
     - drag: { from: [960, 700], to: [700, 700] }   # the divider (1920x1200 clip viewport)
     - wait: 1000
-    - click: "[aria-label='View'] >> role=button[name='Save view']"
+    - click: "role=button[name='Save view']"
     - fill: { selector: "[role='dialog'] input", value: Park 1 and 2 }
     - click: "[role='dialog'] >> role=button[name='Save']"
     - wait: 2000
@@ -234,7 +235,7 @@
   base: hub
   auth: none
   # The layer panel is hidden in split mode: turn the split off to show it
-  waitFor: { selector: "[aria-label='View']", networkIdle: true, extraMs: 2500 }
+  waitFor: { selector: "role=button[name='Compare georasters side by side']", networkIdle: true, extraMs: 2500 }
   actions:
     - click: "role=button[name='Compare georasters side by side']"
     - wait: ".raster-opacity-panel"
@@ -251,9 +252,9 @@
   url: /r/acme-surveys/sheffield-park/view/cGFyay0xLnRpZg==/map?add=cGFyay0yLnRpZg
   base: hub
   auth: demo
-  waitFor: { selector: "[aria-label='View'] >> role=button[name='Save view']", networkIdle: true, extraMs: 2500 }
+  waitFor: { selector: "role=button[name='Save view']", networkIdle: true, extraMs: 2500 }
   actions:
-    - click: "[aria-label='View'] >> role=button[name='Save view']"
+    - click: "role=button[name='Save view']"
     - wait: "[role='dialog'] input"
   highlight: null
   crop: "[role='dialog']"
@@ -261,7 +262,7 @@
 
 - id: viewing/map-views--view-bar
   type: screenshot
-  alt: The bar above the map of a saved view with its name, Unsaved changes after a change of opacity, Save view and Save as new view
+  alt: The map of a saved view with its name and Unsaved changes at the top left, and Save view and Save as new view in the toolbar at the right
   page: hub-guide/viewing/map-views
   # Opens the view saved by the clip viewing/map-views--add-save from the tree, in the tab that opens
   url: /r/acme-surveys/sheffield-park
@@ -269,6 +270,7 @@
   auth: demo
   waitFor: { selector: "[aria-label='Saved views']", networkIdle: true, extraMs: 1000 }
   actions:
+    - click: "[aria-label='Saved views'] >> role=button[name='Views']"   # the group starts closed
     - rightClick: "[aria-label='Saved views'] >> text=Park 1 and 2"
     - click: { selector: "role=menuitem[name='Open']", popup: true }
     - wait: "[aria-label='Map'] canvas"
@@ -278,7 +280,7 @@
     - wait: ".raster-opacity-panel"
     - drag: { selector: "[aria-label^='Opacity of'] >> nth=0", from: [0.95, 0.5], to: [0.4, 0.5] }
     - wait: "text=Unsaved changes"
-  highlight: "[aria-label='View']"
+  highlight: "role=button[name='Save view']"
   crop: null
   blocked: null
 
@@ -291,6 +293,7 @@
   auth: demo
   waitFor: { selector: "[aria-label='Saved views']", networkIdle: true, extraMs: 1000 }
   actions:
+    - click: "[aria-label='Saved views'] >> role=button[name='Views']"   # the group starts closed
     - rightClick: "[aria-label='Saved views'] >> text=Park 1 and 2"
     - wait: "text=Copy Link"
   highlight: null   # the context menu opens over the list: a box would cut through it
@@ -371,7 +374,7 @@
   actions:
     - click: "[data-testid='clip-volume']"
     - wait: "[data-testid='clip-hint']"
-    - mouse: { click: [720, 450] }   # places the box at the centre of the view
+    - mouse: { click: [720, 423] }   # places the box at the centre of the view
     - wait: "[data-testid='clip-export']"
     - select: { selector: "[data-testid='clip-task']", value: HIGHLIGHT }   # the whole cloud stays visible behind the dialog
     - wait: 2000
@@ -698,7 +701,9 @@
     - click: "role=option[name='High']"
     - click: "[aria-label='View settings']"
     - click: "[aria-label='Measure a point']"
-    - mouse: { click: [720, 450] }
+    - wait: 800
+    - mouse: { click: [560, 500] }     # on the splat: a click on the empty part places no point
+    - wait: 1500
     - click: "[aria-label^='Coordinates are shown in']"
     - wait: 1000
   highlight: "[aria-label^='Coordinates are shown in']"
@@ -910,17 +915,17 @@
   waitFor: { selector: "[aria-label='Snap to points']", networkIdle: true, extraMs: 2000 }
   actions:
     - click: "[aria-label='Measure a distance']"
-    - mouse: { click: [449, 502] }                 # the 11.43 m wall, end to end
-    - mouse: { click: [655, 502] }
+    - mouse: { click: [433, 478] }                 # the 11.43 m wall, end to end
+    - mouse: { click: [651, 478] }
     - press: Enter
     - click: "[aria-label='Measure an area']"
-    - mouse: { click: [919, 358] }                 # the 10 x 8 m room, corner by corner
-    - mouse: { click: [1099, 358] }
-    - mouse: { click: [1099, 213] }
-    - mouse: { click: [919, 213] }
+    - mouse: { click: [931, 325] }                 # the 10 x 8 m room, corner by corner
+    - mouse: { click: [1122, 325] }
+    - mouse: { click: [1122, 171] }
+    - mouse: { click: [931, 171] }
     - press: Enter
     - click: "[aria-label='Measure a distance']"    # the marker shows while a tool is on
-    - mouse: { move: [813, 413] }                  # 3 px from the end of a wall: the click would land on it
+    - mouse: { move: [819, 384] }                  # 3 px from the end of a wall: the click would land on it
     - wait: 500
   blocked: null
 

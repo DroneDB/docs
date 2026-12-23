@@ -260,10 +260,20 @@
   auth: none
   waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
   actions:
+    # the mosaic is a strip a few pixels wide along the creek: three double clicks zoom in 8 times around it
+    - mouse: { dblclick: [682, 465] }
+    - wait: 1200
+    - mouse: { dblclick: [682, 465] }
+    - wait: 1200
+    - mouse: { dblclick: [682, 465] }
+    - wait: 1200
     - click: "[aria-label='Raster Analysis']"
+    - wait: "[data-testid='rescale-data-range']"   # the Data line under Range: the range of the raster
     - click: "role=button[name='Inspect']"
-    - mouse: { click: [684, 490] }              # on the mosaic, a strip a few pixels wide along the creek
-    - wait: 1500
+    - wait: 800                                 # the map takes the click once Inspect is on
+    - mouse: { click: [694, 465] }              # on the mosaic
+    - wait: "[data-testid='raster-spot-value']"
+    - wait: 1000
   highlight: "role=button[name='Inspect']"
   crop: null
   blocked: null
@@ -281,9 +291,9 @@
   actions:
     - click: "[aria-label='Raster Analysis']"
     - click: "role=button[name='Profile']"
-    - mouse: { click: [480, 440] }
-    - mouse: { click: [900, 460] }
-    - mouse: { click: [900, 460] }
+    - mouse: { click: [457, 406] }
+    - mouse: { click: [897, 427] }
+    - mouse: { click: [897, 427] }
     - wait: "[aria-label='Profile position']"
     - hover: "[aria-label='Profile position']"
     - wait: 2000
@@ -319,9 +329,9 @@
   actions:
     - click: "[aria-label='Raster Analysis']"
     - click: "role=button[name='Profile']"
-    - mouse: { click: [480, 440] }
-    - mouse: { click: [900, 460] }
-    - mouse: { click: [900, 460] }
+    - mouse: { click: [464, 412] }
+    - mouse: { click: [912, 433] }
+    - mouse: { click: [912, 433] }
     - wait: "[aria-label='Export CSV']"
   highlight: "[aria-label='Export CSV']"
   crop: null
@@ -396,22 +406,24 @@
   auth: none
   waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
   actions:
-    # The sand pile next to the culverts (30.170892, -98.090734) is at (664, 891) in the default
+    # The sand pile next to the culverts (30.170892, -98.090734) is at (650, 880) in the default
     # view of the clip (1920×1200): three double clicks there zoom in 8 times around it, and it is
-    # then at (667, 906)
-    - mouse: { dblclick: [664, 891] }
+    # then at (659, 869)
+    - mouse: { dblclick: [650, 880] }
     - wait: 1200
-    - mouse: { dblclick: [664, 891] }
+    - mouse: { dblclick: [650, 880] }
     - wait: 1200
-    - mouse: { dblclick: [664, 891] }
+    - mouse: { dblclick: [650, 880] }
     - wait: 2000
     - click: "[aria-label='Stockpile Volume']"
     - wait: 1500
     - click: "button[title='Click on the map to detect a pile at that point']"
     - wait: 1000                                # a map click right after the button is not taken as a detection
-    - mouse: { click: [667, 906] }              # the sand pile: about 6.8 m³ and 15 m², on a Best-fit plane
+    - mouse: { click: [659, 869] }              # the sand pile: about 6.8 m³ and 15 m², on a Best-fit plane
     - wait: "[data-testid='stockpile-net-volume']"
     - select: { selector: "#stockpile-volume-panel-material", value: gravel }
+    - wait: 1000
+    - mouse: { move: [659, 869] }               # the label of a pile shows while the pointer is on it
     - wait: 1500
   highlight: null
   crop: null
@@ -443,20 +455,20 @@
   auth: none
   waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
   actions:
-    # The sand pile next to the culverts (30.170892, -98.090734) is at (511, 670) in the default
-    # view (the map fits the DSM, 0.33 m a pixel): three double clicks there zoom in 8 times around it, and it is
-    # then at (514, 685)
-    - mouse: { dblclick: [511, 670] }
+    # The sand pile next to the culverts (30.170892, -98.090734) is at (497, 659) in the default
+    # view (the map fits the DSM, 0.31 m a pixel): three double clicks there zoom in 8 times around it, and it is
+    # then at (506, 648)
+    - mouse: { dblclick: [497, 659] }
     - wait: 1200
-    - mouse: { dblclick: [511, 670] }
+    - mouse: { dblclick: [497, 659] }
     - wait: 1200
-    - mouse: { dblclick: [511, 670] }
+    - mouse: { dblclick: [497, 659] }
     - wait: 2000
     - click: "[aria-label='Stockpile Volume']"
     - wait: 1500
     - click: "button[title='Click on the map to detect a pile at that point']"
     - wait: 1000                                # a map click right after the button is not taken as a detection
-    - mouse: { click: [514, 685] }              # the sand pile: about 6.8 m³ and 15 m², on a Best-fit plane
+    - mouse: { click: [506, 648] }              # the sand pile: about 6.8 m³ and 15 m², on a Best-fit plane
     - wait: "[data-testid='stockpile-net-volume']"
   highlight: "button[title='Click on the map to detect a pile at that point']"
   crop: null
@@ -472,30 +484,31 @@
   waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
   actions:
     # The sand pile next to the culverts (centre 30.170892, -98.090734, about 7 m across) is at
-    # (511, 670) in the default view: three double clicks there zoom in 8 times around it
-    - mouse: { dblclick: [511, 670] }
+    # (497, 659) in the default view: three double clicks there zoom in 8 times around it
+    - mouse: { dblclick: [497, 659] }
     - wait: 1200
-    - mouse: { dblclick: [511, 670] }
+    - mouse: { dblclick: [497, 659] }
     - wait: 1200
-    - mouse: { dblclick: [511, 670] }
+    - mouse: { dblclick: [497, 659] }
     - wait: 2000
     - click: "[aria-label='Stockpile Volume']"
     - select: { selector: "#stockpile-volume-panel-base-plane-method", value: best_fit }   # the pile is on a slope
     - click: "[data-testid='stockpile-draw-btn']"
-    # the 12 points of /mnt/data/docs-capture/inputs/caliterra-sand-pile-polygon.json (radius 3.5 m) at 0.042 m a pixel
-    - mouse: { click: [625, 685] }
-    - mouse: { click: [610, 629] }
-    - mouse: { click: [570, 589] }
-    - mouse: { click: [516, 574] }
-    - mouse: { click: [460, 587] }
-    - mouse: { click: [418, 628] }
-    - mouse: { click: [403, 683] }
-    - mouse: { click: [418, 739] }
-    - mouse: { click: [458, 781] }
-    - mouse: { click: [512, 796] }
-    - mouse: { click: [568, 781] }
-    - mouse: { dblclick: [610, 741] }   # a double click finishes the polygon
+    # the 12 points of /mnt/data/docs-capture/inputs/caliterra-sand-pile-polygon.json (radius 3.5 m) at 0.039 m a pixel
+    - mouse: { click: [624, 648] }
+    - mouse: { click: [608, 588] }
+    - mouse: { click: [565, 545] }
+    - mouse: { click: [508, 529] }
+    - mouse: { click: [448, 543] }
+    - mouse: { click: [403, 587] }
+    - mouse: { click: [387, 646] }
+    - mouse: { click: [403, 705] }
+    - mouse: { click: [446, 750] }
+    - mouse: { click: [504, 766] }
+    - mouse: { click: [563, 750] }
+    - mouse: { dblclick: [608, 707] }   # a double click finishes the polygon
     - wait: "[data-testid='stockpile-net-volume']"
+    - mouse: { move: [506, 680] }       # the label of a pile shows while the pointer is on it
     - wait: 1500
   highlight: "[data-testid='stockpile-draw-btn']"
   crop: null
@@ -510,20 +523,20 @@
   auth: none
   waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
   actions:
-    # The sand pile next to the culverts (30.170892, -98.090734) is at (511, 670) in the default
-    # view (the map fits the DSM, 0.33 m a pixel): three double clicks there zoom in 8 times around it, and it is
-    # then at (514, 685)
-    - mouse: { dblclick: [511, 670] }
+    # The sand pile next to the culverts (30.170892, -98.090734) is at (497, 659) in the default
+    # view (the map fits the DSM, 0.31 m a pixel): three double clicks there zoom in 8 times around it, and it is
+    # then at (506, 648)
+    - mouse: { dblclick: [497, 659] }
     - wait: 1200
-    - mouse: { dblclick: [511, 670] }
+    - mouse: { dblclick: [497, 659] }
     - wait: 1200
-    - mouse: { dblclick: [511, 670] }
+    - mouse: { dblclick: [497, 659] }
     - wait: 2000
     - click: "[aria-label='Stockpile Volume']"
     - wait: 1500
     - click: "button[title='Click on the map to detect a pile at that point']"
     - wait: 1000                                # a map click right after the button is not taken as a detection
-    - mouse: { click: [514, 685] }              # the sand pile: about 6.8 m³ and 15 m², on a Best-fit plane
+    - mouse: { click: [506, 648] }              # the sand pile: about 6.8 m³ and 15 m², on a Best-fit plane
     - wait: "[data-testid='stockpile-net-volume']"
     - select: { selector: "#stockpile-volume-panel-material", value: gravel }
     - wait: "text=Est. cost"
@@ -537,8 +550,7 @@
   page: hub-guide/analyse/stockpile
   # The orthophoto is the layer added over the DSM with Add layer, as a user does: the picker takes
   # the path typed in Selected file. The layer goes on top at 100% opacity and the split stays off.
-  # The map still fits the DSM, so the sand pile is at the same place as in analyse/stockpile--detect
-  # (the bar above the map of a view moves the map area down: check the clicks).
+  # The map still fits the DSM, so the sand pile is at the same place as in analyse/stockpile--detect.
   url: /r/odm/caliterra/view/b2RtX2RlbS9kc20udGlm/map
   base: hub
   auth: none
@@ -548,17 +560,17 @@
     - fill: { selector: "[aria-label='Selected file']", value: odm_orthophoto/odm_orthophoto.tif }
     - click: "[role='dialog'] >> role=button[name='Confirm']"
     - wait: 2500
-    - mouse: { dblclick: [511, 670] }
+    - mouse: { dblclick: [497, 659] }
     - wait: 1200
-    - mouse: { dblclick: [511, 670] }
+    - mouse: { dblclick: [497, 659] }
     - wait: 1200
-    - mouse: { dblclick: [511, 670] }
+    - mouse: { dblclick: [497, 659] }
     - wait: 2000
     - click: "[aria-label='Stockpile Volume']"
     - wait: 1500
     - click: "button[title='Click on the map to detect a pile at that point']"
     - wait: 1000                                # a map click right after the button is not taken as a detection
-    - mouse: { click: [514, 685] }              # the sand pile: about 6.8 m³ and 15 m², on a Best-fit plane
+    - mouse: { click: [506, 648] }              # the sand pile: about 6.8 m³ and 15 m², on a Best-fit plane
     - wait: "[data-testid='stockpile-net-volume']"
     - wait: 1500
   highlight: null
@@ -596,7 +608,7 @@
     - wait: "[data-testid='rescale-data-range']"   # the Data line under Range: the range of the raster
     - click: "role=button[name='Inspect']"
     - wait: 800                                        # the map takes the click once Inspect is on
-    - mouse: { click: [700, 460] }
+    - mouse: { click: [699, 433] }
     - wait: "[data-testid='raster-spot-value']"
     - wait: 1000
   highlight: "[data-testid='raster-spot-value']"
@@ -615,8 +627,8 @@
     - click: "[aria-label='Raster Analysis']"
     - wait: "[data-testid='rescale-data-range']"   # the Data line under Range: the range of the raster
     - click: "[data-testid='raster-area-stats-btn']"   # Area (its name is also in Measure Area)
-    - mouse: { click: [600, 380] }                     # one corner of the rectangle
-    - mouse: { click: [820, 540] }                     # the opposite corner: the statistics are asked
+    - mouse: { click: [592, 348] }                     # one corner of the rectangle
+    - mouse: { click: [827, 518] }                     # the opposite corner: the statistics are asked
     - wait: "[data-testid='raster-area-stats'] dl"
     - wait: 1000
   highlight: "[data-testid='raster-area-stats']"

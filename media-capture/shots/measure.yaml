@@ -23,15 +23,15 @@
   waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
   actions:
     - click: "[aria-label='Measure Length']"
-    - mouse: { click: [560, 420] }
-    - mouse: { click: [760, 380] }
-    - mouse: { click: [760, 380] }
+    - mouse: { click: [541, 385] }
+    - mouse: { click: [751, 343] }
+    - mouse: { click: [751, 343] }
     - wait: 800
     - click: "[aria-label='Measure Area']"
-    - mouse: { click: [820, 480] }
-    - mouse: { click: [960, 470] }
-    - mouse: { click: [940, 600] }
-    - mouse: { click: [820, 480] }
+    - mouse: { click: [813, 448] }
+    - mouse: { click: [960, 437] }
+    - mouse: { click: [939, 573] }
+    - mouse: { click: [813, 448] }
     - wait: 800
     - click: "[aria-label='Save Measurements']"
     - wait: 2000
@@ -79,10 +79,10 @@
   waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
   actions:
     - click: "[aria-label='Measure Area']"
-    - mouse: { click: [640, 380] }
-    - mouse: { click: [820, 360] }
-    - mouse: { click: [860, 540] }
-    - mouse: { dblclick: [660, 560] }   # a double click on the last corner finishes the polygon
+    - mouse: { click: [635, 348] }
+    - mouse: { click: [827, 326] }
+    - mouse: { click: [869, 518] }
+    - mouse: { dblclick: [656, 540] }   # a double click on the last corner finishes the polygon
     - wait: 500
     - press: Escape                      # stops the tool: its drawing hint follows the pointer
     - wait: 800
@@ -138,7 +138,7 @@
   waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
   actions:
     - click: "[aria-label='Point Annotation']"
-    - mouse: { click: [720, 450] }
+    - mouse: { click: [720, 422] }
     - wait: "#mp-description"
     - fill: { selector: "#mp-description", value: Erosion at the foot of the dune }
   highlight: null
@@ -147,7 +147,7 @@
 
 - id: measure/annotations--popup
   type: screenshot
-  alt: A point annotation on the map with its callout, which shows its description
+  alt: A point annotation on the map with its label open, which shows its description
   page: hub-guide/measure/annotations
   open: { org: odm, ds: brighton-beach, path: odm_orthophoto/odm_orthophoto.tif, view: map }
   base: hub
@@ -155,14 +155,15 @@
   waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
   actions:
     - click: "[aria-label='Point Annotation']"
-    - mouse: { click: [720, 450] }
+    - mouse: { click: [720, 422] }
     - wait: "#mp-description"
     - fill: { selector: "#mp-description", value: Erosion at the foot of the dune }
     - click: "[role='dialog'] >> role=button[name='Save']"
     - press: Escape
-    - wait: 500
+    - mouse: { move: [720, 422] }     # over the point: its label opens with the description
+    - wait: 800
   highlight: null
-  crop: { x: 470, y: 250, width: 500, height: 280 }
+  crop: { x: 470, y: 222, width: 500, height: 280 }
   blocked: null
 
 - id: measure/3d--pointcloud-distance
@@ -176,9 +177,9 @@
   actions:
     - click: "#potree_render_area [aria-label='Menu']"
     - click: "img[title='Distance measurement']"
-    - mouse: { click: [1000, 640] }   # two points of the road (1920x1200 clip viewport)
-    - mouse: { click: [1080, 800] }
-    - mouse: { click: [1080, 800], button: right }   # Potree ends a measurement on right click
+    - mouse: { click: [1002, 615] }   # two points of the road (1920x1200 clip viewport)
+    - mouse: { click: [1085, 782] }
+    - mouse: { click: [1085, 782], button: right }   # Potree ends a measurement on right click
     - wait: 1500
   highlight: null
   crop: null
@@ -224,11 +225,17 @@
   waitFor: { selector: "[aria-label='Measure an area']", networkIdle: true, extraMs: 5000 }
   actions:
     - click: "[aria-label='Measure an area']"
-    - mouse: { click: [620, 420] }
-    - mouse: { click: [820, 400] }
-    - mouse: { click: [840, 560] }
-    - mouse: { click: [640, 580], button: right }   # a right click ends the shape
-    - wait: 1000
+    - wait: 800
+    - mouse: { click: [614, 470] }     # the corners are on the cloud, each after the one before is placed
+    - wait: 700
+    - mouse: { click: [826, 455] }
+    - wait: 700
+    - mouse: { click: [860, 500] }
+    - wait: 700
+    - mouse: { click: [640, 510] }
+    - wait: 700
+    - press: Enter                     # ends the shape
+    - wait: 1200
   highlight: "[aria-label='Measure an area']"
   crop: null
   blocked: null
@@ -248,16 +255,16 @@
     - press: Digit2
     - wait: 2000
     - click: "[aria-label='Measure a distance']"
-    - mouse: { click: [800, 693] }
-    - mouse: { click: [1147, 693] }
+    - mouse: { click: [793, 671] }
+    - mouse: { click: [1155, 671] }
     - press: Enter
     - click: "[aria-label='Measure a height']"
-    - mouse: { click: [980, 560] }    # the downpipe: from the eaves to the ground
-    - mouse: { click: [980, 990] }
+    - mouse: { click: [981, 532] }    # the downpipe: from the eaves to the ground
+    - mouse: { click: [981, 981] }
     - wait: 800
     - click: "[aria-label='Pins']"
     - click: "text=Add a pin"
-    - mouse: { click: [1240, 600] }   # the outside stairs
+    - mouse: { click: [1252, 574] }   # the outside stairs
     - fill: { selector: "[aria-label='Name of pin 1']", value: Outside stairs }
     - fill: { selector: "textarea", value: "**Fire escape** from the upper floors." }
     - click: "#splat-pins >> role=button[name=/^Save( \\*)?$/]"   # "Save *" with changes; "text=Save" also matches "saved", and "Save the current view" is a button too
@@ -280,8 +287,8 @@
     - press: Digit2      # the side with the outside stairs; stops the tour that starts on open
     - wait: 2000
     - click: "[aria-label='Measure a distance']"
-    - mouse: { click: [600, 520] }
-    - mouse: { click: [860, 520] }
+    - mouse: { click: [593, 497] }
+    - mouse: { click: [868, 497] }
     - press: Enter
     - wait: 800
   highlight: "[aria-label='Measure a distance']"
@@ -300,8 +307,8 @@
     - press: Digit2
     - wait: 2000
     - click: "[aria-label='Set the scale']"
-    - mouse: { click: [600, 520] }
-    - mouse: { click: [860, 520] }
+    - mouse: { click: [593, 497] }
+    - mouse: { click: [868, 497] }
     - wait: "#splat-scale-length"
     - fill: { selector: "#splat-scale-length", value: "12.5" }
   highlight: null
@@ -321,7 +328,7 @@
     - wait: 2000
     - click: "[aria-label='Pins']"
     - click: "text=Add a pin"
-    - mouse: { click: [1200, 490] }  # the Villa Global sign (the Pins window hides while the pin is placed)
+    - mouse: { click: [1229, 465] }  # the Villa Global sign (the Pins window hides while the pin is placed)
     - fill: { selector: "[aria-label='Name of pin 1']", value: Reception }
     - fill: { selector: "textarea", value: "**Reception** under the Villa Global sign." }
     - fill: { selector: "input[type='url']", value: "https://example.org/reception" }
@@ -349,7 +356,7 @@
   waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
   actions:
     - click: "[aria-label='Point Annotation']"
-    - mouse: { click: [720, 450] }
+    - mouse: { click: [720, 422] }
     - wait: "#mp-description"
     - fill: { selector: "#mp-description", value: Erosion at the foot of the dune }
     - click: "[data-testid='mp-inspection']"   # the Inspection part is folded until opened
@@ -373,7 +380,7 @@
   waitFor: { selector: "[aria-label='Map'] canvas", networkIdle: true, extraMs: 1500 }
   actions:
     - click: "[aria-label='Point Annotation']"
-    - mouse: { click: [720, 450] }
+    - mouse: { click: [720, 422] }
     - wait: "#mp-description"
     - click: "[id$='_tab_photos']"   # the tab says how many photos the annotation has: Photos (0)
     - wait: "[data-testid='coverage-list']"   # a reader sees the covering photos with no Add buttons: capture it as a writer for those

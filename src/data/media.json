@@ -106,8 +106,8 @@
   },
   "analyse/area-statistics--area": {
     "type": "screenshot",
-    "width": 1928,
-    "height": 1206,
+    "width": 2160,
+    "height": 1350,
     "alt": "A rectangle drawn on a DSM with Area, and its minimum, maximum, mean, median, standard deviation and pixel count in the Raster Analysis panel",
     "youtubeId": null
   },
@@ -148,8 +148,8 @@
   },
   "analyse/compare-layers--opacity-panel": {
     "type": "screenshot",
-    "width": 1928,
-    "height": 1206,
+    "width": 1728,
+    "height": 1080,
     "alt": "The layer opacity panel of the Map tab with two thermal mosaics",
     "youtubeId": null
   },
@@ -281,8 +281,8 @@
   },
   "analyse/stockpile--panel": {
     "type": "screenshot",
-    "width": 1928,
-    "height": 1206,
+    "width": 2160,
+    "height": 1350,
     "alt": "The Stockpile Volume panel open on a DSM",
     "youtubeId": null
   },
@@ -751,7 +751,7 @@
   "measure/annotations--dialog": {
     "type": "screenshot",
     "width": 1248,
-    "height": 1532,
+    "height": 1668,
     "alt": "The New Point Annotation dialog with its name, reference, description, coordinates and the folded Appearance and Inspection parts",
     "youtubeId": null
   },
@@ -773,7 +773,7 @@
     "type": "screenshot",
     "width": 1000,
     "height": 560,
-    "alt": "A point annotation on the map with its callout, which shows its description",
+    "alt": "A point annotation on the map with its label open, which shows its description",
     "youtubeId": null
   },
   "measure/map--area": {
@@ -976,7 +976,7 @@
     "type": "screenshot",
     "width": 1552,
     "height": 1668,
-    "alt": "The Run Photogrammetry window with the processing profile list open",
+    "alt": "The Run Photogrammetry window with the source of the run and the processing profile list open",
     "youtubeId": null
   },
   "processing/photogrammetry--progress": {
@@ -997,7 +997,7 @@
     "type": "clip",
     "width": 1920,
     "height": 1200,
-    "alt": "Start photogrammetry on the 18 images of a folder and follow the task in the Tasks tab",
+    "alt": "Start photogrammetry on the 18 images of a folder from its context menu and follow the task in the Tasks tab",
     "youtubeId": null
   },
   "processing/photogrammetry--tasks-button": {
@@ -1304,7 +1304,7 @@
   "viewing/map--cad-drawing": {
     "type": "screenshot",
     "width": 1320,
-    "height": 970,
+    "height": 1024,
     "alt": "A georeferenced CAD drawing on the map, with a half-opacity green hatch, a yellow text and a line",
     "youtubeId": null
   },
@@ -1318,7 +1318,7 @@
   "viewing/map--embed": {
     "type": "screenshot",
     "width": 1280,
-    "height": 708,
+    "height": 754,
     "alt": "The odm/zoo orthophoto on the map",
     "youtubeId": null
   },
@@ -1396,7 +1396,7 @@
     "type": "screenshot",
     "width": 1728,
     "height": 1080,
-    "alt": "The bar above the map of a saved view with its name, Unsaved changes after a change of opacity, Save view and Save as new view",
+    "alt": "The map of a saved view with its name and Unsaved changes at the top left, and Save view and Save as new view in the toolbar at the right",
     "youtubeId": null
   },
   "viewing/markdown-pdf--pdf": {

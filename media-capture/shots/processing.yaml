@@ -102,24 +102,27 @@
 
 - id: processing/photogrammetry--run
   type: clip
-  alt: Start photogrammetry on the 18 images of a folder and follow the task in the Tasks tab
+  alt: Start photogrammetry on the 18 images of a folder from its context menu and follow the task in the Tasks tab
   page: hub-guide/processing/photogrammetry
   url: /r/acme-surveys/photogrammetry
   base: hub
   auth: demo
   waitFor:
-    selector: "[role='tab']:has-text('Tasks')"
+    selector: "[role='option']:has-text('images')"
     networkIdle: true
   actions:
-    - click: "[role='tab']:has-text('Tasks')"
-    - click: "role=button[name='Run Photogrammetry']"
-    - fill: { selector: "#task-history-image-folder", value: images }
-    - click: "[aria-labelledby='task-history-processing-profile-label']"
+    - rightClick: "[role='option']:has-text('images')"
+    - hover: "role=menuitem[name='Tools']"
+    - click: "role=menuitem[name='Run photogrammetry']"
+    - wait: "#photogrammetry [data-test='source-totals']"
+    - wait: 1500
+    - click: "[aria-labelledby='photogrammetry-processing-profile-label']"
     - click: "role=option[name='Fast Orthophoto']"
-    - click: "role=button[name='Start']"
+    - click: "#photogrammetry >> role=button[name='Start']"
+    - click: "[role='tab']:has-text('Tasks')"
     - wait: "text=Photogrammetry (NodeODX)"
     - wait: 15000                        # the recording is trimmed by encode.sh; the run itself takes minutes
-  highlight: "role=button[name='Run Photogrammetry']"
+  highlight: null
   maxSeconds: 40
   blocked: null
   youtubeId: null
@@ -143,22 +146,22 @@
 
 - id: processing/photogrammetry--dialog
   type: screenshot
-  alt: The Run Photogrammetry window with the processing profile list open
+  alt: The Run Photogrammetry window with the source of the run and the processing profile list open
   page: hub-guide/processing/photogrammetry
   url: /r/acme-surveys/photogrammetry
   base: hub
   auth: demo
   waitFor:
-    selector: "[role='tab']:has-text('Tasks')"
+    selector: "[role='option']:has-text('images')"
     networkIdle: true
   actions:
-    - click: "[role='tab']:has-text('Tasks')"
-    - click: "role=button[name='Run Photogrammetry']"
-    - wait: "#photogrammetry"
-    - fill: { selector: "#task-history-image-folder", value: images }
-    - click: "[aria-labelledby='task-history-processing-profile-label']"
+    - rightClick: "[role='option']:has-text('images')"
+    - hover: "role=menuitem[name='Tools']"
+    - click: "role=menuitem[name='Run photogrammetry']"
+    - wait: "#photogrammetry [data-test='source-totals']"
+    - click: "[aria-labelledby='photogrammetry-processing-profile-label']"
     - wait: "role=option[name='DSM + DTM (terrain)']"
-  highlight: "div:has(> [aria-labelledby='task-history-processing-profile-label'])"   # the whole list, arrow included
+  highlight: "div:has(> [aria-labelledby='photogrammetry-processing-profile-label'])"   # the whole list, arrow included
   crop: "#photogrammetry"
   blocked: null
 
