@@ -1,0 +1,248 @@
+---
+title: Process on this computer (Beta)
+description: Run photogrammetry step by step in your browser with WebSfM, publish the results to a dataset and save the project there.
+hub_feature: [menu:process-on-this-computer-beta, menu:open-project]
+datasets: []
+requires: { access: write, data: "Drone photos, a desktop browser and HTTPS" }
+---
+
+<Requires />
+
+## When to use it
+
+**Process on this computer** runs photogrammetry in your browser, with
+[WebSfM](https://github.com/fdahle/websfm). Your computer does the work. No processing node is necessary.
+You run one step at a time, look at the result and correct it before the next step.
+
+It is for small and medium flights. It does not replace
+[Run photogrammetry](/hub-guide/processing/photogrammetry.mdx):
+
+| | Run photogrammetry | Process on this computer |
+|---|---|---|
+| Where it runs | On a processing node (NodeODX) | In the browser, on your computer |
+| How you work | You choose options, start and wait | You run and check each step |
+| What limits the size | The node | The memory, storage and graphics processor of your computer |
+| The tab | You can close it | Keep it open while a step runs |
+| Results | Hub adds them to the dataset | You publish them |
+
+:::note Beta
+This function is in beta. The server must have it on. It does not promise survey accuracy: the accuracy
+depends on your photos and on your ground control points. Check the results before you use them.
+:::
+
+## What you need
+
+- **Write access** to the dataset.
+- **HTTPS**, or a server on `localhost`. With `http://` and a network address, the browser does not offer
+  what WebSfM needs.
+- **A desktop or laptop computer** with a current Chrome or Edge. Phones and tablets are not supported.
+  The tests ran in Chrome.
+- **WebGPU** is strongly advised. Without it the depth maps run on the processor, which is much slower,
+  and the limit is 50 photos (the administrator of the server can change it).
+- **Storage for the site.** A private window can block it. As a guide, at Medium detail 100 photos of
+  20 MP need about 5 GB of free space, and 500 photos about 26 GB.
+
+## How large a project can be
+
+The Hub checks your computer before it downloads anything. These are the largest numbers of photos at
+**Medium** detail:
+
+| Reported RAM | 12 MP | 20 MP | 48 MP |
+|---|---|---|---|
+| 8 GB | 77 (photos) | 69 | 29 |
+| 16 GB | 363 (photos) | 218 | 91 |
+| 32 GB | 1,859 (photos) | 1,859 (photos) | 860 |
+
+- **(photos)** means that the number of photos sets the limit. In the other cells the memory sets it.
+- The **8 GB** row also applies when the browser does not report the memory, as Firefox and Safari do.
+- Browsers report 32 GB at most. A computer with 64 GB uses the 32 GB row.
+- **High** detail is possible only in the 32 GB row: 860 photos of 12 MP, 516 of 20 MP or 215 of 48 MP.
+- At **Low** detail the number of photos sets the limit for these three photo sizes.
+
+Free browser storage, a missing WebGPU or a limit of the administrator can lower these numbers.
+
+:::warning The numbers can differ on your computer
+The values come from tests on a workstation with limited memory. Other computers can differ. A computer
+with 8 GB is not a safe choice: 77 photos completed when the browser had 7 GB, and stopped two times when
+it had 5 GB. Close other programs before you start.
+:::
+
+## Steps
+
+<Steps>
+
+1. In the file list or in the tree, select photos or folders. Right-click the selection and choose
+   **Tools** › **Process on this computer (Beta)**. Panoramas and GeoTIFF files are not photos, and the
+   results of earlier runs are left out.
+
+2. Read the window. It shows the number of photos, their average size in megapixels and the size of the
+   download. Choose the **Detail**: **Low**, **Medium** (the default) or **High**. The window then says:
+
+   - **Fits.** Your computer can process the photos at this detail.
+   - **Fits with lower detail.** The photos open at the lower detail that the window names.
+   - **Too large for this computer.** Select fewer photos, or use a processing node.
+
+   **Fits** is an estimate, not a guarantee. With 8 GB or less, or when the browser does not report the
+   memory, close other programs and tick **I closed the other programs and want to continue**. When the
+   selection has several `gcp_list.txt` files, choose one, or **None**.
+
+3. Click **Open**. WebSfM opens in a new tab, makes a project and downloads the photos. For a large
+   project it can ask for a folder on your disk before the download. Chrome and Edge offer this.
+
+4. Process the photos step by step. The steps are on the **Reconstruct** tab of WebSfM. Check the result
+   of each step before the next one.
+
+   | Step | What it does |
+   |---|---|
+   | **Detect Features**, **Match Features** | Finds the same details in different photos |
+   | **Sparse Model** | Finds the positions of the cameras (the alignment) |
+   | **Georeference** | Gives the model a coordinate system, from the GPS positions of the photos or from ground control points |
+   | **Depth Maps**, **Dense Model** | Makes the dense point cloud |
+   | **DEM**, **Ortho**, **Mesh** | Makes the elevation model, the orthophoto and the 3D model |
+
+   For a DTM (terrain without buildings and vegetation), first classify the points: **Tools** tab,
+   **Classify points…**. Depth maps can take a long time. WebSfM shows an estimate of the remaining time
+   after the first ones.
+
+5. Click **Publish to DroneDB**, select the products and the folder, and click **Publish**. See
+   [Published files](#published-files).
+
+6. Click **Save to DroneDB** to keep the whole project in the dataset. See
+   [The project file](#the-project-file).
+
+7. To continue later, or on another computer, select the `.websfm` file in the Hub, right-click it and
+   choose **Open project**.
+
+</Steps>
+
+## Ground control points
+
+Put your ground control points in a file named `gcp_list.txt`, the format of OpenDroneMap. Select it
+together with the photos, or select a folder that has it. WebSfM imports it after the photos.
+
+```text
+EPSG:32632
+500123.45 4649876.12 210.40 2312 1544 DJI_0012.JPG GCP1
+500123.45 4649876.12 210.40 1877 2201 DJI_0013.JPG GCP1
+500245.10 4649950.33 208.95 905 1130 DJI_0031.JPG CHK-A
+500245.10 4649950.33 208.95 1432 987 DJI_0032.JPG CHK-A
+```
+
+- The first line is the coordinate system: `EPSG:<code>`, a PROJ string or `WGS84 UTM 32N`.
+- Each other line is one mark: `x y z`, the pixel position in the photo (`0 0` is the top left corner),
+  the photo name and, optionally, the point name.
+- A point name that starts with `CHK-` is a **check point**. It is not used to fit the model. It shows you
+  how large the error is.
+- **Set the accuracy.** The file has none. WebSfM asks for it before the first adjustment. A point without
+  an accuracy has no effect.
+- To georeference with the points, at least three control points need coordinates, an accuracy and marks in
+  two photos.
+- When two photos have the same file name, you choose the photo of each mark.
+
+**Publish to DroneDB** and **Save to DroneDB** can write your marks as `gcp_list.txt`, which
+[Run photogrammetry](/hub-guide/processing/photogrammetry.mdx) can use too. It is not written when two
+photos with marks have the same file name.
+
+## Published files
+
+The default folder is `local_processing/<project name>`. You can change it.
+
+| Product | File |
+|---|---|
+| Orthophoto | `orthophoto.tif` |
+| DSM | `dsm.tif` |
+| DTM | `dtm.tif` |
+| Point cloud | `point_cloud.laz` |
+| 3D model | `websfm_model/model.obj`, with its `.mtl`, textures and `model.geo.json` |
+| Ground control points | `gcp_list.txt` |
+
+- Do not rename the `websfm_model` folder. The Hub uses its name to leave the textures out of later runs.
+- WebSfM offers the **main product** of each kind. To publish another variant, make it the main one. An
+  outdated product is marked and not selected.
+- An orthophoto, DSM or DTM needs a coordinate system. Georeference the model first.
+- When a file exists, you choose to replace it or to use a new name.
+- When one file fails, the others continue. Click **Retry failed**.
+
+After the upload, a link opens the folder. The Hub [builds](/hub-guide/processing/builds.mdx) the files as
+for any upload.
+
+## The project file
+
+**Save to DroneDB** writes one `<project name>.websfm` file, by default in the same folder. Photos that are
+already in the dataset are not copied: the file refers to them. So do not delete or change these photos.
+
+You can include the **depth maps**. They are the largest part, and WebSfM can calculate them again, so they
+are left out by default. Sizes for photos of 20 MP at Medium detail:
+
+| Photos | Photos to download | Project file, full | Project file, no depth maps (default) |
+|---|---|---|---|
+| 100 | about 0.8 GB | about 3.4 GB | about 1.4 GB |
+| 500 | about 4 GB | about 17 GB | about 7 GB |
+| 1,000 | about 8 GB | about 34 GB | about 14 GB |
+
+When you open a project, WebSfM first checks that your computer is large enough, then downloads the file and
+its photos. A project that is too large still opens, with a warning: you can look at it and publish its
+products. A missing or changed photo is named, and the project opens without its pixels. A file from a newer
+version of WebSfM is refused.
+
+### Two people with one project
+
+WebSfM has no shared editing. When another person, or another tab, changed the project file in the
+dataset, your save does not replace it. Save with a new name. The two files are not merged.
+
+## Transfer sizes
+
+Each computer downloads the photos that it does not have. In the tests, the point clouds and products took 11
+to 15 MB for each photo. The depth maps of a 20 MP photo take 20 MB, about 8 seconds at 20 Mbit/s. Results
+and project files count toward the storage of the owner of the organization. To replace a file, there must be
+free space for the complete new file.
+
+## Your data
+
+**Projects in the browser.** WebSfM works on a local copy, in the storage of the browser or in the folder that
+you chose.
+
+- A local copy stays on that computer until you delete it. The project list of WebSfM shows its dataset,
+  size and last save, and deletes it.
+- WebSfM shows only the projects of the signed-in Hub user.
+- **Local projects are not encrypted.** A person with access to the computer can read them.
+- **The browser can delete them**, for example when you clear the data of the site. Save to DroneDB to keep
+  your work.
+
+You can open a project that this browser already has. When the local copy has changes that are not in the
+dataset, WebSfM asks: **Continue local copy** or **Replace with dataset copy**. Without such changes, it
+opens the local copy, or replaces it when the file in the dataset is different.
+
+**Online services.** Your browser loads base maps and terrain tiles from OpenStreetMap, Esri, NASA and Amazon,
+and can ask epsg.io for a coordinate system. They get only the tile numbers (which show the area of the map)
+or the code of the coordinate system. Your photos, products and projects go only to your DroneDB server.
+
+## Problems and solutions
+
+| Problem | What to do |
+|---|---|
+| The action is not in the menu | You need write access. The server must have the function on, and photogrammetry must not be turned off for you |
+| **This function needs HTTPS.** | Ask the administrator to serve the Hub over HTTPS |
+| **This browser is not supported** | Use a current Chrome or Edge, not a private window |
+| **Too large for this computer.** | Select fewer photos, or use a computer with more memory or a processing node |
+| The new tab does not open | Allow pop-ups for the site and click **Open** again |
+| WebSfM asks you to start again from the Hub | Close the tab and repeat from step 1 |
+| The download stops | Click **Retry**. The photos that you have are kept |
+| A step does not fit | Accept the lower detail or quality that WebSfM offers, or use fewer photos |
+| The tab stops during a step | Load the page again. The last completed step is kept |
+| The session ends during a transfer | Sign in to the Hub in another tab, then click **Continue** |
+| The storage is full | Free some space in the organization, then try again. The local project is kept |
+| Something else | **Report a problem** saves a text file with the version, the browser and the log. Send it when you ask for help |
+
+## Limits & requirements
+
+- WebSfM in the Hub does not have all functions of WebSfM. There is no assistant, no example project, no
+  place search, no satellite image catalogue, no tile server of your own, and nothing that needs model
+  weights.
+- Keep the tab open during steps and transfers.
+
+## Related
+
+- [Photogrammetry on a processing node](/hub-guide/processing/photogrammetry.mdx)
+- [Builds](/hub-guide/processing/builds.mdx)
+- [Settings for self-hosting](/self-hosting/configuration.mdx#localprocessing)

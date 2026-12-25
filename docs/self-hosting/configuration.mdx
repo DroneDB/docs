@@ -50,6 +50,7 @@ In the Hub, administrators can read the effective configuration in **Admin → C
 | [E-mail](#e-mail) | `Smtp`, `BuildNotifications` |
 | [Update check](#update-check) | `UpdateCheckCron`, `UpdateCheckEndpoint`, `UpdateCheckEmail` |
 | [Processing & resources](#processing--resources) | `WorkerThreads`, `NativeConcurrency`, `HostBudget`, `ProcessingBudget`, `Ddb`, `RemoteThumbnailGeneratorUrl`, `ThumbnailGeneratorToken`, `DefaultThumbnailSize`, `DatasetThumbnailCandidates` |
+| [Local processing](#localprocessing) | `LocalProcessing` |
 | [Processing platform](#processingplatform) | `ProcessingPlatform` |
 | [Hub UI customization](#hub-ui-customization) | `HubOptions` |
 | [Scheduled jobs](#scheduled-jobs) | the `…Cron` keys, `JobIndexRetentionDays`, `HangfireJobRetentionDays`, `HangfireInvisibilityTimeoutHours` |
@@ -724,6 +725,37 @@ File names in the root of a dataset that Registry checks, in order, for the thum
 dataset. The first match is used. Default:
 `["thumbnail.webp", "thumbnail.jpg", "thumbnail.png", "cover.webp", "cover.jpg", "cover.png"]`.
 
+## LocalProcessing
+
+Section `AppSettings:LocalProcessing`: [Process on this computer](/hub-guide/processing/local-photogrammetry.mdx)
+(beta), photogrammetry in the browser of the user. No processing node is necessary.
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `Enabled` | `bool` | `false` | `true`: Registry serves the application under `/websfm/` and the Hub shows the actions. `false`: `/websfm/` answers `404`. |
+| `MaxPhotos` | `int` | `null` | Most photos that a computer can open. It only lowers the limit that the Hub calculates for each computer. Empty: no limit of yours. A value must be greater than 0. |
+| `MaxPhotosWithoutGpu` | `int` | `50` | Most photos in a browser without WebGPU. `0` or more. |
+
+```json
+"LocalProcessing": {
+  "Enabled": true,
+  "MaxPhotos": 500
+}
+```
+
+Before you turn it on:
+
+- Users must reach the server over **HTTPS** (or on `localhost`). Otherwise the browser cannot run the
+  application.
+- Registry sends the isolation headers and the content security policy of `/websfm/` itself. A reverse proxy
+  must not remove or replace them.
+- A published file of up to 256 MiB is sent in one request. Larger files and project files are sent in parts
+  of 64 MiB. The proxy must accept requests of these sizes.
+- The browser of the user loads base maps and terrain tiles from the internet, and can ask `epsg.io` for a
+  coordinate system.
+- The action that opens photos is not shown to a user for whom the `photogrammetry` tool is
+  [disabled or hidden](/self-hosting/processing-nodes.mdx#tool-gating).
+
 ## ProcessingPlatform
 
 The asynchronous tasks (exports, imports, archive extraction, photogrammetry and others). Section
@@ -1115,6 +1147,10 @@ upload, `ddb push` and transfer between datasets. Matching ignores case and the 
 |-------|------|---------|-------------|
 | `BlockedFileExtensions` | `string[]` | executables and scripts | Extensions that are refused. Ignored when `AllowedFileExtensions` is not empty. |
 | `AllowedFileExtensions` | `string[]` | `[]` | When not empty, **only** these extensions are accepted (a file without an extension is refused too) |
+
+If you use `AllowedFileExtensions` with [local processing](#localprocessing), add `.websfm`: without it, a
+project cannot be saved. Publishing also needs `.tif`, `.laz`, `.obj`, `.mtl`, `.jpg`, `.png`, `.json` and
+`.txt`.
 
 The built-in block list: `.exe`, `.dll`, `.so`, `.dylib`, `.bat`, `.cmd`, `.com`, `.msi`, `.msix`,
 `.appx`, `.ps1`, `.psm1`, `.psd1`, `.vbs`, `.vbe`, `.js`, `.jse`, `.wsf`, `.wsh`, `.hta`, `.sh`,
