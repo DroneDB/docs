@@ -108,6 +108,7 @@ const sidebars = {
     'self-hosting/update-check',
     'self-hosting/processing-nodes',
     'self-hosting/admin-pages',
+    'self-hosting/background-jobs',
     'self-hosting/upgrading',
     'self-hosting/backup-restore',
     'self-hosting/troubleshooting',

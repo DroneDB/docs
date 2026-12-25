@@ -40,8 +40,8 @@ Each process that runs jobs has three Hangfire servers:
 | `rebuilds` | 1 | Background rebuilds of entries built with an older layout (see [Upgrading](/self-hosting/upgrading.mdx#3d-models-nexus-to-bm3d)) |
 | `tasks`, `default` | [`ProcessingBudget:LightWorkers`](/self-hosting/configuration.mdx#processingbudget) | Other tasks, imports, clean-ups, thumbnails, e-mails |
 
-The [Hangfire dashboard](/self-hosting/admin-pages.mdx#hangfire) shows the servers of every process and the jobs
-of each queue.
+The [Jobs console](/self-hosting/background-jobs.mdx#servers) shows the servers of every process, the jobs they
+run and what waits in each queue.
 
 ## Thumbnail generator
 

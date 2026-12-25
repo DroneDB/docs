@@ -460,7 +460,8 @@ starts on its own.
   dataset at a quiet time.
 - **During the job** the datasets stay usable. A dataset that is busy with an import or a `rescan-index` is skipped, or
   left at that point, and the report names it.
-- **Report:** the console of the job in the Hangfire dashboard and the Registry log have, for each dataset, the number of
+- **Report:** the log of the job in the [Jobs console](/self-hosting/background-jobs.mdx#system-jobs) (or in the Hangfire
+  dashboard) and the Registry log have, for each dataset, the number of
   photos checked, rescanned, damaged, unreadable and failed, with the path of each damaged, unreadable and failed
   photo, then the totals. The log has all of it at the level `Information` (the level of the Docker template); at the
   default level `Warning` it has only the failures and the datasets that were skipped or not completed. A photo that

@@ -243,7 +243,7 @@ file done when Registry reports it. Raise `proxy_read_timeout` if this happens o
 ## Builds
 
 Builds make what the Hub shows of a file (tiles, COPC, bm3d, splat levels of detail). Failed and
-running builds are in the [Hangfire dashboard](/self-hosting/admin-pages.mdx#hangfire), with the error.
+running builds are in the [Jobs console](/self-hosting/background-jobs.mdx#tasks), with the error and the log.
 
 **A build fails with a lack of disk space**
 
@@ -343,7 +343,7 @@ Add `?retentionDays=30` to override the retention for that run. See
 
 **A queued e-mail failed**
 
-Open it in Hangfire: the reason is there. Usually the process that ran it has e-mail off or another
+Open **Jobs → Tasks → System jobs**, filter by type **E-mail** and open the job: the reason is there. Usually the process that ran it has e-mail off or another
 password. See [E-mail](/self-hosting/email.mdx#turn-on-e-mail).
 
 ## Sign-in problems
