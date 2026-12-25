@@ -172,12 +172,12 @@
 
 - id: self-hosting/background-jobs--tasks
   type: screenshot
-  alt: The Tasks tab with the filters, the filter buttons and the tasks of all datasets
+  alt: The Tasks tab with the filter buttons, the search, the Filters button and the tasks of all datasets
   page: self-hosting/background-jobs
   url: /admin/jobs/tasks
   base: local
   auth: admin
-  waitFor: { selector: "[aria-label='Filter by state']", networkIdle: true, extraMs: 2000, stable: false }
+  waitFor: { selector: ".open-filters", networkIdle: true, extraMs: 2000, stable: false }
   actions: []
   highlight: null
   crop: null
@@ -203,7 +203,7 @@
   url: /admin/jobs/tasks?state=Failed
   base: local
   auth: admin
-  waitFor: { selector: "[aria-label='Filter by state']", networkIdle: true, extraMs: 2000, stable: false }
+  waitFor: { selector: ".open-filters", networkIdle: true, extraMs: 2000, stable: false }
   actions:
     - click: "[aria-label^='Open the '] >> nth=0"
     - wait: "text=Run details"
