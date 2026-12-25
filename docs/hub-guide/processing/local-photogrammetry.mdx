@@ -1,7 +1,7 @@
 ---
-title: Process on this computer (Beta)
+title: Process locally (Beta)
 description: Run photogrammetry step by step in your browser with WebSfM, publish the results to a dataset and save the project there.
-hub_feature: [menu:process-on-this-computer-beta, menu:open-project]
+hub_feature: [menu:process-locally-beta, menu:open-project]
 datasets: []
 requires: { access: write, data: "Drone photos, a desktop browser and HTTPS" }
 ---
@@ -10,14 +10,14 @@ requires: { access: write, data: "Drone photos, a desktop browser and HTTPS" }
 
 ## When to use it
 
-**Process on this computer** runs photogrammetry in your browser, with
+**Process locally** runs photogrammetry in your browser, with
 [WebSfM](https://github.com/fdahle/websfm). No processing node is necessary. You run one step at a time and
 check the result before the next one.
 
 It is for small and medium flights. It does not replace
 [Run photogrammetry](/hub-guide/processing/photogrammetry.mdx):
 
-| | Run photogrammetry | Process on this computer |
+| | Run photogrammetry | Process locally |
 |---|---|---|
 | Where it runs | On a processing node (NodeODX) | In your browser |
 | How you work | You choose options, start and wait | You run and check each step |
@@ -69,7 +69,7 @@ before you start.
 <Steps>
 
 1. In the file list or in the tree, select photos or folders. Right-click the selection and choose
-   **Tools** › **Process on this computer (Beta)**. Panoramas, GeoTIFF files and the results of earlier runs
+   **Tools** › **Process locally (Beta)**. Panoramas, GeoTIFF files and the results of earlier runs
    are left out.
 
 2. The window shows the number of photos, their average size and the size of the download. Choose the
@@ -191,6 +191,7 @@ When you open a project:
 | A photo is missing or changed in the dataset | WebSfM names it and opens the project without its pixels |
 | The browser has this project with unsaved changes | Choose **Continue local copy** or **Replace with dataset copy** |
 | The file is from a newer version of WebSfM | It is refused |
+| You deleted the project folder of the local copy | Choose **Use dataset copy**. The old entry leaves your project list |
 
 ## Your data
 
