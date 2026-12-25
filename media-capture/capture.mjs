@@ -167,8 +167,8 @@ async function main() {
   }
 
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ddb-capture-'));
-  const browser = await chromium.launch({
-    channel: 'chromium',
+  const launch = channel => chromium.launch({
+    channel,
     headless: !args.headed,
     args: ['--use-gl=angle', '--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--hide-scrollbars', '--lang=en-US'],
     // The date fields of the pages follow the language of the browser (on Linux, of its environment), not the locale of
@@ -176,11 +176,17 @@ async function main() {
     env: {...process.env, LANG: 'en_US.UTF-8', LANGUAGE: 'en_US', LC_ALL: 'en_US.UTF-8'}
   });
   const results = [];
+  const browsers = new Map();   // one per channel, started by the first shot that needs it
   try {
-    await checkGpu(browser);
-    for (const shot of todo) results.push(await captureWithRetry(browser, shot, tmp));
+    for (const shot of todo) {
+      if (!browsers.has(shot.browser)) {
+        browsers.set(shot.browser, await launch(shot.browser));
+        await checkGpu(browsers.get(shot.browser));
+      }
+      results.push(await captureWithRetry(browsers.get(shot.browser), shot, tmp));
+    }
   } finally {
-    await browser.close();
+    for (const browser of browsers.values()) await browser.close();
     fs.rmSync(tmp, {recursive: true, force: true});
   }
 

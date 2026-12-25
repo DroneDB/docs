@@ -12,6 +12,7 @@ nobody makes docs images by hand. The shot definitions are in `shots/` (format:
 | `build-media-index.mjs` | Writes `src/data/media.json` from the shots and the images (`npm run media:index`) |
 | `reset-demo.mjs` | Puts the demo data back in its fixed state (`npm run reset-demo`): the datasets, their files and metadata (saved views, reports), and the logo and report settings of the organization |
 | `demo-inputs.yaml` | The demo datasets and their files, as data |
+| `qgis/record.sh` | The shots of the QGIS program (`desktop: qgis`), on a virtual screen in the QGIS Docker image |
 | `YOUTUBE.md` | How to upload the clips |
 | `local/` | The local Registry 3.0 that mirrors the showcase datasets (usage at the top of `start.sh` and `mirror-datasets.sh`) |
 | `test/` | Shots that test the pipeline itself; never captured into `static/media` |
@@ -24,7 +25,8 @@ The site checks are in `../scripts/`: `npm run check:links` and `npm run coverag
 
 - Node ≥ 20 and `npm install` (Playwright 1.63.0 is a devDependency; the docs build does not
   use it). Playwright uses Chromium build 1243: if `~/.cache/ms-playwright/chromium-1243` is
-  missing, run `npx playwright install chromium`.
+  missing, run `npx playwright install chromium`. Google Chrome too, for the shots with `browser: chrome`
+  (a video in H.264).
 - ffmpeg with libwebp and libx264 (`ffmpeg -encoders | grep -E 'libwebp|libx264'`), ffprobe and
   `zip`.
 - A GPU for the WebGL viewers. The capture runs Chromium in its new headless mode (the full

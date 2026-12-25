@@ -239,5 +239,10 @@
     - wait: 1000
   highlight: null
   crop: null
-  # the icon shows only when dronedb.app reports a newer version than the local Registry
-  blocked: release
+  # The icon shows only on a Registry older than the last release, so the capture Registry cannot make this shot:
+  # start the image of the release before (dronedb/registry:v3.1.0) on another port with an empty storage folder,
+  # put the last release in .update-check-cache.json next to its .instance-id (the answer that
+  # Registry.Web/Contracts/update-check-response.v1.schema.json describes, as lastResult.response, with
+  # lastResult.checkedAt), restart it, and capture with DDB_DOCS_LOCAL_URL and its DDB_DOCS_ADMIN_* values.
+  # Set AppSettings__UpdateCheckEndpoint to an address that does not answer: it must not report to dronedb.app
+  blocked: null

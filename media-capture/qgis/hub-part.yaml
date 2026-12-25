@@ -1,0 +1,25 @@
+# The first half of the clip sharing/qgis--add-layer, made by record.sh (the second half is QGIS). Not a shot of
+# the documentation: record.sh writes it to its work folder and joins the two.
+
+- id: sharing/qgis--hub-part
+  type: clip
+  alt: Copy the QGIS URL of an orthophoto in Hub
+  page: hub-guide/sharing/qgis
+  url: /r/odm/brighton-beach
+  base: hub
+  auth: none
+  waitFor:
+    selector: "[aria-label='Folders'] >> text=odm_orthophoto"
+    networkIdle: true
+  actions:
+    - click: "[aria-label='Folders'] >> text=odm_orthophoto"
+    - wait: "[role='option']:has-text('odm_orthophoto.tif')"
+    - rightClick: "[role='option']:has-text('odm_orthophoto.tif')"
+    - click: "role=menuitem[name='Share/Embed']"
+    - click: "#share-mode"
+    - click: "role=option[name='QGIS']"
+    - wait: "[aria-label='QGIS URL']"
+    - click: "#share-embed [aria-label='Copy to clipboard']"
+    - wait: 1200
+  maxSeconds: 20
+  blocked: null

@@ -22,11 +22,13 @@ Every screenshot and clip of the documentation is defined here, one YAML file pe
   # url: /r/odm                      # any other Hub path (dataset list, /account, /admin/users …),
                                      # or an absolute URL that is not a Hub (http://localhost:5181/, the
                                      # MailHog of the local Registry): --base and base do not change it
-  # desktop: qgis                    # instead of open/url: a desktop program, made by hand (see below)
+  # desktop: qgis                    # instead of open/url: a desktop program (see below)
   base: hub                          # hub | local (local = always the throwaway local Registry)
   auth: none                         # none | demo | admin
   viewport: { width: 1440, height: 900 }   # optional; screenshots 1440×900 at device pixel ratio 2, clips 1920×1200 at 1
                                      # the screen has the same size: 390×844 gives the phone layout
+  browser: chromium                  # optional; chromium | chrome (the installed Google Chrome: Playwright's
+                                     # Chromium cannot play H.264, so a shot that plays an MP4 needs it)
   uploadKBps: 4000                   # optional; the page uploads at most this fast (KB/s), so an
                                      # upload to a local Registry shows its progress
   waitFor:                           # the page is ready when all of these hold
@@ -89,11 +91,12 @@ Every screenshot and clip of the documentation is defined here, one YAML file pe
   viewport). The capture prints when it scaled an image; crop the shot to the panel that matters
   to keep the full resolution.
 
-## Shots made by hand
+## Shots of desktop programs
 
 A shot of a desktop program (QGIS) cannot be captured in the browser. Its entry has
 `desktop: <program>` and no `open` or `url`; the other keys are the same. The capture skips it
-and reports whether its image is there. Its image (screenshot, or clip poster) is made by hand at
+and reports whether its image is there. `qgis/record.sh` makes the QGIS ones. An image (screenshot, or
+clip poster) made another way goes to
 `static/media/<id>.webp`, as a WebP of at most 250 KB, at device pixel ratio 2 for a screenshot;
 `npm run media:index` lists it like a captured one.
 

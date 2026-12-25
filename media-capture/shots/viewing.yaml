@@ -13,8 +13,9 @@
 #   camera views on open, so each splat shot presses the number of a camera view: the flight to it
 #   stops the tour, and the shot shows that view (Willa Global Poland.ply: 1 the entrance with the
 #   sign, 2 the side with the outside stairs, 3 the garden side).
-# - blocked: data = the showcase data is missing: 3D Tiles (.3tz), video / geo-video,
-#   geo-panorama.
+# - viewing/videos--map-popup is blocked until a DroneDB release reads the position of a video: metadata-util is
+#   built with an Exiv2 that has its video support off (EXIV2_ENABLE_VIDEO), so every video is a Video, never a
+#   GeoVideo, and has no marker on the map.
 # - The CAD shots (map--cad-drawing, 3d-viewer--drawing, drawing--*) read the public dataset admin/cad of the
 #   local Registry, folder cadds/: floor_plan_m.dxf, utm32n_site_styled.dxf (+ .prj) and cube_colours.dxf
 #   (+ .prj). The first two are drawings of the DroneDB test data (vector/autocad); cube_colours is its
@@ -469,29 +470,35 @@
   type: clip
   alt: A georeferenced 3D Tiles archive on the globe of the 3D viewer
   page: hub-guide/viewing/3d-viewer
-  url: /r/odx/3d-tiles   # dataset to be created with a .3tz; replace with `open:` to the file
+  open: { org: odx, ds: 3d-tiles, path: brighton-beach.3tz, view: unified }
   base: hub
   auth: none
-  waitFor: { selector: "[aria-label='Home']", networkIdle: true, extraMs: 5000 }
+  # extraMs: until the notices of the viewer (altitude adjusted, 3D view controls) are gone
+  waitFor: { selector: "[aria-label='Home']", networkIdle: true, extraMs: 12000 }
   actions:
-    - drag: { from: [600, 450], to: [850, 430] }
-    - wait: 2000
+    - scroll: { selector: "canvas", y: -500 }   # nearer to the model
+    - drag: { from: [960, 640], to: [1200, 600] }
+    - drag: { from: [960, 640], to: [640, 700] }
+    - wait: 1000
     - click: "[aria-label='Home']"
-    - wait: 2000
-  maxSeconds: 20
-  blocked: data
+    - wait: 1500
+  maxSeconds: 14   # the view stands still after Home
+  blocked: null
   youtubeId: null
 
 - id: viewing/3d-viewer--3d-tiles
   type: screenshot
   alt: A 3D Tiles archive in the 3D viewer, with the Layers panel and the measure toolbar
   page: hub-guide/viewing/3d-viewer
-  url: /r/odx/3d-tiles   # dataset to be created with a .3tz; replace with `open:` to the file
+  open: { org: odx, ds: 3d-tiles, path: brighton-beach.3tz, view: unified }
   base: hub
   auth: none
   waitFor: { selector: "[aria-label='Home']", networkIdle: true, extraMs: 5000 }
+  actions:
+    - scroll: { selector: "canvas", y: -500 }   # nearer to the model
+    - wait: 3000
   highlight: "[aria-label='Measure a distance']"
-  blocked: data
+  blocked: null
 
 - id: viewing/3d-viewer--point-cloud
   type: screenshot
@@ -812,7 +819,7 @@
   type: screenshot
   alt: The marker of a geotagged panorama on the Map tab of its dataset
   page: hub-guide/viewing/panoramas
-  url: /r/odx/panoramas   # a dataset with a 360° photo that has GPS tags (to be created)
+  url: /r/odx/panoramas
   base: hub
   auth: none
   waitFor: { selector: "[role='tab']:has-text('Map')", networkIdle: true, extraMs: 1000 }
@@ -820,24 +827,24 @@
     - click: "[role='tab']:has-text('Map')"
     - wait: "[aria-label='Map'] canvas"
     - wait: 3000
-  blocked: data
+  blocked: null
 
 # ---------------------------------------------------------------- videos
 - id: viewing/videos--player
   type: screenshot
   alt: A video playing in the video player of the dataset page
   page: hub-guide/viewing/videos
-  url: /r/odx/video   # a dataset with a DJI clip and its telemetry (to be created)
+  url: /r/odx/video   # the thermal video of a DJI Mavic 3T (local-only.txt), H.264: Chrome plays it
   base: hub
   auth: none
-  waitFor: { selector: "[role='tab']:has-text('Map')", networkIdle: true, extraMs: 1000 }
+  browser: chrome
+  waitFor: { selector: "[role='tab']:has-text('Map')", networkIdle: true, extraMs: 1000, stable: false }   # the video plays: no two frames are the same
   actions:
-    - click: "text=.MP4"   # the video tile: use its exact name once the dataset exists
-    - press: Enter
+    - dblclick: "[aria-label='Files'] [role='option']:has-text('.MP4')"
     - wait: "video"
-    - wait: 2000
+    - wait: 3000
   highlight: "[aria-label='Open in new tab']"
-  blocked: data
+  blocked: null
 
 - id: viewing/videos--map-popup
   type: screenshot
@@ -854,7 +861,7 @@
     - mouse: { click: [720, 450] }   # the video marker
     - wait: "[aria-label='Play video']"
   highlight: "[aria-label='Play video']"
-  blocked: data
+  blocked: release
 
 # ---------------------------------------------------------------- Markdown & PDF
 - id: viewing/markdown-pdf--readme

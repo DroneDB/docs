@@ -4,7 +4,7 @@
 # local-only files (local-only.txt), and reset-demo.mjs reads the Mask borders files
 # (demo-inputs.yaml).
 #
-#   generate-data.sh [caliterra-dem] [mask-borders] [splats-geo]      (default: all three)
+#   generate-data.sh [caliterra-dem] [mask-borders] [splats-geo] [3d-tiles] [geo-panorama]   (default: all)
 #
 #   caliterra-dem  dsm.tif + dtm.tif of odm/caliterra, from a new ODX run of its 78 images on the
 #                  local NodeODX (about 8 minutes on 16 cores), moved onto the published
@@ -14,10 +14,15 @@
 #   splats-geo     a Gaussian splat trained with Brush from the splat training data of
 #                  odm/brighton-beach (`ddb gsplat --training-data`), with its georef.json.
 #                  Georeferenced splats page. Needs a GPU with Vulkan; about 1-2 GB of GPU memory.
+#   3d-tiles       the textured model of odm/brighton-beach as a georeferenced 3D Tiles archive (.3tz),
+#                  made by `ddb 3dtiles` (about 10 seconds). 3D viewer page.
+#   geo-panorama   an aerial 360° photo of Wikimedia Commons, with the position of its Commons page
+#                  written in its GPS tags. Panoramas page. Needs exiftool.
 #
 # Each output folder has a README.md with the source and the licence of the data (the licence of the
-# ODM dataset it is made from). The inputs are read from the local Registry, which must hold the
-# mirrored odm/caliterra and odm/brighton-beach (mirror-datasets.sh). Nothing is sent anywhere else.
+# ODM dataset, or of the Commons file, it is made from). The inputs are read from the local Registry,
+# which must hold the mirrored odm/caliterra and odm/brighton-beach (mirror-datasets.sh), except the
+# panorama, which is downloaded. Nothing is sent anywhere else.
 #
 # Environment:
 #   DDB_DOCS_HOME        working folder (default /mnt/data/docs-capture; credentials.env is read from it)
@@ -337,16 +342,80 @@ EOF
     log "   $dest"
 }
 
+# ------------------------------------------------------------------ 3d-tiles
+
+tiles_3d() {
+    local dest="$OUT/3d-tiles" src="$WORK/brighton-model"
+    log "== 3d-tiles"
+    mkdir -p "$dest"
+    rm -rf "$src"; fetch odm brighton-beach "$src" '^(odm_texturing/odm_textured_model_geo|odm_georeferencing/coords\.txt$)'
+    # The position comes from odm_georeferencing/coords.txt, as in the build of the model on Hub
+    "$DDB" 3dtiles "$src/odm_texturing/odm_textured_model_geo.obj" "$src/tiles"
+    rm -f "$dest/brighton-beach.3tz"
+    # A .3tz is a ZIP with tileset.json at its root; its tiles are stored, not compressed again
+    (cd "$src/tiles" && zip -q -0 -r "$dest/brighton-beach.3tz" tileset.json $(ls -A | grep -vx tileset.json))
+    "$DDB" info -f json "$dest/brighton-beach.3tz" | jq -e '.[0].properties.georeferenced' > /dev/null \
+        || die "the 3D Tiles archive is not georeferenced"
+    licence_of_brighton > "$dest/LICENSE"
+    rm -rf "$src"
+    cat > "$dest/README.md" <<EOF
+# Brighton Beach, 3D Tiles
+
+\`brighton-beach.3tz\` is the textured model of the ODM sample dataset **Brighton Beach**
+(\`odm/brighton-beach/odm_texturing/odm_textured_model_geo.obj\` on hub.dronedb.app) as an OGC 3D Tiles
+archive at its position on the globe. Made with \`ddb 3dtiles odm_textured_model_geo.obj\`; the tileset is
+then put in a ZIP without compression.
+
+## Source and licence
+
+Derived from the Brighton Beach sample dataset (images by Piero Toffanin), as published in
+\`odm/brighton-beach\` on hub.dronedb.app. Same licence as the source: BSD 2-Clause License, see
+\`LICENSE\`.
+EOF
+    log "   $dest"
+}
+
+# ------------------------------------------------------------------ geo-panorama
+
+geo_panorama() {
+    local dest="$OUT/geo-panorama" file=Dun_an_Sticir_Aerial_Pan360.jpg
+    log "== geo-panorama"
+    command -v exiftool > /dev/null || die "exiftool not found"
+    mkdir -p "$dest"
+    curl -fsSL -A 'docs-media-capture/1.0' -o "$dest/$file" "https://commons.wikimedia.org/wiki/Special:FilePath/$file"
+    # The file has its flight height and time in its GPS tags but not its latitude and longitude, which are
+    # on its Commons page
+    exiftool -q -overwrite_original -GPSLatitude=57.681461 -GPSLatitudeRef=N \
+        -GPSLongitude=7.207838 -GPSLongitudeRef=W "$dest/$file"
+    cat > "$dest/README.md" <<EOF
+# Dun an Sticir, aerial panorama
+
+\`$file\` is a 360° aerial photo of Dun an Sticir (North Uist, Outer Hebrides, Scotland), by
+PaulT (Gunther Tschuch), 22 July 2023, from Wikimedia Commons:
+<https://commons.wikimedia.org/wiki/File:$file>.
+
+Change: the latitude and longitude of its Commons page (57.681461, -7.207838) are written in its GPS
+tags. The picture is the same.
+
+## Licence
+
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), as the source.
+EOF
+    log "   $dest"
+}
+
 # ------------------------------------------------------------------ main
 
 mkdir -p "$WORK"
-[[ $# -gt 0 ]] || set -- caliterra-dem mask-borders splats-geo
+[[ $# -gt 0 ]] || set -- caliterra-dem mask-borders splats-geo 3d-tiles geo-panorama
 for what in "$@"; do
     case "$what" in
         caliterra-dem) caliterra_dem ;;
         mask-borders) mask_borders ;;
         splats-geo) splats_geo ;;
-        -h|--help) sed -n '2,27p' "$0"; exit 0 ;;
+        3d-tiles) tiles_3d ;;
+        geo-panorama) geo_panorama ;;
+        -h|--help) sed -n '2,33p' "$0"; exit 0 ;;
         *) die "unknown data: $what" ;;
     esac
 done

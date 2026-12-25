@@ -132,10 +132,9 @@ datasets:
             from: odm/brighton-beach/images/DJI_002[0-3].JPG
           - as: README.md
             from: odm/brighton-beach/README.md
-      # The CAD drawing without a coordinate system (Autodesk sample: licence to confirm before a
-      # production capture)
-      - dest: civil_example-imperial.dwg
-        file: vectors/dwg/civil_example-imperial.dwg
+      # The CAD drawing without a coordinate system (vector/autocad of the DroneDB test data)
+      - dest: floor_plan_m.dxf
+        file: vectors/dxf/floor_plan_m.dxf
 
   - slug: old-survey
     name: Old survey

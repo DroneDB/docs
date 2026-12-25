@@ -440,6 +440,20 @@
     "alt": "The images folder of a dataset in the grid view, then the list view with and without thumbnails",
     "youtubeId": null
   },
+  "files/coordinate-system--dialog": {
+    "type": "screenshot",
+    "width": 1168,
+    "height": 1024,
+    "alt": "The Set Coordinate System window of a CAD drawing with an EPSG code",
+    "youtubeId": null
+  },
+  "files/coordinate-system--properties": {
+    "type": "screenshot",
+    "width": 2880,
+    "height": 1800,
+    "alt": "The Coordinate system row of a drawing without a coordinate system",
+    "youtubeId": null
+  },
   "files/copy-paste--clipboard-panel": {
     "type": "screenshot",
     "width": 2880,
@@ -1091,6 +1105,13 @@
     "alt": "The Tool Gating section of the Configuration page",
     "youtubeId": null
   },
+  "self-hosting/update-check--notes": {
+    "type": "screenshot",
+    "width": 2880,
+    "height": 1800,
+    "alt": "The release notes dialog that administrators open from the update icon",
+    "youtubeId": null
+  },
   "self-hosting/update-check--usage-card": {
     "type": "screenshot",
     "width": 1440,
@@ -1189,6 +1210,20 @@
     "alt": "The Share window of a KMZ in WFS mode with the GetCapabilities and GetFeature URLs",
     "youtubeId": null
   },
+  "sharing/qgis--add-layer": {
+    "type": "clip",
+    "width": 1920,
+    "height": 1200,
+    "alt": "Copy the QGIS URL of an orthophoto in Hub and add it as a raster layer in QGIS",
+    "youtubeId": null
+  },
+  "sharing/qgis--qgis-dialog": {
+    "type": "screenshot",
+    "width": 2004,
+    "height": 1226,
+    "alt": "The QGIS Add Raster Layer window with Protocol HTTP(S) and the URL from Hub",
+    "youtubeId": null
+  },
   "sharing/qgis--share-dialog": {
     "type": "screenshot",
     "width": 1552,
@@ -1266,6 +1301,13 @@
     "alt": "A textured 3D model in the 3D model viewer",
     "youtubeId": null
   },
+  "viewing/3d-viewer--3d-tiles": {
+    "type": "screenshot",
+    "width": 2880,
+    "height": 1800,
+    "alt": "A 3D Tiles archive in the 3D viewer, with the Layers panel and the measure toolbar",
+    "youtubeId": null
+  },
   "viewing/3d-viewer--drawing": {
     "type": "screenshot",
     "width": 2880,
@@ -1278,6 +1320,13 @@
     "width": 2880,
     "height": 1800,
     "alt": "A point cloud on its basemap in the 3D viewer",
+    "youtubeId": null
+  },
+  "viewing/3d-viewer--tiles-orbit": {
+    "type": "clip",
+    "width": 1920,
+    "height": 1200,
+    "alt": "A georeferenced 3D Tiles archive on the globe of the 3D viewer",
     "youtubeId": null
   },
   "viewing/drawing--measure": {
@@ -1448,6 +1497,13 @@
     "alt": "The odm/copr panorama in the panorama viewer",
     "youtubeId": null
   },
+  "viewing/panoramas--map-marker": {
+    "type": "screenshot",
+    "width": 2880,
+    "height": 1800,
+    "alt": "The marker of a geotagged panorama on the Map tab of its dataset",
+    "youtubeId": null
+  },
   "viewing/panoramas--viewer": {
     "type": "screenshot",
     "width": 2880,
@@ -1572,6 +1628,13 @@
     "width": 1728,
     "height": 1080,
     "alt": "The footprint of a georeferenced splat on the Map tab of its dataset",
+    "youtubeId": null
+  },
+  "viewing/videos--player": {
+    "type": "screenshot",
+    "width": 2880,
+    "height": 1800,
+    "alt": "A video playing in the video player of the dataset page",
     "youtubeId": null
   }
 }

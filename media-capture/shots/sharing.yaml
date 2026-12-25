@@ -8,8 +8,8 @@
 #   reset-demo.mjs sets share-demo back to PRIVATE before each run anyway.
 #
 # The QGIS shots marked `desktop: qgis` show the QGIS desktop program, not a Hub page: the Playwright runner
-# cannot take them. They are recorded by hand (the clip matches marketing clip C23) with the QGIS URL that
-# sharing/qgis--share-dialog shows.
+# cannot take them. media-capture/qgis/record.sh makes them, with the QGIS URL of odm/brighton-beach on
+# hub.dronedb.app.
 #
 # Right-click: `click: { selector, button: right }` opens the context menu of the file browser.
 
@@ -266,7 +266,7 @@
   type: screenshot
   alt: The QGIS Add Raster Layer window with Protocol HTTP(S) and the URL from Hub
   page: hub-guide/sharing/qgis
-  desktop: qgis                          # QGIS desktop, not a Hub page: recorded by hand (see the top)
+  desktop: qgis                          # QGIS desktop, not a Hub page: qgis/record.sh (see the top)
   url: null
   base: hub
   auth: none
@@ -276,7 +276,7 @@
   type: clip
   alt: Copy the QGIS URL of an orthophoto in Hub and add it as a raster layer in QGIS
   page: hub-guide/sharing/qgis
-  desktop: qgis                          # QGIS desktop: recorded by hand, matches marketing clip C23
+  desktop: qgis                          # QGIS desktop: qgis/record.sh; matches marketing clip C23
   url: null
   base: hub
   auth: none

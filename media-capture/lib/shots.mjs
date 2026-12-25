@@ -14,6 +14,8 @@ export const MEDIA_DIR = path.join(REPO_ROOT, 'static', 'media');
 export const SECTIONS = ['get-started', 'datasets', 'files', 'viewing', 'measure', 'analyse',
   'processing', 'sharing', 'account', 'self-hosting', 'reference'];
 export const TYPES = ['screenshot', 'clip'];
+/** Playwright channels. Its Chromium has no H.264 decoder: a shot that plays an MP4 needs the installed Chrome. */
+export const BROWSERS = ['chromium', 'chrome'];
 export const BASES = ['hub', 'local'];
 export const AUTHS = ['none', 'demo', 'admin'];
 export const BLOCKED = ['data', 'release'];
@@ -25,7 +27,7 @@ export const MAX_CLIP_SECONDS = 60;
 
 const ID_RE = /^([a-z0-9]+(?:-[a-z0-9]+)*)\/([a-z0-9]+(?:-[a-z0-9]+)*)--([a-z0-9]+(?:-[a-z0-9]+)*)$/;
 const YOUTUBE_RE = /^[A-Za-z0-9_-]{11}$/;
-const KEYS = ['id', 'type', 'alt', 'page', 'open', 'url', 'base', 'auth', 'viewport', 'uploadKBps', 'waitFor', 'actions',
+const KEYS = ['id', 'type', 'alt', 'page', 'open', 'url', 'base', 'auth', 'viewport', 'browser', 'uploadKBps', 'waitFor', 'actions',
   'highlight', 'crop', 'maxSeconds', 'blocked', 'youtubeId', 'desktop'];
 const OPEN_KEYS = ['org', 'ds', 'path', 'view', 'compare'];
 const WAIT_KEYS = ['selector', 'networkIdle', 'extraMs', 'stable', 'timeout'];
@@ -129,6 +131,9 @@ export function checkShot(raw) {
     } else viewport = {width: v.width, height: v.height};
   }
 
+  const browser = raw.browser ?? 'chromium';
+  if (!BROWSERS.includes(browser)) err(`browser: one of ${BROWSERS.join(' | ')}`);
+
   // The local Registry takes an upload at disk speed: an upload shot slows the page's uploads down
   // to show the progress a user sees
   const uploadKBps = raw.uploadKBps ?? null;
@@ -186,7 +191,7 @@ export function checkShot(raw) {
   if (errors.length) return [errors, null];
   return [[], {
     id: raw.id, section: m[1], type: raw.type, alt: raw.alt.trim(), page: raw.page,
-    open: raw.open ?? null, url: url ?? null, desktop, base, auth, viewport, uploadKBps,
+    open: raw.open ?? null, url: url ?? null, desktop, base, auth, viewport, browser, uploadKBps,
     waitFor: {...waitFor}, actions, highlight: raw.highlight ?? null, crop,
     maxSeconds: isClip ? raw.maxSeconds ?? DEFAULT_CLIP_SECONDS : null,
     blocked: raw.blocked ?? null, youtubeId: isClip ? raw.youtubeId ?? null : null

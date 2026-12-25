@@ -6,9 +6,6 @@
 #
 # A source path that is relative is read from DDB_DOCS_LOCAL_SOURCES (default /mnt/data/datasets).
 
-# 3D Tiles archive for the unified 3D viewer (licence not confirmed)
-odx/3d-tiles | sample_geo.3tz | 3dtiles/sample_geo.3tz | 3D Tiles
-
 # GPS track of the Old Orchard flight, 2017-07-22 (sUAS Photogrammetry Suite Test Data, The Unlicense)
 odm/vector | gpx/OldOrchard_2017-07-22.gpx | source-images/sUAS_Photogrammetry_Suite_Test_Data/datasets/OldOrchard_2017-07-22.gpx |
 
@@ -16,8 +13,8 @@ odm/vector | gpx/OldOrchard_2017-07-22.gpx | source-images/sUAS_Photogrammetry_S
 odx/video | DJI_20250214223919_0002_T.MP4 | source-images/dji-video-samples/full/DJI_20250214223919_0002_T.MP4 | Video
 odx/video | DJI_20250214223919_0002_T.SRT | source-images/dji-video-samples/full/DJI_20250214223919_0002_T.SRT |
 
-# Made by generate-data.sh from open ODM sample data (each folder has a README.md with the source and
-# the licence, the licence of the ODM dataset it comes from). Run generate-data.sh before this script.
+# Made by generate-data.sh from open data (each folder has a README.md with the source and the
+# licence, the licence of the data it comes from). Run generate-data.sh before this script.
 
 # DSM and DTM of odm/caliterra for the Stockpile Volume pages (new ODX run of its images, CC0 1.0)
 odm/caliterra | odm_dem/README.md | docs-generated/caliterra-dem/README.md |
@@ -30,3 +27,12 @@ odx/splats-geo | georef.json | docs-generated/splats-geo/georef.json | Georefere
 odx/splats-geo | brighton-beach.ply | docs-generated/splats-geo/brighton-beach.ply |
 odx/splats-geo | README.md | docs-generated/splats-geo/README.md |
 odx/splats-geo | LICENSE | docs-generated/splats-geo/LICENSE |
+
+# Georeferenced 3D Tiles archive (from the textured model of odm/brighton-beach, BSD 2-Clause)
+odx/3d-tiles | brighton-beach.3tz | docs-generated/3d-tiles/brighton-beach.3tz | 3D Tiles
+odx/3d-tiles | README.md | docs-generated/3d-tiles/README.md |
+odx/3d-tiles | LICENSE | docs-generated/3d-tiles/LICENSE |
+
+# Aerial 360° photo with a GPS position (Wikimedia Commons, PaulT (Gunther Tschuch), CC BY-SA 4.0)
+odx/panoramas | Dun_an_Sticir_Aerial_Pan360.jpg | docs-generated/geo-panorama/Dun_an_Sticir_Aerial_Pan360.jpg | Panoramas
+odx/panoramas | README.md | docs-generated/geo-panorama/README.md |

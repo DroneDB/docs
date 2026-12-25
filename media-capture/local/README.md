@@ -122,7 +122,8 @@ any of them goes to production, confirm its licence and add the licence to the d
 
 | Dataset | File | Source | Licence |
 |---|---|---|---|
-| `odx/3d-tiles` (new) | `sample_geo.3tz` | `/mnt/data/datasets/3dtiles/sample_geo.3tz` | **not confirmed** |
+| `odx/3d-tiles` (new) | `brighton-beach.3tz`, `README.md`, `LICENSE` | `generate-data.sh 3d-tiles` | BSD 2-Clause, as odm/brighton-beach |
+| `odx/panoramas` (new) | `Dun_an_Sticir_Aerial_Pan360.jpg`, `README.md` | `generate-data.sh geo-panorama` (Wikimedia Commons, PaulT (Gunther Tschuch)) | CC BY-SA 4.0 (attribution needed) |
 | `odm/vector` | `gpx/OldOrchard_2017-07-22.gpx` | sUAS Photogrammetry Suite Test Data (GPS log of the Old Orchard flight, 2017-07-22) | The Unlicense |
 | `odx/video` (new) | `DJI_20250214223919_0002_T.MP4` + `.SRT` | DJI Mavic 3T thermal clip, zenodo.org/records/17311189 | CC-BY-4.0 (attribution needed) |
 | `odm/caliterra` | `odm_dem/dsm.tif`, `odm_dem/dtm.tif`, `odm_dem/README.md` | `generate-data.sh caliterra-dem` | CC0 1.0, as odm/caliterra |
@@ -144,13 +145,16 @@ from); the README goes into the dataset with the data. Run it after the first `m
 and before the next one, which uploads the results.
 
 ```bash
-./generate-data.sh                  # all three, or name some:
+./generate-data.sh                  # all of them, or name some:
 ./generate-data.sh caliterra-dem    # ODX run of the 78 Caliterra images on the local NodeODX (DSM + DTM,
                                     # 5 cm), moved and scaled onto the published outputs by
                                     # `ddb align -m similarity`; about 10 minutes
 ./generate-data.sh mask-borders     # the Brighton Beach orthophoto without its alpha band, and `ddb mask`
 ./generate-data.sh splats-geo       # `ddb gsplat --training-data` of Brighton Beach, trained with Brush
                                     # v0.3.0 (Vulkan, 20 000 steps, 1 000 000 splats); about 5 minutes
+./generate-data.sh 3d-tiles         # `ddb 3dtiles` of the Brighton Beach model, as a .3tz; about 10 seconds
+./generate-data.sh geo-panorama     # an aerial 360° photo of Wikimedia Commons, with its position in its
+                                    # GPS tags (needs exiftool)
 ```
 
 `splats-geo` downloads the Brush release from GitHub (checked with its SHA-256) into
@@ -158,7 +162,6 @@ and before the next one, which uploads the results.
 
 ## Known gaps
 
-- No 360° panorama with GPS EXIF (georeferenced panorama) is available locally.
 - The two Hat Creek mosaics of odx/hat-creek are not detected as thermal (`raster-value-info` says
   `isThermal: false`, as production 2.7.1 does): libddb reads a raster as thermal only when it has
   one band and its metadata names a temperature, and these have a grey band, an alpha band and no
