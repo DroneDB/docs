@@ -53,6 +53,7 @@ In the Hub, administrators can read the effective configuration in **Admin → C
 | [Processing platform](#processingplatform) | `ProcessingPlatform` |
 | [Hub UI customization](#hub-ui-customization) | `HubOptions` |
 | [Scheduled jobs](#scheduled-jobs) | the `…Cron` keys, `JobIndexRetentionDays`, `HangfireJobRetentionDays`, `HangfireInvisibilityTimeoutHours` |
+| [Jobs console](#jobsconsole) | `JobsConsole` |
 | [Import](#import) | `Import` |
 | [Logging](#logging) | `Serilog` |
 | [Environment variables](#environment-variables) | Variables of the container, the host and the DroneDB library |
@@ -930,28 +931,29 @@ Every cron key follows the same rules:
 - **Any other value**: a cron expression, used as written.
 
 The schedules are in **UTC**, not in the time zone of the server. The default schedules, with the name of
-each job in the [Hangfire dashboard](/self-hosting/admin-pages.mdx#hangfire):
+each job in the [Hangfire dashboard](/self-hosting/admin-pages.mdx#hangfire) and on the
+[Recurring tab](/self-hosting/background-jobs.mdx#recurring) of the Jobs console:
 
-| Key | Job in Hangfire | Default |
-|-----|-----------------|---------|
-| [`CleanupExpiredJobsCron`](#cleanupexpiredjobscron) | `cleanup-expired-jobs` | `0 0 * * *` (daily, at midnight) |
-| [`SyncJobIndexStatesCron`](#syncjobindexstatescron) | `sync-jobindex-states` | `0 * * * *` (hourly) |
-| [`RecoverIndexedJobPublicationsCron`](#recoverindexedjobpublicationscron) | `recover-indexed-job-publications` | `* * * * *` (every minute) |
-| [`ProcessPendingBuildsCron`](#processpendingbuildscron) | `process-pending-builds` | `0 */6 * * *` (every 6 hours) |
-| [`DatasetCleanupCron`](#datasetcleanupcron) | `recurring-dataset-cleanup` | `0 0 * * *` (daily, at midnight) |
-| [`ArtifactCompletenessCheckerCron`](#artifactcompletenesscheckercron) | `check-artifact-completeness` | `0 2 * * *` (daily, at 2:00) |
-| [`OrphanedDatasetCleanupCron`](#orphaneddatasetcleanupcron) | `cleanup-orphaned-datasets` | `0 3 * * *` (daily, at 3:00) |
-| [`JobIndexCleanupCron`](#jobindexcleanupcron) | `cleanup-old-jobindices` | `0 4 * * *` (daily, at 4:00) |
-| [`CacheCleanupCron`](#cachecleanupcron) | `cleanup-cache` | `30 4 * * *` (daily, at 4:30) |
-| [`IndexReconciliationCron`](#indexreconciliationcron) | `index-reconciliation` | `0 * * * *` (hourly) |
-| [`UpdateCheckCron`](#updatecheckcron) | `check-updates` | once a day, at a time that depends on the instance |
-| none: [not a setting](#abandoned-share-batches) | `rollback-abandoned-share-batches` | `0 * * * *` (hourly) |
+| Key | Job in Hangfire | Name in the Jobs console | Default |
+|-----|-----------------|--------------------------|---------|
+| [`CleanupExpiredJobsCron`](#cleanupexpiredjobscron) | `cleanup-expired-jobs` | Abandoned recurring jobs | `0 0 * * *` (daily, at midnight) |
+| [`SyncJobIndexStatesCron`](#syncjobindexstatescron) | `sync-jobindex-states` | Task state sync | `0 * * * *` (hourly) |
+| [`RecoverIndexedJobPublicationsCron`](#recoverindexedjobpublicationscron) | `recover-indexed-job-publications` | Interrupted task submissions | `* * * * *` (every minute) |
+| [`ProcessPendingBuildsCron`](#processpendingbuildscron) | `process-pending-builds` | Pending builds | `0 */6 * * *` (every 6 hours) |
+| [`DatasetCleanupCron`](#datasetcleanupcron) | `recurring-dataset-cleanup` | Dataset cleanup | `0 0 * * *` (daily, at midnight) |
+| [`ArtifactCompletenessCheckerCron`](#artifactcompletenesscheckercron) | `check-artifact-completeness` | Build check | `0 2 * * *` (daily, at 2:00) |
+| [`OrphanedDatasetCleanupCron`](#orphaneddatasetcleanupcron) | `cleanup-orphaned-datasets` | Orphaned dataset folders | `0 3 * * *` (daily, at 3:00) |
+| [`JobIndexCleanupCron`](#jobindexcleanupcron) | `cleanup-old-jobindices` | Old task history | `0 4 * * *` (daily, at 4:00) |
+| [`CacheCleanupCron`](#cachecleanupcron) | `cleanup-cache` | Cache cleanup | `30 4 * * *` (daily, at 4:30) |
+| [`IndexReconciliationCron`](#indexreconciliationcron) | `index-reconciliation` | Index reconciliation | `0 * * * *` (hourly) |
+| [`UpdateCheckCron`](#updatecheckcron) | `check-updates` | Update check | once a day, at a time that depends on the instance |
+| none: [not a setting](#abandoned-share-batches) | `rollback-abandoned-share-batches` | Abandoned share uploads | `0 * * * *` (hourly) |
 
 Registry writes these schedules to Hangfire at every start, so change them here and not in Hangfire.
 
 Most of these jobs have only one run at a time, on all the nodes together. A run that starts while
-another one is working ends without doing anything, and Hangfire shows it as **Deleted**. This is not
-an error: the other run does the work.
+another one is working ends without doing anything: the Jobs console shows it as **Skipped or deleted**,
+Hangfire as **Deleted**. This is not an error: the other run does the work.
 
 A new `appsettings.json` leaves out `CleanupExpiredJobsCron`, `SyncJobIndexStatesCron` and
 `ProcessPendingBuildsCron`, so their defaults apply. An `appsettings.json` from an earlier version
@@ -1091,6 +1093,48 @@ keep the MySQL tablespace small. Default: `2`.
 MySQL job store only. The hours after which another worker takes a job whose server process ended while it
 ran (a value below 1 is read as 1). A job that is still running keeps its place, however long it takes. A job whose
 server fails twice is not run again. No effect with `HangfireProvider` `InMemory`. Default: `4`.
+
+## JobsConsole
+
+Section `AppSettings:JobsConsole`: the [Jobs console](/self-hosting/background-jobs.mdx) of administrators. Every
+field is optional, and a new `appsettings.json` does not have the section.
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `SnapshotIntervalSeconds` | `int` | `3` | Seconds between two reads of the live picture while a console is open. 1 to 60. One read serves every viewer, and a slow read makes Registry read less often by itself |
+
+The thresholds of the [health problems](/self-hosting/background-jobs.mdx#health-problems) are under
+`JobsConsole:Health`. All are whole numbers. A time or a count is at least 1, a percentage is 0 to 100, and a
+failure level is not below its warning level.
+
+| Field | Default | Description |
+|-------|---------|-------------|
+| `ServerHeartbeatWarningMinutes` | `1` | Age of the heartbeat of a job server above which it is a warning |
+| `ServerHeartbeatFailureMinutes` | `5` | Age above which it is a failure |
+| `HostLostMinutes` | `5` | Time without a report of a job process above which it is lost |
+| `QueueLatencyWarningMinutes` | `15` | Time the oldest job of a queue has been queued above which it is a warning. The `rebuilds` queue is not checked |
+| `QueueLatencyFailureMinutes` | `60` | Time above which it is a failure |
+| `LongRunFactor` | `3` | A task runs long above this many times the run p95 of its tool |
+| `LongRunMinimumMinutes` | `60` | No task runs long before it has run this long |
+| `LongRunWithoutP95Hours` | `12` | Limit for a system job, and for a tool with fewer than 20 successful runs in 30 days |
+| `FailureRateWarningPercent` | `10` | Share of the tasks of the last hour that failed above which it is a warning |
+| `FailureRateWarningMinimumFailures` | `5` | Fewest failed tasks of the last hour for the warning |
+| `FailureRateFailurePercent` | `30` | Share above which it is a failure |
+| `FailureRateFailureMinimumFailures` | `10` | Fewest failed tasks for the failure |
+| `RecurringLateMinutes` | `10` | How long past its next run a recurring job is late |
+| `IdHeadroomWarningPercent` | `50` | Share of the ids of a table of the job storage in use from which it is a warning (MySQL and MariaDB only) |
+| `IdHeadroomFailurePercent` | `80` | Share from which it is a failure |
+| `DiskFreeWarningPercent` | `10` | Free space of a storage folder at or below which it is a warning |
+
+```json
+"JobsConsole": {
+  "SnapshotIntervalSeconds": 5,
+  "Health": {
+    "QueueLatencyWarningMinutes": 30,
+    "QueueLatencyFailureMinutes": 120
+  }
+}
+```
 
 ## Import
 

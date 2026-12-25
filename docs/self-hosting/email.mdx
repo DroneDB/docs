@@ -42,7 +42,8 @@ A request queues an e-mail, and the process that runs background jobs sends it. 
 nodes, every node needs the same `Smtp` settings and password. In the Docker Compose setup all
 services read the same `appsettings.json`: set `AppSettings__Smtp__Password` on every service
 (the Compose file has the line, commented out). An e-mail that reaches a process with e-mail off
-fails in the Hangfire dashboard with the reason. Requeue it after you fix the settings.
+fails, and the [Jobs console](/self-hosting/background-jobs.mdx#system-jobs) shows the reason. Requeue it there after
+you fix the settings.
 
 :::
 
@@ -130,7 +131,7 @@ Most e-mails go out through a background job (Hangfire, `default` queue):
 - When the server cannot be reached, times out or answers "try again later" (a 4xx reply), the job
   tries again 5 times, after 1 minute, 5 minutes, 15 minutes, 1 hour and 3 hours.
 - When the server refuses the e-mail for good (a 5xx reply, a refused login, a certificate that is
-  not valid), the job fails at once. The Hangfire dashboard shows the reason.
+  not valid), the job fails at once. The [Jobs console](/self-hosting/background-jobs.mdx#system-jobs) shows the reason.
 
 The log records each e-mail with its message id, the number of recipients and their domains, never
 the full addresses.

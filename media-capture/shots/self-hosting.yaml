@@ -7,8 +7,12 @@
 #   - the users `docsdemo` and `docsmember` next to `admin`, so the second row of the Users table can
 #     open the Delete User dialog (the button is disabled for `admin`);
 #   - the organization `acme-surveys` (owner docsdemo), shown in the organizations dialogs.
-# Nice to have for admin-pages--tasks: one finished task in acme-surveys (for example an
-# archive-extract of a small ZIP), so the Tasks table is not empty.
+#
+# Jobs console (the background-jobs shots): the Registry must include the console. The demo organization
+# needs finished tasks in acme-surveys (for example an archive-extract of a small ZIP) and at least one
+# FAILED task (a build of a damaged GeoTIFF), so Tasks, the job drawer and Failures are not empty.
+# background-jobs--storage shows the tables only with a MySQL or MariaDB job storage: the in-memory
+# storage of start.sh shows the job counts, so capture that shot against a Registry on MariaDB.
 #
 # E-mail: start.sh turns SMTP on towards MailHog (web UI on DDB_DOCS_MAIL_PORT, default 5181).
 # self-hosting/email--preview clicks "Send me a test", so run it before self-hosting/email--received,
@@ -20,7 +24,7 @@
 
 - id: self-hosting/admin-pages--menu
   type: screenshot
-  alt: The user menu of an administrator with Manage Users, Tasks, Configuration, Hangfire and API Docs
+  alt: The user menu of an administrator with Manage Users, Jobs, Configuration, Hangfire and API Docs
   page: self-hosting/admin-pages
   url: /r
   base: local
@@ -140,14 +144,120 @@
   crop: null
   blocked: null
 
-- id: self-hosting/admin-pages--tasks
+- id: self-hosting/background-jobs--overview
   type: screenshot
-  alt: The Tasks page of the administrator with the user, tool and state filters
-  page: self-hosting/admin-pages
-  url: /admin/tasks
+  alt: The Overview tab of the Jobs console with the health line, the tiles, the charts and the running jobs
+  page: self-hosting/background-jobs
+  url: /admin/jobs
   base: local
   auth: admin
-  waitFor: { selector: "[aria-label='Filter by state']", networkIdle: true, extraMs: 500 }
+  waitFor: { selector: "text=Oldest wait", networkIdle: true, extraMs: 2000, stable: false }
+  actions: []
+  highlight: null
+  crop: null
+  blocked: null
+
+- id: self-hosting/background-jobs--queues
+  type: screenshot
+  alt: The Queues tab with the four queues, the waiting lines and the task slots
+  page: self-hosting/background-jobs
+  url: /admin/jobs/queues
+  base: local
+  auth: admin
+  waitFor: { selector: "text=Hangfire queues", networkIdle: true, extraMs: 2000, stable: false }
+  actions: []
+  highlight: null
+  crop: null
+  blocked: null
+
+- id: self-hosting/background-jobs--tasks
+  type: screenshot
+  alt: The Tasks tab with the filters, the filter buttons and the tasks of all datasets
+  page: self-hosting/background-jobs
+  url: /admin/jobs/tasks
+  base: local
+  auth: admin
+  waitFor: { selector: "[aria-label='Filter by state']", networkIdle: true, extraMs: 2000, stable: false }
+  actions: []
+  highlight: null
+  crop: null
+  blocked: null
+
+- id: self-hosting/background-jobs--system-jobs
+  type: screenshot
+  alt: The system jobs of the Tasks tab with their state, type and queue filters
+  page: self-hosting/background-jobs
+  url: /admin/jobs/tasks?kind=system&state=Succeeded
+  base: local
+  auth: admin
+  waitFor: { selector: "[aria-label='State of the jobs']", networkIdle: true, extraMs: 2000, stable: false }
+  actions: []
+  highlight: null
+  crop: null
+  blocked: null
+
+- id: self-hosting/background-jobs--drawer
+  type: screenshot
+  alt: A failed task opened in the job drawer with its error, timeline and log
+  page: self-hosting/background-jobs
+  url: /admin/jobs/tasks?state=Failed
+  base: local
+  auth: admin
+  waitFor: { selector: "[aria-label='Filter by state']", networkIdle: true, extraMs: 2000, stable: false }
+  actions:
+    - click: "[aria-label^='Open the '] >> nth=0"
+    - wait: "text=Run details"
+  highlight: null
+  crop: "[role='dialog']"
+  blocked: null
+
+- id: self-hosting/background-jobs--failures
+  type: screenshot
+  alt: The Failures tab with the failed tasks grouped by error
+  page: self-hosting/background-jobs
+  url: /admin/jobs/failures?range=30d
+  base: local
+  auth: admin
+  waitFor: { selector: "[aria-label='Time window']", networkIdle: true, extraMs: 2000, stable: false }
+  actions: []
+  highlight: null
+  crop: null
+  blocked: null
+
+- id: self-hosting/background-jobs--recurring
+  type: screenshot
+  alt: The Recurring tab with the schedule, the next run and the last run of each job
+  page: self-hosting/background-jobs
+  url: /admin/jobs/recurring
+  base: local
+  auth: admin
+  waitFor: { selector: "[aria-label$=' now']", networkIdle: true, extraMs: 2000, stable: false }
+  actions: []
+  highlight: null
+  crop: null
+  blocked: null
+
+- id: self-hosting/background-jobs--servers
+  type: screenshot
+  alt: The Servers tab with the job servers of a machine and the processing nodes
+  page: self-hosting/background-jobs
+  url: /admin/jobs/servers
+  base: local
+  auth: admin
+  waitFor: { selector: "text=Processing nodes (NodeODX)", networkIdle: true, extraMs: 2000, stable: false }
+  actions: []
+  highlight: null
+  crop: null
+  blocked: null
+
+- id: self-hosting/background-jobs--storage
+  type: screenshot
+  alt: The Storage tab with the job storage tables, the retention and the clean-up jobs
+  page: self-hosting/background-jobs
+  url: /admin/jobs/storage
+  base: local
+  auth: admin
+  waitFor: { selector: "text=Retention", networkIdle: true, extraMs: 2000, stable: false }
   actions: []
   highlight: null
   crop: null

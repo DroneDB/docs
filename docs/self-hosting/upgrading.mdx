@@ -22,6 +22,10 @@ docker compose up -d
 Native: replace the files of the release and, if the new version needs it, the DroneDB package.
 Then start Registry again.
 
+With [processing nodes](/self-hosting/processing-nodes.mdx), **update the web server first**, wait until it is
+healthy, then update the nodes. Only the web server changes the databases: a node never does. The Compose file
+starts the nodes when the web server is healthy.
+
 Read the [release notes](https://github.com/DroneDB/Registry/releases) of every version you skip.
 Administrators also see them in the Hub, from the [update check](/self-hosting/update-check.mdx#the-answer-and-what-the-hub-shows).
 
@@ -193,15 +197,15 @@ You do not need to do anything:
   `bm3d/`, it opens in the bm3d viewer. A failed rebuild keeps the Nexus file; a temporary failure
   is retried and stays a background rebuild.
 
-To start the check at once instead of waiting for the night, trigger the recurring job in the
-[Hangfire dashboard](/self-hosting/admin-pages.mdx#hangfire), or call (administrator):
+To start the check at once instead of waiting for the night, [run the recurring job](/self-hosting/background-jobs.mdx#run-a-recurring-job-now)
+**Build check** in the Jobs console, or call (administrator):
 
 ```bash
 curl -X POST -H "Authorization: Bearer <admin token>" https://registry.example.com/sys/check-artifact-completeness
 ```
 
-On a server with many models the first pass takes a long time. Watch the `rebuilds` queue in
-Hangfire.
+On a server with many models the first pass takes a long time. Watch the `rebuilds` queue on the
+[Queues tab](/self-hosting/background-jobs.mdx#queues) of the Jobs console.
 
 ## Point clouds: EPT to COPC
 

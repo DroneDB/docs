@@ -1067,14 +1067,70 @@
     "type": "screenshot",
     "width": 2880,
     "height": 1800,
-    "alt": "The user menu of an administrator with Manage Users, Tasks, Configuration, Hangfire and API Docs",
+    "alt": "The user menu of an administrator with Manage Users, Jobs, Configuration, Hangfire and API Docs",
     "youtubeId": null
   },
-  "self-hosting/admin-pages--tasks": {
+  "self-hosting/background-jobs--drawer": {
+    "type": "screenshot",
+    "width": 1368,
+    "height": 1800,
+    "alt": "A failed task opened in the job drawer with its error, timeline and log",
+    "youtubeId": null
+  },
+  "self-hosting/background-jobs--failures": {
     "type": "screenshot",
     "width": 2880,
     "height": 1800,
-    "alt": "The Tasks page of the administrator with the user, tool and state filters",
+    "alt": "The Failures tab with the failed tasks grouped by error",
+    "youtubeId": null
+  },
+  "self-hosting/background-jobs--overview": {
+    "type": "screenshot",
+    "width": 2880,
+    "height": 1800,
+    "alt": "The Overview tab of the Jobs console with the health line, the tiles, the charts and the running jobs",
+    "youtubeId": null
+  },
+  "self-hosting/background-jobs--queues": {
+    "type": "screenshot",
+    "width": 2880,
+    "height": 1800,
+    "alt": "The Queues tab with the four queues, the waiting lines and the task slots",
+    "youtubeId": null
+  },
+  "self-hosting/background-jobs--recurring": {
+    "type": "screenshot",
+    "width": 2880,
+    "height": 1800,
+    "alt": "The Recurring tab with the schedule, the next run and the last run of each job",
+    "youtubeId": null
+  },
+  "self-hosting/background-jobs--servers": {
+    "type": "screenshot",
+    "width": 2880,
+    "height": 1800,
+    "alt": "The Servers tab with the job servers of a machine and the processing nodes",
+    "youtubeId": null
+  },
+  "self-hosting/background-jobs--storage": {
+    "type": "screenshot",
+    "width": 2880,
+    "height": 1800,
+    "alt": "The Storage tab with the job storage tables, the retention and the clean-up jobs",
+    "youtubeId": null
+  },
+  "self-hosting/background-jobs--system-jobs": {
+    "type": "screenshot",
+    "width": 2880,
+    "height": 1800,
+    "alt": "The system jobs of the Tasks tab with their state, type and queue filters",
+    "youtubeId": null
+  },
+  "self-hosting/background-jobs--tasks": {
+    "type": "screenshot",
+    "width": 2880,
+    "height": 1800,
+    "alt": "The Tasks tab with the filters, the filter buttons and the tasks of all datasets",
     "youtubeId": null
   },
   "self-hosting/email--preview": {

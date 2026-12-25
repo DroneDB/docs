@@ -1,7 +1,7 @@
 ---
 title: "Admin pages"
-description: "The Configuration, Tasks, Hangfire and System health pages that Registry administrators open from the Hub user menu."
-hub_feature: [route:AdminTasks, route:AdminConfig]
+description: "The Configuration, Jobs, Hangfire and System health pages that Registry administrators open from the Hub user menu."
+hub_feature: [route:AdminConfig]
 ---
 
 Administrators have more entries in the Hub user menu. Click your user name at the top right (an administrator
@@ -10,7 +10,7 @@ sees an **Admin** badge next to it). The menu has two groups, **Administration**
 | Entry | Opens |
 |-------|-------|
 | **Manage Users** | [User Management](/self-hosting/users.mdx) (`/admin/users`). Only with local accounts. |
-| **Tasks** | The [Tasks](#tasks) page (`/admin/tasks`) |
+| **Jobs** | The [Jobs console](#jobs) (`/admin/jobs`) |
 | **Configuration** | The [Configuration](#configuration) page (`/admin/config`) |
 | **Hangfire** | The [Hangfire dashboard](#hangfire) (`/hangfire`), in a new tab |
 | **API Docs** | The interactive API reference (`/scalar/v1`), in a new tab |
@@ -52,7 +52,7 @@ information such as the instance ID or the effective host budget. Secrets are ne
 
 The sections, in order: Auth & Security, Default Admin, Database & Cache Providers, Storage Paths,
 Upload Settings, Download Settings, Cache Expiration, Redis Configuration (applies only with the Redis cache provider), Cron
-Jobs, Password Policy, Hub Options, Organization Management, Thumbnails, Export & Zip, LDAP /
+Jobs, Jobs console, Password Policy, Hub Options, Organization Management, Thumbnails, Export & Zip, LDAP /
 Active Directory, E-mail (SMTP), Build notifications, Update check, Processing Platform, Tool
 Gating, Processing Budget, Host Budget, Import Dataset, Connection Strings, Serilog Logging,
 Miscellaneous. Each setting is described in the [Configuration reference](/self-hosting/configuration.mdx).
@@ -84,27 +84,11 @@ A setting that `appsettings.json` does not name shows the default that the serve
 Platform, Hub Options and Import Dataset sections, which used to show `0` for such a setting. For example
 `MaxArchiveExtractSizeBytes` shows its real default, and `0` means no limit.
 
-## Tasks
+## Jobs
 
-The **Tasks** page lists the tasks of every user and dataset: exports, imports, archive
-extractions, photogrammetry and the other [tools](/self-hosting/processing-nodes.mdx#tool-gating). Filter by
-user (**All users**), by tool (**All tools**) and by state (**All States**); **Clear filters** removes them.
-Click the header **State**, **Tool** or **Created** to sort: the server sorts the whole list, newest first
-by default, not only the page you see. The filters, the page and the sort stay in the address, so a reload
-or a copied link shows the same list. The page shows as many tasks as fit the height of the window. The paginator lists that number as **N (fit)**, and **Tasks per page** chooses another one. Click **Refresh** to load the list again.
-
-<Screenshot id="self-hosting/admin-pages--tasks" />
-
-Each row has the owner and the dataset of the task, and the same actions as the Tasks panel of a
-dataset (see [Tasks](/docs/hub-guide/processing/tasks)): open the log, download the result, retry,
-**Cancel** (the stop button) for a task that runs, and **Delete from history** (the trash button) for a
-finished task. The dataset is a link: it opens the page of the dataset in a new tab, so the list stays
-where it is. The confirmation windows are titled **Cancel Task** and **Delete task** with the name of the
-tool, for example **Delete task “Export raster (GeoTIFF)”**. Deleting a task also deletes its downloadable
-result.
-
-Dataset builds also appear here, as **Build** tasks with their file path, owner and log. The background
-jobs that run them are in Hangfire.
+The **Jobs** page is the console of the background work: what runs, what waits and why, what failed, the
+recurring jobs, the servers and the job storage. The tasks of every user and dataset are on its **Tasks** tab,
+with the same actions as in a dataset. See [Watch and manage background jobs](/self-hosting/background-jobs.mdx).
 
 ## Hangfire
 
@@ -114,15 +98,9 @@ succeeded, the retries and the recurring jobs with their schedule. Only administ
 
 <Screenshot id="self-hosting/admin-pages--hangfire" />
 
-Use it to:
-
-- see why a build or an e-mail failed (open the job in **Failed**);
-- requeue a failed job after you fix its cause;
-- run a recurring job now (**Recurring jobs**, then **Trigger now**), for example the
-  [artifact completeness check](/self-hosting/configuration.mdx#artifactcompletenesscheckercron) after an
-  upgrade.
+For daily work, use the [Jobs console](/self-hosting/background-jobs.mdx): it shows the organization, the dataset
+and the progress of each job, groups the failures, requeues failed jobs and runs a recurring job now. The
+dashboard shows the jobs as Hangfire keeps them. In the console, **Open in Hangfire** opens the same job there.
 
 The schedules come from the [cron keys](/self-hosting/configuration.mdx#scheduled-jobs) of `appsettings.json`.
 A job that you turn off (`disabled`) is not in the list.
-
-{/* TODO verify: the Hangfire dashboard labels "Failed", "Recurring jobs" and "Trigger now" come from the Hangfire version that Registry ships; check them on the local capture. */}

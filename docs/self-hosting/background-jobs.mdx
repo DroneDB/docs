@@ -1,0 +1,397 @@
+---
+title: "Watch and manage background jobs"
+description: "The Jobs console of the Hub: what runs, what waits and why, what failed, the recurring jobs, the servers and the job storage."
+hub_feature: [route:AdminJobs]
+---
+
+The **Jobs** page shows the background work of the whole Registry: builds, tasks of users, e-mails,
+clean-ups and the recurring jobs. Administrators open it from the user menu (**Jobs**, `/admin/jobs`).
+
+The page uses two words:
+
+- A **task** is a build or a tool run on a dataset, such as an export, an import or a photogrammetry run.
+- A **system job** is everything else: a run of a recurring job, an e-mail, a clean-up. It has no dataset task.
+
+The [Hangfire dashboard](/self-hosting/admin-pages.mdx#hangfire) stays. The header of the console has a
+**Hangfire** button, and a job that Hangfire still has can be opened there.
+
+## The tabs
+
+| Tab | Answers | Address |
+|-----|---------|---------|
+| [Overview](#overview) | Is the job system healthy? What runs now? | `/admin/jobs` |
+| [Queues](#queues) | What waits, why and for how long? | `/admin/jobs/queues` |
+| [Tasks](#tasks) | Which tasks and system jobs are there, and what can you do with them? | `/admin/jobs/tasks` |
+| [Failures](#failures) | What failed, how often, and with which error? | `/admin/jobs/failures` |
+| [Recurring](#recurring) | Did the scheduled jobs run, and when is the next run? | `/admin/jobs/recurring` |
+| [Servers](#servers) | Which processes run jobs, and how busy are the machines? | `/admin/jobs/servers` |
+| [Storage](#storage) | How large is the job storage, and can it take new rows? | `/admin/jobs/storage` |
+
+Each tab has its own address, so you can send a colleague a link to it. Old links to `/admin/tasks` open
+the **Tasks** tab with the same filters.
+
+## Live data, Pause and Refresh
+
+The console reads a live picture of the jobs, every 3 seconds by default
+([`SnapshotIntervalSeconds`](/self-hosting/configuration.mdx#jobsconsole)). The label next to the title
+says how fresh it is: **Live**, **Connecting**, **Reconnecting** or **Not live**, with the age of the data.
+**Not live** means that no new picture arrived for a while. **Reconnecting** means that the live connection
+is down: the page then reads the picture every 15 seconds.
+
+Lists and charts that are not part of the live picture are read again less often. The **Failures** and
+**Storage** tabs are read when you open them.
+
+- **Refresh** reads the data of the open tab at once.
+- **Pause updates** freezes the page, so that rows do not move while you read them. **Refresh** still
+  works during a pause. **Resume updates** goes back to live data.
+
+A hidden browser tab reads nothing. It reads again when you come back to it.
+
+## Overview
+
+<Screenshot id="self-hosting/background-jobs--overview" />
+
+The top of the page lists the [health problems](#health-problems). With no problem of the servers, it has a
+line such as **3 job servers alive on 1 host, oldest heartbeat 4s ago. Every queue has workers.**
+
+Each tile is a link to the list behind it:
+
+| Tile | Shows | Opens |
+|------|-------|-------|
+| **Running** | Busy workers of all workers, for tasks and system jobs | Servers |
+| **Waiting** | Queued jobs, tasks that wait for a user slot and tasks that wait for a node | Queues |
+| **Oldest wait** | How long the oldest queued job has waited. The `rebuilds` queue is left out | Queues |
+| **Done, last hour** | Tasks that succeeded | Tasks |
+| **Failed, last hour** | Tasks that failed, the share of the finished tasks, and the number still failed in 24 hours | Tasks |
+| **Build run p95, 30 d** | The time that 95 % of the successful builds stay under. A dash with fewer than 20 successful builds | Tasks |
+
+Below the tiles:
+
+- **Builds and tasks, last 60 minutes**: succeeded and failed tasks per minute.
+- **History**: the same counts for 24 hours, 7 days or 30 days, **By kind** (builds, tasks) or **By queue**.
+  A line shows the [wait p95](#what-the-numbers-count).
+- **Run and wait per tool, 24 h**: the number of finished tasks and the wait and run times of each tool.
+  **p50** is the middle value; 95 % of the runs stay under **p95**.
+- **Running now**: the running jobs, the longest run first, at most 50. A yellow bar and **longer than
+  usual** mark a [long run](#health-problems). Click a job to open it.
+- **Failing most, 24 h**: the largest [failure groups](#failures).
+- **Busiest, 24 h**: the organizations and the users with the most new tasks.
+
+## Health problems
+
+The console checks these rules and lists each problem at the top of **Overview**, with a link to the tab or
+the job that explains it. A yellow line is a warning, a red line is a failure. Problems are only shown on
+screen: Registry sends no e-mail about them.
+
+The thresholds are settings under
+[`AppSettings:JobsConsole:Health`](/self-hosting/configuration.mdx#jobsconsole).
+
+| Problem | Warning | Failure | Settings | What to check |
+|---------|---------|---------|----------|---------------|
+| A queue has no live server | | No worker takes the queue | none | Is the process that runs jobs up? See its log |
+| Heartbeat of a job server | Older than 1 min | Older than 5 min | `ServerHeartbeatWarningMinutes`, `ServerHeartbeatFailureMinutes` | The process, its machine, its connection to the database |
+| Job host lost | No report for 5 min | | `HostLostMinutes` | The machine. See [Servers](#servers) |
+| Queue latency (not for `rebuilds`) | Oldest job queued more than 15 min | More than 60 min | `QueueLatencyWarningMinutes`, `QueueLatencyFailureMinutes` | [Read a wait](#read-a-wait) |
+| Long run | Longer than 3 × the p95 of its tool, and longer than 1 hour | | `LongRunFactor`, `LongRunMinimumMinutes` | The progress and the log of the job |
+| Long run of a system job, or of a tool with fewer than 20 successful runs in 30 days | Longer than 12 hours | | `LongRunWithoutP95Hours` | The log of the job |
+| Failure rate of the last hour | More than 10 % and at least 5 failures | More than 30 % and at least 10 failures | `FailureRateWarningPercent`, `FailureRateWarningMinimumFailures`, `FailureRateFailurePercent`, `FailureRateFailureMinimumFailures` | [Failures](#failures) |
+| Recurring job late | Next run more than 10 min in the past | | `RecurringLateMinutes` | [Recurring](#recurring): is a server alive? |
+| Recurring job not scheduled | | Hangfire cannot schedule it | none | The error on the **Recurring** tab, and the cron setting |
+| Recurring job failed | Its last run failed | | none | Open the last run |
+| Job storage ids (MySQL only) | 50 % of the ids used | 80 % used | `IdHeadroomWarningPercent`, `IdHeadroomFailurePercent` | [Running out of ids](#running-out-of-ids) |
+| Disk space of a storage folder | 10 % free or less | | `DiskFreeWarningPercent` | Free space on the volume. The folders are `datasets`, `cache`, `temp` and `storage`, as the web server sees them |
+
+A task that waits for its processing node is not a long run. A recurring job that is off (`disabled`) is
+never late and never **Not scheduled**.
+
+Some inputs change slowly and are not read for every picture: the recurring jobs every 15 seconds, the disks
+every minute, the run times of the tools and the ids of the job storage once an hour. A problem of these can
+stay on screen for that long after you fix it.
+
+## Queues
+
+<Screenshot id="self-hosting/background-jobs--queues" />
+
+The first table has a row for each queue:
+
+| Queue | Holds |
+|-------|-------|
+| `builds` | Builds of user files |
+| `rebuilds` | Background rebuilds of entries built by an older version |
+| `tasks` | User tasks that are not builds |
+| `default` | Housekeeping, e-mail, clean-ups, recurring jobs |
+
+Each row shows the busy and total workers, the queued jobs, the **latency** (how long the oldest queued job
+has been queued), the tasks done in the last hour, and the wait and run times of the last 24 hours. The link
+at the end of a row opens the jobs of the queue.
+
+`tasks` and `default` share the same workers, so both rows show them. Do not add the workers of the rows.
+
+### Read a wait
+
+A job can wait for different reasons. Find the reason first:
+
+| What you see | Why it waits | What you can do |
+|--------------|--------------|-----------------|
+| **Queued** jobs and a growing latency | All the workers of the queue are busy | Look at **Running now** for long runs. Add a [processing node](/self-hosting/processing-nodes.mdx), or raise [`ProcessingBudget`](/self-hosting/configuration.mdx#processingbudget) and restart |
+| Queued jobs and no worker | No live server takes the queue | Start the process that runs jobs |
+| **User slots** | The user already runs `MaxConcurrentTasksPerUser` tasks. The task starts when one of them ends | Usually nothing. See [the limit](/self-hosting/configuration.mdx#processingplatform) |
+| **NodeODX nodes** | The task was sent to a node, and the node has not started it | Check the node on the [Servers](#servers) tab: is it online, how long is its queue? |
+| **Scheduled retries** | The task failed once and runs again later | Open it and read the error |
+| **Indexing** | The task is being published to the job index | It takes a moment. A task that stays there is completed by the recurring job **Interrupted task submissions** |
+
+A build can also wait for a missing file, or for another build of the same dataset. These builds are not in a
+waiting line: the row of the task says it. See [Tasks](/hub-guide/processing/tasks.mdx).
+
+The second table, **Task slots at or near their limit**, lists the users and the organizations that use at
+least half of their limit, and always the whole server. At the user limit, a new task waits. At the limit of
+an organization or of the server, Registry refuses it. Builds do not count toward these limits.
+
+## Tasks
+
+<Screenshot id="self-hosting/background-jobs--tasks" />
+
+The tab lists the tasks of every user and dataset. Sort by **State**, **Tool** or **Created**: the server
+sorts the whole list, not only the page. The switch at the top changes between **Tasks** and
+[**System jobs**](#system-jobs).
+
+### Filters and links
+
+Filter by state, tool, queue, organization, user, node and **Waits for a node**, by dataset slug, by the
+time of creation or of the end, or search for a part of the path, the target, the dataset or the error
+message. The buttons **Running**, **Waiting for a slot**, **Queued**, **Failed, 24 h** and **Slow** set the
+usual filters with one click. **Slow** lists the runs that took longer than the run p95 of their tool.
+
+The filters, the page and the order stay in the address. Copy it to share the same list:
+
+| Key | Value |
+|-----|-------|
+| `state` | A task state, for example `Failed` or `Processing`. `Enqueued` includes the tasks that wait for a node |
+| `toolId`, `userId`, `nodeId` | The id of a tool, a user or a node |
+| `queue`, `orgSlug`, `dsSlug` | The queue, the organization slug, the dataset slug |
+| `waiting` | `node` |
+| `created`, `finished` | `1h`, `24h`, `7d`, `30d`, or `<from>..<to>` as UTC times, for example `2027-03-01T00:00..2027-03-02T00:00` |
+| `slow` | `1` |
+| `q` | The search text |
+
+For example, `/admin/jobs/tasks?state=Failed&finished=24h&orgSlug=acme` lists the failed tasks of the
+organization `acme` of the last day.
+
+After an update of Registry, the queue filter does not find the tasks that were created before it.
+
+### Open a job
+
+Click a row to open the job beside the list. It has:
+
+- the tool, the files, links to the dataset, the entry and the user, and the processing node;
+- the **progress** and phase of a running task;
+- the **error**, and under **Technical details** the type of the exception. The stack trace is there while
+  Hangfire has the job;
+- the **timeline**: each state with its time and duration;
+- the **log**, which follows a running job;
+- the **parameters** of the job, in full (e-mail addresses included);
+- the related jobs: parent, children and the other steps of the same workflow;
+- the run details: queue, server, number of attempts, request hash and the usual run time of the tool;
+- the actions of the job, and **Open in Hangfire**.
+
+<Screenshot id="self-hosting/background-jobs--drawer" />
+
+To **read a failure**, start with the error message, then the last lines of the log. Use the technical details
+when the message is not enough. The timeline shows where the time went: a long step before **Processing** is a
+wait, a long **Processing** step is the run. When Hangfire no longer has the history of a job, the time before
+its start is one step, **Waited**.
+
+### System jobs
+
+<Screenshot id="self-hosting/background-jobs--system-jobs" />
+
+**System jobs** lists the jobs that are not tasks. The list shows one state at a time: **Failed** (the
+default), **Running**, **Queued**, **Scheduled**, **Succeeded** or **Deleted**. Filter by type (**Recurring
+run**, **E-mail**, **Cleanup**, **Other**) and by queue. The address holds `kind=system`, `state`, `type` and
+`queue`.
+
+The newest jobs come first. There are no page numbers and no total: click **Load more**. Each read looks at a
+limited number of jobs, so it can find no system job and offer **Continue**. After **Load more**, the list
+changes only when you click **Refresh**, which starts again from the newest jobs.
+
+### Actions
+
+Tasks and system jobs have different actions. A task is **retried**: it passes the checks of its tool again, as
+a new task does. A system job is **requeued**: it goes back to its queue.
+
+| Job | Action | When |
+|-----|--------|------|
+| Task | **Cancel** | It runs or waits, and has not saved its result yet |
+| Task | **Retry** | It failed |
+| Task | **Delete** | It is finished. The task and its result file are removed from the history |
+| System job | **Requeue** | It failed, or a retry is scheduled |
+| System job | **Delete** | It is queued, scheduled or failed |
+
+Cancel, retry and delete of a task do the same as on the [Tasks tab of its dataset](/hub-guide/processing/tasks.mdx).
+
+### Bulk actions
+
+Select rows, then click **Retry**, **Cancel** or **Delete** (for system jobs: **Requeue** or **Delete**). A
+window shows how many jobs the action touches, with examples. A change of page, order or filter clears the
+selection.
+
+The Hub sends the jobs in groups of 20 and shows the progress. If you leave the page, the groups that are not
+sent yet do not run. At the end, it says how many succeeded and lists each refused job with the reason. One
+refusal does not stop the others.
+
+An action is refused when the job does not allow it, for example:
+
+- **Retry** of a task that succeeded or was cancelled, or that had already saved its result;
+- **Retry** of a task that runs on the personal token of another user: only that user can retry it;
+- **Retry** of a build while Registry has its own retry planned for the pending builds of the dataset;
+- **Retry** of a user task when the organization, the user or the server is at its limit of tasks, when the
+  organization owner has no storage left, or when another running task writes the same output;
+- **Retry** of a task whose dataset is busy with an import or a rescan.
+
+Registry writes one line in its log for each job that you act on: the administrator, the action, the job and
+the result. **Run now** writes one too. These lines are at level
+[**Information**](/self-hosting/configuration.mdx#logging).
+
+## Failures
+
+<Screenshot id="self-hosting/background-jobs--failures" />
+
+The tab groups the failed tasks of the last 24 hours, 7 days or 30 days. Tasks are in the same group when
+they have the same tool, the same type of error and the same message, apart from numbers, paths, names in
+quotes and ids. Each group shows its count, its trend over the window, when it was first and last seen, and
+its organizations.
+
+- **Show tasks** lists the tasks of the group.
+- **Example** opens one of them.
+- **Retry** retries the whole group, as a [bulk action](#bulk-actions). For a group of more than 500 tasks,
+  the button says **Retry the newest 500**.
+
+A retried task leaves its group, so the tab shows what is **still failed**. The link **Failed system jobs** at
+the bottom opens the failed [system jobs](#system-jobs): e-mails and clean-ups are not in the groups.
+
+## Recurring
+
+<Screenshot id="self-hosting/background-jobs--recurring" />
+
+One row for each [scheduled job](/self-hosting/configuration.mdx#scheduled-jobs), with its schedule in words,
+the cron and the setting that holds it (times are UTC), the next run, and the last run with its outcome,
+duration and error. Click the time of the last run to open it.
+
+| Outcome | Means |
+|---------|-------|
+| **Never run** | The job has not run yet |
+| **Queued**, **Running**, **Done**, **Failed** | The state of the last run |
+| **Retry scheduled** | The last run failed and runs again by itself |
+| **Skipped or deleted** | Another run of the job was still working, so this one did nothing, or somebody deleted the run |
+| **Details expired** | Hangfire has removed the run. The time remains, the result is not known |
+
+A job with the schedule `disabled` shows **Disabled**. A job that Hangfire cannot schedule shows **Not
+scheduled** and the reason. Only the last run of a job is shown.
+
+### Run a recurring job now
+
+Click **Run now** and confirm. The run does the same work as a scheduled run, so read what the job does first:
+some jobs delete files or index entries. If a run of the job is already working, the new run does nothing and
+shows **Skipped or deleted**. A disabled job has no **Run now**. If Hangfire does not have the job, the console
+says so: restart Registry to schedule it again.
+
+## Servers
+
+<Screenshot id="self-hosting/background-jobs--servers" />
+
+One card for each machine that runs jobs. It shows its
+[three job servers](/self-hosting/processing-nodes.mdx#queues) with their queues, heartbeat, workers and the
+jobs they run, and the processing budget (workers, build threads, build cache, warp memory).
+
+The card also shows the role, the Registry version and the start time of the process, and the CPU, memory,
+load and free disk space of the machine. Windows has no load value. Each job process reports these every 15
+seconds. A process that stops cleanly removes its report. A process that stops without that shows **Lost**
+with the time of its last report, for 24 hours.
+
+The table **Processing nodes (NodeODX)** shows each [photogrammetry node](/self-hosting/processing-nodes.mdx#nodeodx-nodes-for-photogrammetry):
+
+- **Source**: `config` (from your settings), `shared` (from your settings, each user adds a token) or `org`
+  (a node of an organization).
+- **Status**: **Online**, **No answer** with the error, or **Not checked** for a node that only a token of a
+  user can ask. The node of an organization is in the table only while tasks use it.
+- The queue on the node, the tasks that run on it and the tasks that wait for it, and its version.
+
+## Storage
+
+<Screenshot id="self-hosting/background-jobs--storage" />
+
+With the MySQL or MariaDB job storage, the tab shows for each Hangfire table and for the job index: the
+rows, the size of the data and of the indexes, the type of the id column and the share of the ids already
+used. With another job storage, it shows the number of jobs of each state.
+
+It also shows how long history is kept and the last run of each clean-up job.
+
+### Running out of ids
+
+A table gives each new row the next number. Numbers are never reused, so deleting old rows does not give them
+back. An `int` column ends at 2,147,483,647. A table that reaches the end refuses every new row. For
+`hangfireSet`, that stops all the recurring jobs.
+
+When the warning appears, plan the change before the failure level. For the `hangfireSet` table, make the id
+column a `BIGINT`. Back up the job database first. Replace `RegistryHangfire` with the name of yours:
+
+```sql
+ALTER TABLE RegistryHangfire.hangfireSet MODIFY Id BIGINT NOT NULL AUTO_INCREMENT;
+```
+
+The database rebuilds the table, so run it at a quiet time: new rows wait until it ends. Registry does not
+need a restart. If another table gets the warning, do not change it this way: other tables can refer to its
+ids. [Open an issue](https://github.com/DroneDB/Registry/issues) with the figures of the tab.
+
+## What the numbers count
+
+- The charts, the rates, the percentiles, the failure groups and the **Done** and **Failed** tiles count
+  **tasks only**, not system jobs. **Running**, **Waiting** and **Oldest wait** count both.
+- **Failed** means **still failed**. A retry clears the failure, so the failures of a past day go down after
+  a retry.
+- **Removed tasks are not counted.** A task leaves the history when somebody deletes it, clears the task
+  history of a dataset or deletes the dataset, and when it is older than the retention.
+- A cancelled task is neither done nor failed.
+- **Wait** is the time from the creation of a task to its start, the waits for a user slot and for a node
+  included. Only tasks that started once count. **Run** is the time from the start to the end of a successful
+  task. Tasks created before an update to this console do not count in the wait times, and show a dash as
+  their number of attempts.
+
+## How long history stays
+
+| Data | Kept | Setting |
+|------|------|---------|
+| Tasks (finished) | 60 days | [`JobIndexRetentionDays`](/self-hosting/configuration.mdx#jobindexretentiondays) |
+| Hangfire jobs that did not fail: successful and deleted | 2 days, some recurring runs for less | [`HangfireJobRetentionDays`](/self-hosting/configuration.mdx#hangfirejobretentiondays) |
+| Hangfire jobs that failed | Until somebody deletes them | |
+
+A task stays in the console after Hangfire removed its job, but without the stack trace and without the
+waiting steps of its timeline. With the default in-memory job storage, a restart loses all Hangfire jobs.
+
+## Settings
+
+The console needs no setting. To change how often it reads and when it reports a problem, see
+[`JobsConsole`](/self-hosting/configuration.mdx#jobsconsole). The **Jobs console** section of the
+[Configuration page](/self-hosting/admin-pages.mdx#configuration) shows the values in use.
+
+One picture serves every open console, so more viewers do not add load. With no viewer, Registry stops
+reading. If a read is slow, Registry reads less often until it is fast again, and logs a warning.
+
+While a console is open, Registry also logs once an hour what the reads cost the database: the p95 and the
+maximum time. This line is logged at level **Information**, and a new `appsettings.json` logs at `Warning`:
+[change the log level](/self-hosting/configuration.mdx#logging) to see it.
+
+## Update Registry with processing nodes
+
+Only the web server changes the database. With processing nodes, **update the web server first**, wait until
+it is healthy, then update the nodes. See [Upgrading](/self-hosting/upgrading.mdx#update-registry).
+
+## What the console does not do
+
+- It cannot pause a queue or change the number of workers while Registry runs.
+- It sends no e-mail alerts and has no export for monitoring systems. For an external monitor, use the
+  [health checks](/self-hosting/production.mdx).
+- It does not change schedules: they are [settings](/self-hosting/configuration.mdx#scheduled-jobs).
+- It keeps no history of the runs of a recurring job, of failed attempts or of removed tasks.
+- It has no total of the builds that wait for files or are pending on the whole server.
+- It is for administrators. Users follow their tasks on the [Tasks tab of a dataset](/hub-guide/processing/tasks.mdx).
