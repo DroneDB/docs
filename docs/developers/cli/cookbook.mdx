@@ -39,7 +39,6 @@ dataset's paths.
 ddb share *.JPG                                  # a new dataset on Hub
 ddb share *.JPG -s http://localhost:5000         # a new dataset on a self-hosted Registry
 ddb share *.JPG -t my-org/my-dataset             # this dataset (created when missing)
-ddb share *.JPG -t my-org/my-dataset -p secret   # protect the dataset with a password
 ```
 
 A tag is `[server/]organization/dataset`. Without a tag, `ddb share` creates a dataset with a
