@@ -1,5 +1,5 @@
 ---
-title: Share links & embeds
+title: Links & embeds
 description: Copy a link to a file in its viewer or to a folder, or the code that puts the viewer in your own web page.
 hub_feature: [menu:share-embed]
 datasets: [odm/brighton-beach]
@@ -19,6 +19,9 @@ Send a colleague a link that opens an orthophoto, a point cloud or a 3D model st
 the viewer in a web page, a blog or a project report, so that readers can pan and zoom without leaving it.
 The embed above is a live Hub viewer.
 
+The addresses and embeds of this page work for others when the dataset is **Public** or **Unlisted**. To send a
+**Private** dataset to a client, with a password or an end date, use [share links](/hub-guide/sharing/share-links.mdx).
+
 ## Steps
 
 <Steps>
@@ -30,7 +33,8 @@ The embed above is a live Hub viewer.
 
 2. The share window opens, titled with the name of the file (**Share** and the file name, or **Share Folder** and the folder name
    for a folder), with **Share: Link**. It keeps the same width for every mode. Click the copy button next to the link.
-   The link opens the file in its default viewer. To hide the Hub around it, check **Viewer only**.
+   The link opens the file in its default viewer. To hide the Hub around it, check **Viewer only**. For a
+   **Private** dataset, the window offers [share links](/hub-guide/sharing/share-links.mdx) instead.
 
    <Screenshot id="sharing/links-embeds--link" />
 
@@ -50,7 +54,14 @@ window is titled **Share Folder** and shows **Share: Link** only. **Embed**, **T
 folders. The link is the address of the folder, for example
 `https://hub.dronedb.app/r/odm/brighton-beach/files/images`. It opens the dataset page at that folder, so the
 person who opens it needs access to the dataset. The [OGC services](/hub-guide/sharing/ogc.mdx) of the folder
-stay in the window. For a **Private** dataset, the window asks to make it **Unlisted**, as it does for a file.
+stay in the window. For a **Private** dataset, the window offers the same as for a file:
+[share links](/hub-guide/sharing/share-links.mdx), or making the dataset **Unlisted**.
+
+## Link to a saved view or a report
+
+Right-click a view under **Views**, or a report under **Reports**, and click **Share**. The page of a report has a
+**Share** button too. The window is titled **Share View** or **Share Report** and the name, and offers **Link**
+only. To copy the address at once, click **Copy Link** in the same menu.
 
 ## Share modes
 
@@ -90,6 +101,8 @@ add or remove layers. Anyone with the link can still open the rest of the datase
 People who open a viewer-only link see the layers of the link. They can hide them or change their
 opacity, but they cannot add or remove layers.
 
+[Share links](/hub-guide/sharing/share-links.mdx) have no **Viewer only** option.
+
 ## Copy link on the map
 
 The Share window does not include the layers you added to a map. Save them in a view, then use **Copy
@@ -110,23 +123,29 @@ link** in the toolbar of the map.
 
 </Steps>
 
+On a **Private** dataset, the panel says **Only people with access to this dataset can open this link.** Users
+with write access also have **Share with a link...**, which opens the Share window with the
+[share links](/hub-guide/sharing/share-links.mdx) for that view or file.
+
 A link never holds changes you have not saved. If the view has them, the panel gives the link of the
 saved view, or of the file, and says **Save the view to share your changes.** Users with write access
 click **Save** in the panel.
 
 ## Limits & requirements
 
-- A link or an embed works for others, signed in or not, only when the dataset is **Public** or **Unlisted**. This holds when the organization is private too. For a private
-  dataset, the window says that only its members can open the links, and shows **Make the dataset
-  Unlisted...**. Hub asks first: the whole dataset becomes **Unlisted** (see
-  [Visibility](/hub-guide/sharing/visibility.mdx)). On the map, the **Copy link** panel says that only
-  people with access to the dataset can open the link.
-- You share one file or one folder at a time; there is no share of a whole dataset. Embed, TMS and QGIS are
-  for one file. A folder offers **Link** and the [OGC services](/hub-guide/sharing/ogc.mdx).
+- An address or an embed works for others, signed in or not, only when the dataset is **Public** or
+  **Unlisted**. This holds when the organization is private too. For a private dataset, send a
+  [share link](/hub-guide/sharing/share-links.mdx), or click **Make the dataset Unlisted...**: Hub asks first,
+  and the whole dataset becomes **Unlisted** (see [Visibility](/hub-guide/sharing/visibility.mdx)). An embed
+  always needs a **Public** or **Unlisted** dataset.
+- The Share dialog starts from one file, folder, view or report. To send a whole dataset, send its address, or
+  a share link for a private one. Embed, TMS and QGIS are for one file. A folder offers **Link** and the
+  [OGC services](/hub-guide/sharing/ogc.mdx).
 - A viewer loads the data of the file. A large point cloud or model in an embed can be slow on a phone.
 
 ## Related
 
+- [Share links](/hub-guide/sharing/share-links.mdx)
 - [Visibility: public, unlisted, private](/hub-guide/sharing/visibility.mdx)
 - [Open Hub data in QGIS](/hub-guide/sharing/qgis.mdx)
 - [Share your first map](/docs/get-started/share-first-map)

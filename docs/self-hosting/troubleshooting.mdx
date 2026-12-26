@@ -102,7 +102,7 @@ where no dataset was initialized correctly.
 Registry ignores `X-Forwarded-For` from a proxy it does not trust. Add the Docker bridge range to
 `KnownNetworks`. See [Reverse proxy](/self-hosting/production.mdx#reverse-proxy).
 
-**Links in e-mails or share links point to `localhost` or to `http`**
+**Links in e-mails, or the address that `ddb share` gives, point to `localhost` or to `http`**
 
 Set [`ExternalUrlOverride`](/self-hosting/configuration.mdx#externalurloverride) to the public URL, and make
 the proxy send `X-Forwarded-Proto`.

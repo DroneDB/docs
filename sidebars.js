@@ -82,6 +82,7 @@ const sidebars = {
     ]),
     category('Sharing & integration', [
       'hub-guide/sharing/visibility',
+      'hub-guide/sharing/share-links',
       'hub-guide/sharing/links-embeds',
       'hub-guide/sharing/qgis',
       'hub-guide/sharing/ogc',

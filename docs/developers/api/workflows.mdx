@@ -357,6 +357,35 @@ the result.
 To fill one dataset from another Registry or from an archive URL, use the `import-dataset` and
 `import-file` [tasks](/developers/processing-api.mdx#import-dataset) instead.
 
+## Share links
+
+A [share link](/hub-guide/sharing/share-links.mdx) opens a private dataset for people without an account. The
+management endpoints need a token with write access to the dataset.
+
+| Request | What it does |
+|---|---|
+| `GET …/links` | The links of the dataset, newest first |
+| `POST …/links` | Creates a link (`201`). JSON `name`, `password`, `expiresAt`, `hideDownloads`; only `hideDownloads` is required |
+| `PUT …/links/{id}` | Changes a link. JSON `name`, `expiresAt`, `hideDownloads` and `version` are required; `null` means no name or no end date. `password` sets a new password, `removePassword: true` removes it, neither keeps it |
+| `DELETE …/links/{id}` | Deletes a link (`204`, also when it is already deleted) |
+
+```bash
+curl -X POST -H "$AUTH" -H "Content-Type: application/json" $DS/links \
+     -d '{"name":"ACME","password":"a-long-password-1","expiresAt":"2027-03-31T21:59:59Z","hideDownloads":true}'
+```
+
+A link has `id`, `token`, `name`, `hasPassword`, `hideDownloads`, `expiresAt`, `state` (`active` or `ended`),
+`createdAt`, `createdBy` and `version`. The address to send is the address of the server followed by
+`/s/{token}`. `expiresAt` is ISO 8601; a time without an offset is UTC, and a new end date must be in the future.
+A password has 8 to 128 characters and a name at most 100. A refused field answers `400` with the field in
+`errors`.
+
+The page of a link opens it with `POST /share/links/open` (no token; JSON `token` and, when asked, `password`).
+It answers `{"state":"password-required"}`, or `{"state":"open","orgSlug":"…","dsSlug":"…"}` with the `ddb-link`
+cookie, which gives read access to that dataset for 24 hours. It answers `400` for an incorrect password, `404`
+for a link that does not work, `410` for an ended one and `429` with `Retry-After` after too many incorrect
+passwords. To read a private dataset from a program, use an account instead.
+
 ## What the CLI uses
 
 `ddb share` and `ddb push` use their own endpoints, which you do not need to call yourself:

@@ -123,14 +123,14 @@ function menuItems() {
   const parts = src.split(/\n(?=function \w+\(ctx\))/);
   for (const part of parts) {
     // The label of the object the factory returns (a factory may compute things before it)
-    const m = /^function (\w+)\(ctx\)\s*\{[\s\S]*?\n {4}return\s*\{\s*label:\s*'([^']+)'/.exec(part);
+    const m = /^function (\w+)\(ctx\)\s*\{[\s\S]*?\n {4}return\s*(?:\w+\()?\{\s*label:\s*'([^']+)'/.exec(part);
     if (m) {
       if (/\n\s*items:\s*\[/.test(part)) continue; // a submenu (Tools, Experimental), not an action
       items.push({key: m[1], label: m[2], what: `menu ${m[1]}`});
       continue;
     }
     // A label that is a constant of another module: label: TRANSFER_MODES.copy.menuLabel
-    const c = /^function (\w+)\(ctx\)\s*\{[\s\S]*?\n {4}return\s*\{\s*label:\s*([A-Z_][A-Z0-9_]*(?:\.\w+)*)\s*,/.exec(part);
+    const c = /^function (\w+)\(ctx\)\s*\{[\s\S]*?\n {4}return\s*(?:\w+\()?\{\s*label:\s*([A-Z_][A-Z0-9_]*(?:\.\w+)*)\s*,/.exec(part);
     if (c) {
       items.push({key: c[1], label: importedString(src, file, c[2]), what: `menu ${c[1]} (${importedFrom(src, c[2].split('.')[0])})`});
       continue;
@@ -138,7 +138,7 @@ function menuItems() {
     // A label that depends on the user (Transfer for a writer, Copy to another dataset... for a
     // reader): get label() { return modeFor(ctx.canWrite).menuLabel; } — each menuLabel of the
     // module that exports modeFor is an action
-    const g = /^function (\w+)\(ctx\)\s*\{[\s\S]*?\n {4}return\s*\{\s*get label\(\)\s*\{\s*return\s+(\w+)\([^)]*\)\.menuLabel/.exec(part);
+    const g = /^function (\w+)\(ctx\)\s*\{[\s\S]*?\n {4}return\s*(?:\w+\()?\{\s*get label\(\)\s*\{\s*return\s+(\w+)\([^)]*\)\.menuLabel/.exec(part);
     if (!g) continue;
     const rel = importedFrom(src, g[2]);
     if (!rel) throw new Error(`${file}: where ${g[2]} (the label of ${g[1]}) comes from is not found`);

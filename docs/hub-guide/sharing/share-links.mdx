@@ -1,0 +1,124 @@
+---
+title: Share links
+description: Send a client a link to a private dataset, with a password, an end date and hidden download buttons. No account needed.
+hub_feature: [route:Share]
+requires: { access: write }
+---
+
+<Requires />
+
+## When to use it
+
+To deliver survey results to a client without an account, while the dataset stays **Private**. Make one link
+for each client, at an address such as `https://hub.dronedb.app/s/…`.
+
+## Steps
+
+<Steps>
+
+1. In a **Private** dataset, click the **Private** tag after its name, then **Share links**. Or click
+   **Settings** and, under **Sharing**, **Manage share links**.
+
+2. Click **Create a share link**. Fill in what you need; each field is optional.
+
+   | Field | What it does |
+   |---|---|
+   | **Name** | Tells your links apart, for example the client's name. Only users who can manage the links see it |
+   | **Password** | 8 to 128 characters. **Generate** makes a random one of 16 characters |
+   | **End date** | The link works until the end of that day, in the time zone that the window shows |
+   | **Hide download buttons** | Removes the download buttons for your client. It [does not block the files](#hide-the-download-buttons) |
+
+3. Click **Create link**. Send your client the address and the password: Hub cannot show the password again.
+
+4. To see what your client sees, open the link in a **private window**: in your usual one you are still a
+   member.
+
+</Steps>
+
+## Send your client to one file, folder, view or report
+
+Start from the item: the client lands on it. The link still opens the **whole dataset**.
+
+- **A file or a folder**: right-click it and click **Share/Embed**.
+- **A saved view or a report**: right-click it under **Views** or **Reports** and click **Share**. A report page
+  has a **Share** button too.
+- **The map**: click **Copy link**, then **Share with a link...**.
+
+The window lists the **Active share links**: click **Copy** beside the client's link, or
+**Create a share link**. A photo, video, PDF, text file or file without a preview shows selected in its
+folder. A link copied from the header or the settings leads to the root of the dataset.
+
+## Hide the download buttons
+
+With this option, your client gets no **Download** or **Download entire dataset**, no download of built files or
+splats, no export of a raster or of clipped points, and no **Export splat training data**. **Open** on a file
+without a preview says **This file has no preview.**
+
+Measurements and their exports, report PDFs, map pictures and full photo zoom stay.
+
+:::warning This does not block the files
+
+A browser can still save some files, such as a PDF or a video, and someone with technical skills can save all
+of them. Links inside a Markdown file stay. Do not share a dataset with a file that the client must not have.
+
+:::
+
+## What your client sees
+
+The dataset, read-only, after the password if there is one. The header says **Shared with you**, with the end
+date and time of the link, if any. There is no **Share** or **Copy Link**.
+
+A visit lasts **24 hours**, in which the same browser does not ask for the password again. To come back
+elsewhere, the client uses your link, not the address in the address bar.
+
+## Change or delete a link
+
+The **Share links** window shows each link as **Active** or **Ended**, with its settings and creator.
+
+- **Change** edits it. A new password, or **Remove the password**, ends the open visits. A new name, end date
+  or download option does not.
+- **Delete** stops it: people who use it lose access at once.
+
+To bring back an ended link, set a later end date or click **No end date**. The address stays the same.
+
+## If the dataset becomes Unlisted or Public
+
+Hub asks first, and says how many active links the dataset has. After the change:
+
+- The links still ask for their password and stop at their end date.
+- Anyone with the address of the dataset can open it **without** a link, password or end date.
+- Hidden download buttons show again, also through a link.
+- You cannot create links.
+
+Make the dataset **Private** again and the links work as before.
+
+## Limits & requirements
+
+- You need write access to the dataset, the same right that changes its [visibility](/hub-guide/sharing/visibility.mdx).
+- Links are made only for **Private** datasets.
+- A dataset has at most **50** links, ended ones included.
+- A share link cannot be embedded in another website: an [embed](/hub-guide/sharing/links-embeds.mdx) needs an
+  **Unlisted** or **Public** dataset.
+- QGIS, the `ddb` command line and other programs cannot use it.
+- Hub does not record who opens a link.
+- A renamed or moved dataset keeps its links; a deleted one loses them.
+
+## Problem solving
+
+| Problem | What to do |
+|---|---|
+| You still see the download buttons | Open the link in a private window: a member keeps all buttons. Also check that the dataset is **Private** |
+| **Create a share link** is disabled | Make the dataset **Private** first. Addresses of the dataset that you already sent then stop working for people who are not members |
+| Your client sees **Sign in to open this dataset** | You probably sent the address from your address bar. Send the share link (`/s/…`) |
+| **This link does not work** | The address is incomplete, or the link or the dataset was deleted, or the account of the organization owner is not active |
+| **This link has ended** | **Change** the end date, or send a new link |
+| The password is lost | **Change** the link and set a new one |
+| **Too many attempts** | Wait for the time shown. The limit is 10 incorrect passwords in a minute from one network address, and 50 in an hour for one link |
+| An open page stops loading data | The visit or the link ended, or the password changed. Reload the page |
+
+## Related
+
+- [Visibility: public, unlisted, private](/hub-guide/sharing/visibility.mdx)
+- [Links & embeds](/hub-guide/sharing/links-embeds.mdx): addresses of files and embeds
+
+<ForDevelopers api="/docs/developers/api/workflows#share-links" apiLabel="Manage share links with the REST API" />

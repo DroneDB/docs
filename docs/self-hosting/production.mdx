@@ -50,7 +50,8 @@ growing; they take effect only on a new data folder of the database.
 ## Public URL
 
 Set [`ExternalUrlOverride`](/self-hosting/configuration.mdx#externalurloverride) to the address users open,
-for example `https://registry.example.com`. E-mails, share links and the update check use it.
+for example `https://registry.example.com`. E-mails, the addresses that `ddb share` gives and the update
+check use it.
 Without it, e-mails have no links and no logo.
 
 ## Reverse proxy
@@ -98,6 +99,15 @@ server {
     }
 }
 ```
+
+:::note Share links in the access log
+
+The access log of nginx contains the address `/s/{token}` of each
+[share link](/hub-guide/sharing/share-links.mdx) that a visitor opens. Whoever reads the log can open a link that
+has no password. Restrict who can read the log and its copies, and ask your users to set a password on links to
+sensitive data. Registry writes `***` in place of the token in its own log files.
+
+:::
 
 Large uploads need more proxy settings (request buffering, the HTTP/2 window, timeouts). See
 [Tuning the reverse proxy for large uploads](/self-hosting/troubleshooting.mdx#tuning-the-reverse-proxy-for-large-uploads).
