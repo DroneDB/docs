@@ -899,6 +899,12 @@ child of the task. This is what Hub's **Export** sends for **This dataset, as a 
 Both tools run in the builds queue. An administrator can turn each of them off (see
 [Feature gating](#feature-gating)).
 
+### Read old videos again
+
+Videos indexed before Registry could read them have no video details and no flight track. An administrator
+reads them again with `POST /sys/rescan-videos`, which takes the same optional `organizationSlug` and
+`datasetSlug`. See [Videos: read them again](/self-hosting/upgrading.mdx#videos-read-them-again).
+
 ## Other processing endpoints
 
 Some quick operations are plain endpoints of a dataset, not tasks:

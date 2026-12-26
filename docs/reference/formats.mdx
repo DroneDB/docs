@@ -12,7 +12,8 @@ them in the browser.
 1. The file extension selects a family of types (for example `.tif` is a raster or a photo).
 2. DroneDB then reads the file:
    - A TIFF or JPEG 2000 with a coordinate system is a **GeoRaster**. Without one it is a photo.
-   - A photo or a video with a GPS position in its metadata is a **GeoImage** or **GeoVideo**.
+   - A photo with a GPS position in its metadata is a **GeoImage**.
+   - A video with the flight data of a DJI drone, or with a start location, is a **GeoVideo**.
    - An image at least twice as wide as it is high is a **Panorama** (or **GeoPanorama**).
    - A `.ply` is a **PointCloud**, a **Model** or a **GaussianSplat**, from its header.
    - A glTF without a mesh, or an STL that holds no triangles, is a **Generic** file.
@@ -70,6 +71,8 @@ uploaded file by file in any order; a photo `.webp` in another folder stays an i
 
 <FormatTable category="video" />
 
+See [Videos & geo-videos](/hub-guide/viewing/videos.mdx) for the drone settings that record the flight data.
+
 ## Documents
 
 <FormatTable category="document" />
@@ -90,6 +93,7 @@ misses a required companion file waits. It starts when the missing file arrives.
 | Main file | Companion files | Required |
 |---|---|---|
 | `.obj` | `.mtl` and the textures it names | Yes |
+| `.mp4`, `.mov`, `.m4v` | `.srt` with the same name: the flight data of a DJI drone | No |
 | `.shp` | `.shx` | Yes |
 | `.shp` | `.dbf` (the attributes), `.prj` (the coordinate system), `.cpg` | No |
 | `.dxf`, `.dwg` | `.prj` with the same name: the coordinate system of the drawing | No |
@@ -110,6 +114,8 @@ file alone is enough to read and build the main file again. A companion file tha
 deleted while the main file is being built makes that build start again with the files as they are, so a
 build never keeps an output made without a file that is there. A build of a companion file is the build of
 its main file: when the main file is already built with the companion files as they are, it builds nothing.
+
+An `.srt` can arrive after its video, or be replaced or deleted: DroneDB then reads the video again.
 
 The georeference sidecars and the order in which DroneDB looks for them are in the
 [CLI cookbook](/developers/cli/cookbook.mdx#georeference-a-splat-or-a-model). A model or a splat
@@ -139,8 +145,8 @@ Programs that read the [REST API](/developers/api/reference.mdx) or the
 | 6 | Image | A photo without a GPS position |
 | 7 | DroneDB | A folder that is a DroneDB dataset itself |
 | 8 | Markdown | A Markdown document |
-| 9 | Video | A video without a GPS position |
-| 10 | GeoVideo | A video with a GPS position |
+| 9 | Video | A video without a position |
+| 10 | GeoVideo | A video with a position |
 | 11 | Model | A 3D mesh |
 | 12 | Panorama | A panorama without a GPS position |
 | 13 | GeoPanorama | A panorama with a GPS position |

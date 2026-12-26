@@ -266,8 +266,8 @@
     "category": "video",
     "entryType": "GeoVideo or Video",
     "view": "Photo and video viewer; map (GeoVideo)",
-    "builds": "",
-    "notes": "GeoVideo when the metadata has a GPS position, else Video."
+    "builds": "Flight track (GeoJSON) of a GeoVideo",
+    "notes": "GeoVideo when an MP4, MOV or M4V has DJI flight data (inside it, or in an .SRT with the same name) or a start location, else Video. WEBM, AVI and MKV are stored and played, but not read."
   },
   {
     "name": "Markdown",
@@ -321,6 +321,6 @@
     "entryType": "Generic",
     "view": "",
     "builds": "",
-    "notes": "Stored, listed and downloadable. Companion files (.mtl, textures, .shx, .dbf, georeference sidecars, _cameras.json) are Generic files too."
+    "notes": "Stored, listed and downloadable. Companion files (.mtl, textures, .shx, .dbf, the .srt of a video, georeference sidecars, _cameras.json) are Generic files too."
   }
 ]

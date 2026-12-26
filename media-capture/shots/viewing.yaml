@@ -13,9 +13,10 @@
 #   camera views on open, so each splat shot presses the number of a camera view: the flight to it
 #   stops the tour, and the shot shows that view (Willa Global Poland.ply: 1 the entrance with the
 #   sign, 2 the side with the outside stairs, 3 the garden side).
-# - viewing/videos--map-popup is blocked until a DroneDB release reads the position of a video: metadata-util is
-#   built with an Exiv2 that has its video support off (EXIV2_ENABLE_VIDEO), so every video is a Video, never a
-#   GeoVideo, and has no marker on the map.
+# - viewing/videos--map-popup and --map-player are blocked until a release of Registry and DroneDB that reads the
+#   flight data of videos: the video of odx/video must be a GeoVideo (its .SRT is next to it; rescan it if it was
+#   indexed before) with its flight track built. The click on the marker assumes that the map opens centred on the
+#   start of the flight: check the coordinates on the first capture.
 # - The CAD shots (map--cad-drawing, 3d-viewer--drawing, drawing--*) read the public dataset admin/cad of the
 #   local Registry, folder cadds/: floor_plan_m.dxf, utm32n_site_styled.dxf (+ .prj) and cube_colours.dxf
 #   (+ .prj). The first two are drawings of the DroneDB test data (vector/autocad); cube_colours is its
@@ -861,6 +862,24 @@
     - mouse: { click: [720, 450] }   # the video marker
     - wait: "[aria-label='Play video']"
   highlight: "[aria-label='Play video']"
+  blocked: release
+
+- id: viewing/videos--map-player
+  type: screenshot
+  alt: A video playing in the panel on the map, with the marker on its flight line
+  page: hub-guide/viewing/videos
+  url: /r/odx/video
+  base: hub
+  auth: none
+  browser: chrome
+  waitFor: { selector: "[role='tab']:has-text('Map')", networkIdle: true, extraMs: 1000, stable: false }   # the video plays
+  actions:
+    - click: "[role='tab']:has-text('Map')"
+    - wait: "[aria-label='Map'] canvas"
+    - wait: 3000
+    - mouse: { dblclick: [720, 450] }   # the video marker
+    - wait: "[aria-label^='Video '] video"
+    - wait: 5000
   blocked: release
 
 # ---------------------------------------------------------------- Markdown & PDF

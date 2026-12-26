@@ -1,7 +1,7 @@
 ---
 title: "Download files & ZIP export"
-description: "Download one file, a selection or a whole dataset as a ZIP, and the built COG, COPC, GeoPackage and 3D Tiles of a file."
-hub_feature: [menu:download, "menu:download-cog", "menu:download-copc", "menu:download-gpkg", "menu:download-3d-tiles-zip"]
+description: "Download one file, a selection or a whole dataset as a ZIP, and the built COG, COPC, GeoPackage, 3D Tiles and flight track of a file."
+hub_feature: [menu:download, "menu:download-cog", "menu:download-copc", "menu:download-gpkg", "menu:download-3d-tiles-zip", "menu:download-flight-track-geojson"]
 datasets: [odm/brighton-beach]
 requires: { access: read }
 ---
@@ -16,7 +16,7 @@ requires: { access: read }
 
 Download the original files to use them in other software, or download the whole dataset as a
 backup. Download a built file when another tool needs an optimized format: a Cloud Optimized
-GeoTIFF (COG), a COPC point cloud, a GeoPackage or 3D Tiles.
+GeoTIFF (COG), a COPC point cloud, a GeoPackage, 3D Tiles or the flight track of a video.
 
 ## Steps
 
@@ -30,7 +30,7 @@ GeoTIFF (COG), a COPC point cloud, a GeoPackage or 3D Tiles.
    whole dataset, Hub asks first, for example **Download all 120 items (1.4 GB) as a ZIP?**. For a
    folder the size shows **Calculating size…** until it is read. Click **Download** to confirm.
 4. To download a built file, right-click the file and open **Tools**. Click **Download COG**,
-   **Download COPC**, **Download GPKG** or **Download 3D Tiles (.zip)**.
+   **Download COPC**, **Download GPKG**, **Download 3D Tiles (.zip)** or **Download flight track (GeoJSON)**.
 
    <Screenshot id="files/download--build-downloads" />
 
@@ -57,6 +57,7 @@ the unzipped folder at once.
 | **Download COPC** | Point cloud | Cloud Optimized Point Cloud (COPC) |
 | **Download GPKG** | Vector | GeoPackage |
 | **Download 3D Tiles (.zip)** | 3D model | The 3D Tiles of the model in a ZIP |
+| **Download flight track (GeoJSON)** | [Geo-video](/hub-guide/viewing/videos.mdx) with flight data | The flight of the drone as GeoJSON |
 
 The name of a built file comes from the name of the original file. A Tools item shows only when the
 build of the file is complete. A point cloud in longitude and latitude is built in its UTM zone: **Download COPC**

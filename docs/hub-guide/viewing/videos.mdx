@@ -1,6 +1,6 @@
 ---
 title: "Videos & geo-videos"
-description: "Play videos in the browser and find geotagged videos on the map."
+description: "Play videos in the browser, see the flight of a DJI drone on the map and follow it while the video plays."
 hub_feature: []
 datasets: []
 requires: { access: read, data: "A video (MP4, MOV, WEBM, M4V, AVI or MKV)" }
@@ -14,31 +14,71 @@ requires: { access: read, data: "A video (MP4, MOV, WEBM, M4V, AVI or MKV)" }
 
 ## When to use it
 
-Hub plays the videos of a dataset in the browser, so you can check a flight or an inspection clip without a download. A video with a GPS position in its file is a **geo-video**: it also shows on the map of the dataset.
+Check a flight or an inspection clip without a download. A video with a position is a **geo-video**: it shows on the map.
+
+| The video has | On the map |
+|---|---|
+| DJI flight data inside an MP4, MOV or M4V file | A marker and the flight line |
+| A DJI `.SRT` file next to it, with the same name | A marker and the flight line |
+| Only a start location, for example a phone video with location on | A marker |
+| None of these | Nothing |
+
+When a video has flight data inside, Hub uses it and not the `.SRT`.
+
+## Before you fly
+
+Turn on the subtitle file before you record:
+
+- **DJI Fly**: **Video Subtitles**
+- **DJI GO 4**: **Video Caption**
+- **DJI Pilot 2**: nothing to turn on for models that write the data inside the video
+
+Many recent DJI models also write the data inside the video, but not in every file. The Air 2, Air 2S, Mini 2 and many older models do not: with the setting off, their videos have no position.
+
+## Upload the video and its `.SRT`
+
+Upload `DJI_0316.MP4` and `DJI_0316.SRT` to the same folder. You can add the `.SRT` later: Hub then reads the video again. DJI Pilot 2 writes one video per camera, each with its own `.SRT`.
 
 ## Steps
 
 <Steps>
 
-1. In the file list, double-click a video. It plays in a player over the page.
+1. In the file list, double-click a video. It plays over the page. Press `Escape` or click **Close** to close it.
 
-2. The video fills the player, with its shape kept, at any screen size. Use the controls of the player to pause, seek, change the volume or go full screen. Click **Open in new tab** to play the video in its own browser tab.
-
-3. Click **Close**, press `Escape` or click beside the video to close the player.
-
-4. For a geo-video, open the **Map** tab of the dataset. The video is a marker, like a photo. Click the marker to see its popup: the name, the resolution, the date, **Download**, the coordinates and **Play video**.
+2. Open the **Map** tab. A geo-video is a marker at its start, with a start flag and the flight line. The line breaks where the flight data has a gap. Click the marker for the facts of the video, **Download**, **Play video** and the coordinates.
 
    <Screenshot id="viewing/videos--map-popup" />
 
-5. Click **Play video** in the popup, or double-click the marker, to play the video.
+3. Double-click the marker, or click **Play video**. The video plays in a panel on the map, and a second marker moves along the line. Its wedge shows where the camera looked, or else where the drone headed. Below the video are **Altitude** (**above take-off**, **reported by the drone** or **unknown datum**), **Speed** and **Gimbal pitch**, if the flight data has them.
+
+   <Screenshot id="viewing/videos--map-player" />
+
+4. Click the line of the playing video to jump to that moment. Click the line of another video to open its popup, or double-click it to play from that point.
+
+5. To hide the flight lines and the flight path of the photos, click **Show drone flight path** at the top of the map.
 
 </Steps>
 
+The panel can say **The flight track is being prepared**, **The flight track is not available** or **The flight track cannot be matched to the video**. The video still plays.
+
+## When the browser cannot play the video
+
+Many desktop browsers cannot play H.265/HEVC, which many DJI drones record. The full-page player then offers **Download** and **Open in new tab**. The panel on the map says **This browser cannot play HEVC; download the file to watch it.** A time slider there moves the marker along the flight line, and so does a click on the line.
+
+## Download the flight track
+
+Right-click the video, open **Tools** and click **Download flight track (GeoJSON)**, for example `DJI_0316.geojson`. The item shows when the [build](/hub-guide/processing/builds.mdx) of the video is complete. A video with only a start location does not have it.
+
 ## Limits & requirements
 
-- The browser plays the video. Most browsers play MP4 (H.264) and WEBM. AVI, MKV and some MOV files may not play. H.265/HEVC videos, the default of many DJI drones, do not play in most browsers, even in an MP4 file. The player then shows an error box (for example "This video format is not supported by this browser") with **Download** and **Open in new tab**. Click **Download** and play the file on your computer, or open it in a new tab to try another player.
-- A geo-video shows as one marker, at the position in its file. Hub does not draw the track of the video.
-- Hub makes no thumbnail of a video.
+- A cut, edited or re-encoded video loses the flight data inside it. Upload the original file.
+- WEBM, MKV and AVI files have no flight data, video details or thumbnail.
+- Hub reads the flight data of DJI drones only. Other videos can have a start location, but no flight line.
+- A DJI video recorded without a GPS position stays a plain video.
+- A video has a thumbnail only when the file holds a cover picture. Many DJI drones store one; the Air 2 does not. A geo-video shows it after its build.
+- Most browsers play MP4 (H.264) and WEBM. AVI, MKV and some MOV files may not play.
+- The warning **video not read** or **telemetry not read** means that the file, or its flight data, could not be read. [Rescan](/hub-guide/files/rescan.mdx) the video to try again.
+- A video uploaded before your server read flight data needs a rescan, or the [administrator reads all videos again](/self-hosting/upgrading.mdx#videos-read-them-again).
 
 ## Related
 
@@ -47,8 +87,8 @@ Hub plays the videos of a dataset in the browser, so you can check a flight or a
 - [Download files](/hub-guide/files/download.mdx)
 - [Supported formats](/docs/reference/formats)
 
-<ForDevelopers api="/docs/developers/api/workflows">
+<ForDevelopers cli="ddb build DJI_0316.MP4" api="/docs/developers/api/workflows">
 
-DroneDB indexes a video as a `Video` entry, or `GeoVideo` when its metadata has a GPS position. The player streams the file from the download endpoint with `inline=1`.
+DroneDB indexes a video as a `Video` entry, or `GeoVideo` when it has a position. The `telemetry` property says where the flight data comes from: `djmd`, `subtitle`, `srt` or `location`. The build of a geo-video writes the artifact `video.track`, a GeoJSON file with the positions, their time in the video and, when recorded, the height above take-off and the angles. The player streams the file from the download endpoint with `inline=1`.
 
 </ForDevelopers>

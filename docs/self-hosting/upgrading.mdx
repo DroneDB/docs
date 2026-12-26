@@ -1,6 +1,6 @@
 ---
 title: "Upgrading"
-description: "Update Registry, upgrade to Registry 3.0, and move old datasets to COPC point clouds and bm3d 3D models."
+description: "Update Registry, upgrade to Registry 3.0, read old videos again, and move old datasets to COPC point clouds and bm3d 3D models."
 ---
 
 ## Update Registry
@@ -178,6 +178,37 @@ API clients other than the Hub and `ddb` 2.0 or later must handle the new error 
 `ProblemDetails`, and `403` for a signed-in user without permission) and the asynchronous import.
 `ddb` 1.x still fails correctly but prints the error as raw JSON: upgrade it to 2.0 or later.
 See the [REST API](/docs/developers/api/workflows).
+
+## Videos: read them again
+
+Videos that were indexed before Registry could read them have no flight data, no video details and no
+thumbnail. After the upgrade, run this job **once** (administrator). It does not start by itself, so you
+choose the moment. Videos uploaded after the upgrade need nothing.
+
+```bash
+curl -X POST -H "Authorization: Bearer <admin token>" https://registry.example.com/sys/rescan-videos
+```
+
+To limit it, send a JSON body (`Content-Type: application/json`) with `organizationSlug`, or
+`organizationSlug` and `datasetSlug`. The answer is `202` with the id of a background job.
+
+**What it does.** It takes one dataset at a time and reads the MP4, MOV and M4V videos that were not
+read, a few at a time. It then queues the builds of the videos with a position, which make their flight
+tracks. The datasets stay usable.
+
+**What it costs.** It reads each video in full once, in the background. On hard disks, expect about 6 to
+11 minutes of reading for each 100 GB of video (an estimate).
+
+**Follow it.** In the Jobs console, open [**System jobs**](/self-hosting/background-jobs.mdx#system-jobs) on
+the **Tasks** tab: the job is **Rescan videos**, of type **Other**. Its log names the videos that failed or
+could not be read, and the datasets that it did not complete. The builds show as tasks.
+
+**Run it again** when a dataset was busy with an import or a rescan, when the job stopped, or after a fix
+for videos that could not be read. It reads only what is left, including the videos with the warning
+**video not read** or **telemetry not read**. Only one run works at a time: a second one ends at once.
+
+Do not use `POST /sys/rescan` by extension for this: it reads all the videos of a dataset in one
+transaction, and no upload to that dataset can be saved until it ends.
 
 ## 3D models: Nexus to bm3d
 
