@@ -51,8 +51,9 @@ folder. A link copied from the header or the settings leads to the root of the d
 ## Hide the download buttons
 
 With this option, your client gets no **Download** or **Download entire dataset**, no download of built files or
-splats, no export of a raster or of clipped points, and no **Export splat training data**. **Open** on a file
-without a preview says **This file has no preview.**
+splats, no export of a raster or of clipped points, and no **Export splat training data**. **Open in new tab**
+on a photo or video, and **Copy to another dataset...** for a client who signs in, are hidden too. **Open** on a
+file without a preview says **This file has no preview.**
 
 Measurements and their exports, report PDFs, map pictures and full photo zoom stay.
 
@@ -81,6 +82,13 @@ The **Share links** window shows each link as **Active** or **Ended**, with its 
 
 To bring back an ended link, set a later end date or click **No end date**. The address stays the same.
 
+:::tip When someone leaves the organization
+
+The links that they made keep working, and they may still have the addresses. Open **Share links** in each
+dataset, look at who created each link, and delete the ones that you do not want to keep.
+
+:::
+
 ## If the dataset becomes Unlisted or Public
 
 Hub asks first, and says how many active links the dataset has. After the change:
@@ -95,13 +103,14 @@ Make the dataset **Private** again and the links work as before.
 ## Limits & requirements
 
 - You need write access to the dataset, the same right that changes its [visibility](/hub-guide/sharing/visibility.mdx).
-- Links are made only for **Private** datasets.
+- Links are made only for **Private** datasets, while the account of the organization owner is active.
 - A dataset has at most **50** links, ended ones included.
 - A share link cannot be embedded in another website: an [embed](/hub-guide/sharing/links-embeds.mdx) needs an
   **Unlisted** or **Public** dataset.
 - QGIS, the `ddb` command line and other programs cannot use it.
 - Hub does not record who opens a link.
-- A renamed or moved dataset keeps its links; a deleted one loses them.
+- A renamed or moved dataset keeps its links; a deleted one loses them. After a rename or a move, your client
+  opens the link again, with its password if it has one.
 
 ## Problem solving
 
